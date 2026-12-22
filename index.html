@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolarSystem</title>
+<meta name="claude:search" content="Mô phỏng 3D Hệ Mặt Trời: chọn một hành tinh hoặc vệ tinh, hạ cánh, đứng trên bề mặt và nhìn lên bầu trời. Người xem kéo để nhìn quanh, zoom vào Mặt Trời, hành tinh, vệ tinh, tua thời gian để ngắm hoàng hôn và so kích thước với Mặt Trời nhìn từ Trái Đất. Giao diện tối, toàn màn hình, giống planetarium hay SpaceEngine thu nhỏ.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f1ea;--dim:#bdb3a8;--pan:rgba(24,19,16,.78);--line:rgba(246,241,234,.16);--hot:#ff8b61}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0908;color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button,select{background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:#1b1512}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+option{background:#1b1512}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#gl:active{cursor:grabbing}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#tags button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:2px 8px;border:0;border-radius:6px;background:rgba(11,9,8,.45);font-size:13px;white-space:nowrap}
+#tags button.on{color:var(--hot)}
+#joy{display:none;position:fixed;left:16px;top:42%;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:rgba(11,9,8,.35);touch-action:none;place-items:center}
+#joy i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.5)}
+@media(pointer:coarse){#joy:not([hidden]){display:grid}}
+#fade{position:fixed;inset:0;background:#0b0908;display:grid;place-items:center;font-size:clamp(20px,4vw,32px);font-weight:600;text-align:center;padding:24px;transition:opacity .5s;z-index:9}
+#fade.off{opacity:0;pointer-events:none}
+header{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:15px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+h1 select{font-size:18px;font-weight:600;min-height:44px}
+#list{display:flex;gap:6px;overflow-x:auto;flex-basis:100%;scrollbar-width:none;padding:2px;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent)}
+#list button{flex:none;min-height:36px;padding:0 12px;font-size:14px;border-radius:18px}
+#list button.low{color:var(--dim);border-style:dashed}
+#list button.on{border-color:var(--hot);color:var(--hot)}
+.sp{flex:1}
+</style>
+<canvas id="gl" aria-label="Cảnh 3D: kéo để nhìn quanh, cuộn để zoom" tabindex="0"></canvas>
+<div id="tags"></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<header>
+  <h1><label for="place">Đứng trên</label><select id="place"></select></h1>
+  <button id="toMap">Bản đồ hệ</button>
+  <button id="bSpot" hidden>Đổi chỗ đứng</button>
+  <span class="sp"></span>
+  <button id="bTag" aria-pressed="true">Tên</button>
+  <button id="bDwarf" aria-pressed="true" hidden>Hành tinh lùn</button>
+  <button id="bComet" aria-pressed="true" hidden>Sao chổi</button>
+  <button id="bCraft" aria-pressed="true" hidden>Tàu vũ trụ</button>
+  <button id="bBelt" aria-pressed="true" hidden>Vành đai</button><button id="bOrbit" aria-pressed="true" hidden>Quỹ đạo</button>
+  <button id="bAir" aria-pressed="true">Khí quyển</button>
+  <button id="bGnd" aria-pressed="true">Mặt đất</button>
+  <button id="bMan" aria-pressed="true" title="Góc nhìn thứ ba (phím V)">Phi hành gia</button>
+  <div id="list"></div>
+</header>
+<style>
+#card{position:fixed;right:12px;top:126px;width:272px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+#card h2{margin:0 0 2px;font-size:20px;line-height:1.2}
+#card p{margin:0 0 8px;color:var(--dim);font-size:14px}
+#card svg{display:block;width:100%;height:104px;margin:4px 0}
+#card svg text{fill:var(--dim);font-size:13px}
+dl{margin:0 0 12px;display:grid;grid-template-columns:auto auto;gap:3px 10px;font-size:14px}
+dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;gap:8px;grid-template-columns:1fr 1fr}.two button{padding:0 6px;font-size:14px}
+</style>
+<section id="card" aria-live="off">
+  <h2 id="cN"></h2><p id="cT"></p>
+  <svg id="cS" role="img" aria-label="So kích thước với Mặt Trời nhìn từ Trái Đất"></svg>
+  <dl id="cD"></dl>
+  <div class="two" id="cB"><button id="zIn">Zoom vào</button><button id="zOut">Mắt thường</button></div>
+</section>
+<style>
+footer{position:fixed;left:12px;right:12px;bottom:12px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:8px;backdrop-filter:blur(8px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button,.row select{min-height:40px;padding:0 12px;font-size:14px}
+#temp{font-weight:600;color:var(--hot);font-variant-numeric:tabular-nums;white-space:nowrap}
+#when{font-weight:600;font-variant-numeric:tabular-nums}
+#sun{flex:1;min-width:140px;accent-color:var(--hot);height:28px}
+#note{color:var(--dim);font-size:13px}
+#fov{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){h1 label,.sp,#note,#dayrow label{display:none}h1 select{font-size:16px;width:148px;padding:0 8px}header{gap:6px}header button{padding:0 9px;font-size:13px}
+#card{top:auto;bottom:calc(var(--fh,190px) + 20px);left:12px;right:12px;width:auto;padding:10px 14px}
+#card svg{position:absolute;right:12px;top:6px;width:140px;height:76px}#card h2{font-size:17px}#card p{margin:0 0 4px}#card dl{margin-bottom:8px;justify-content:start}#card dl .x{display:none}#card dd{text-align:left}
+footer{padding:8px 12px;gap:6px}.row{gap:6px}.row button,.row select{padding:0 6px;font-size:13px}#sunbtn{gap:4px}#rate{width:104px}#when{font-size:13px}#sunbtn{flex-wrap:nowrap}#fov{font-size:13px}}
+@media(max-height:620px) and (min-width:641px){#card svg{height:72px}#card{top:116px;padding:10px 14px}#note{display:none}}
+</style>
+<footer>
+  <div class="row" id="tl">
+    <button id="play" aria-pressed="false">Chạy</button>
+    <select id="rate" aria-label="Tốc độ thời gian"><option value="1">Thời gian thực</option><option value="60">1 phút mỗi giây</option><option value="600" selected>10 phút mỗi giây</option><option value="3600">1 giờ mỗi giây</option><option value="86400">1 ngày mỗi giây</option></select>
+    <span id="when"></span><span id="temp" hidden></span><span class="sp"></span>
+    <span id="sunbtn" class="row"><button data-s="up">Bình minh</button><button data-s="noon">Trưa</button><button data-s="down">Hoàng hôn</button><button data-s="night">Đêm</button></span>
+    <button id="now">Bây giờ</button>
+  </div>
+  <div class="row" id="dayrow"><label for="sun">Giờ trong ngày</label><input id="sun" type="range" min="0" max="1" step="0.0005"><span id="fov"></span></div>
+  <div id="note"></div>
+</footer>
+<div id="fade">Đang tải bầu trời…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="minor.js"></script>
+<script src="craft.js"></script>
+<script src="ephem.js"></script>
+<script src="data.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
