@@ -98,6 +98,7 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 ## Mô hình 3D
 
 - Phi hành gia, tàu Apollo và Voyager (`models/*.glb`): [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources). Màu bộ đồ và lớp bọc vàng đã chỉnh cho hợp ánh sáng; khớp tay chân do dự án thêm vào; tàu Apollo chỉ giữ tầng đáp
+- Đá trên mặt đất (`models/rocks.bin`, `rocks-map.jpg`, `rocks-nor.jpg`): 8 mẫu của [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0 (Moon Rock 02, 03, 04, 07 và Namaqualand Boulder 03, 04, 05, 06), đã giảm số mặt thành 3 mức và bỏ màu gốc để nhuộm theo từng nơi. Đây là đá trên Trái Đất hoặc do tác giả dựng, không phải mẫu đá lấy từ các hành tinh; vị trí, cỡ và hướng từng viên là ngẫu nhiên. Phiến đá lớn ở Sao Kim, sỏi dưới 5 cm và đá cuội Titan vẫn do mã nguồn tạo
 - New Horizons, Venera 13, Huygens và xe tự hành: dựng bằng khối đơn giản trong mã nguồn
 - Xe Curiosity: [NASA Science](https://science.nasa.gov/resource/curiosity-rover-3d-model/). Đặt cách điểm đáp 2012 vài mét, hướng xe là ước chừng
 - Tiểu hành tinh [Vesta](https://science.nasa.gov/resource/vesta-3d-model/), [Eros](https://science.nasa.gov/resource/eros-3d-model/), [Bennu](https://science.nasa.gov/resource/bennu-3d-model/) và Itokawa: hình dạng và ảnh bề mặt của NASA, màu xám; quỹ đạo từ NASA/JPL Horizons (`minor.js`). Tốc độ quay trên bản đồ không theo thời gian thật

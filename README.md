@@ -2,9 +2,11 @@
 
 **Đứng trên một hành tinh khác và nhìn lên bầu trời, ngay trong trình duyệt.**
 
+### [▶ Mở SolarSystem](https://minhtrong2921.github.io/SolarSystem/)
+
 SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hành tinh và vệ tinh, đi bộ trên mặt đất trong vai phi hành gia, và thấy Mặt Trời, các hành tinh, các ngôi sao ở đúng vị trí và kích thước của chúng theo thời gian. Nhiều nơi đáp được dựng từ ảnh và số đo của các tàu thăm dò.
 
-*An interactive 3D Solar System in the browser: land on 16 worlds, walk around, and look up at an accurate sky. The interface is in Vietnamese.*
+*An interactive 3D Solar System in the browser: land on 16 worlds, walk around, and look up at an accurate sky. The interface is in Vietnamese. [Try it live](https://minhtrong2921.github.io/SolarSystem/).*
 
 ![Sao Thủy: lòng chảo Raditladi](docs/images/mercury.jpg)
 
@@ -24,6 +26,8 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 - **Nhiệt độ tại chỗ:** số đo thật ở Sao Hỏa và TP. Hồ Chí Minh, ước tính ở những nơi khác.
 
 ## Bắt đầu
+
+Cách nhanh nhất là mở [bản chạy sẵn trên web](https://minhtrong2921.github.io/SolarSystem/), không cần cài gì. Phần dưới dành cho khi bạn muốn chạy trên máy mình.
 
 Cần một trình duyệt hỗ trợ WebGL 2 và kết nối Internet, vì thư viện và phông chữ tải từ CDN. Không có bước build.
 
@@ -88,7 +92,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, tiểu hành tinh, sao chổi; đường bay tàu vũ trụ |
 | `clouds.js` | Biển mây của các hành tinh khí |
 | `city.js` | Bờ sông Sài Gòn |
-| `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh |
+| `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh; mẫu đá của Poly Haven |
 | `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
 | `data.js` | Danh mục sao và ảnh thiên thể |
@@ -109,6 +113,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 ## Ghi công
 
 - Ảnh và dữ liệu hành tinh: NASA, JPL, USGS Astrogeology, ESA, Đại học Arizona, Đại học Bang Arizona
+- Mẫu đá: [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0
 - Bản đồ TP. Hồ Chí Minh: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
 - Danh mục sao: Hipparcos, qua d3-celestial

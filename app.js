@@ -3,7 +3,7 @@ import { cloudDeck } from './clouds.js';
 import { makeAstronaut } from './astronaut.js';
 import { makeTemp } from './temp.js';
 import { makeApollo17, makeVenera, makeHuygens } from './lander.js';
-import { dressAstronaut, dressLander, dressVoyager, dressRover, dressAsteroid } from './models.js';
+import { dressAstronaut, dressLander, dressVoyager, dressRover, dressAsteroid, loadRocks } from './models.js';
 import { loadCity, makeCity } from './city.js';
 const { BODY, AU, D, V } = Eph, $ = i => document.getElementById(i);
 const SUN_E = 0.5331;                       // góc nhìn Mặt Trời từ Trái Đất, độ
@@ -691,6 +691,7 @@ function plateGeo(det) {                      // phiến đá rời: dẹt, méo
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(0, 1 + j, 1 + i); for (let q = 0; q < 3; q++) { const a = 1 + q * n + i, b = 1 + q * n + j; idx.push(a, b, a + n, b, b + n, a + n); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(idx); return g.toNonIndexed();
 }
+let scan = null;                              // mẫu đá quét, null thì dùng khối đa diện
 function rockReal(c, H, dem) {
   const UP = new THREE.Vector3(0, 1, 0), Qy = new THREE.Quaternion(), Sp = new THREE.Color();
   const k = c.cfa, q = 1.79 + .152 / k, F = .75, col = c.stone.map(x => new THREE.Color(x)), C = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), e = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
@@ -707,14 +708,17 @@ function rockReal(c, H, dem) {
       const q = g.attributes.normal, K = new Map(), key = i => p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3); g.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const k = key(i), v = K.get(k) || new THREE.Vector3(); v.x += q.getX(i); v.y += q.getY(i); v.z += q.getZ(i); K.set(k, v); } for (let i = 0; i < p.count; i++) { V3.copy(K.get(key(i))).normalize(); q.setXYZ(i, V3.x, V3.y, V3.z); }
     } else if (!flatRock) for (let i = 0; i < p.count; i++) { V3.fromBufferAttribute(p, i); for (const [m, d] of cut) { const o = V3.dot(m) - d; if (o > 0) V3.addScaledVector(m, -o); } p.setXYZ(i, V3.x, V3.y, V3.z); } if (!c.cob) g.computeVertexNormals(); if (c.slabs && !flatRock) { const q = g.attributes.normal; for (let i = 0; i < p.count; i++) { V3.fromBufferAttribute(p, i).normalize().multiplyScalar(1.1); q.setXYZ(i, ...V3.add(new THREE.Vector3().fromBufferAttribute(q, i)).normalize().toArray()); } } g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(1), 3));
     const max = Math.ceil(Math.PI * R * R * den * 1.5) + 50, mesh = new THREE.InstancedMesh(g, null, max); mesh.setColorAt(0, C); mesh.castShadow = !!sh; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.max = max; return mesh; };
-    return { lod: near ? [make(det, near, sh), make(det - 1, R, 0)] : [make(det, R, sh)], near, R, cell: Math.sqrt(.55 / den), size, step, t, memo: new Map(), x: NaN, z: NaN, big: [] };
+    const real = scan && !c.cob && !flatRock && t < 3, lots = (l, R, sh) => scan.geos.map(v => { const max = Math.ceil(Math.PI * R * R * den * 1.5 / 8 * 1.6) + 40, mesh = new THREE.InstancedMesh(v[l], null, max); mesh.setColorAt(0, C); mesh.castShadow = !!sh; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.max = max; return mesh; });
+    if (real) near = [26, 13, 5][t];
+    return { real, lod: real ? [lots(t ? 1 : 0, near, sh), lots(2, R, 0)] : near ? [[make(det, near, sh)], [make(det - 1, R, 0)]] : [[make(det, R, sh)]], near, R, cell: Math.sqrt(.55 / den), size, step, t, memo: new Map(), x: NaN, z: NaN, big: [] };
   });
-  const mat = earthMat({ dem: c.dem, op: c.op }), lite = earthMat({ dem: c.dem, op: c.op, lite: 1 }), root = kinds[0].lod[0]; for (const o of kinds) for (const m of o.lod) { m.material = m === o.lod[0] && o.near > (c.slabs ? 15 : 10) ? mat : lite;      // đá nhỏ và ở xa không cần vân bề mặt
+  const mat = earthMat({ dem: c.dem, op: c.op }), lite = earthMat({ dem: c.dem, op: c.op, lite: 1 }), root = kinds[0].lod[0][0], skin = scan && earthMat({ dem: c.dem, op: c.op }); if (skin) { skin.map = scan.map; skin.normalMap = scan.nor; skin.color.setScalar(2); skin.normalScale.setScalar(1.2); }
+  for (const o of kinds) for (const m of o.lod.flat()) { const a = o.lod[0].includes(m); m.material = a && o.real ? skin : a && o.near > (c.slabs ? 15 : 10) ? mat : lite;      // đá nhỏ và ở xa không cần vân bề mặt
     if (m !== root) root.add(m); }
   const flat = (x, z) => { const a = Math.floor(x / F), b = Math.floor(z / F), p = x / F - a, q = z / F - b, A = H((a + 1) * F, b * F), B = H(a * F, (b + 1) * F); if (p + q < 1) { const h = H(a * F, b * F); return h + (A - h) * p + (B - h) * q; } const h = H((a + 1) * F, (b + 1) * F); return h + (B - h) * (1 - p) + (A - h) * (1 - q); };      // cao độ của lưới đang vẽ, để sỏi không chìm hay lơ lửng
   const field = { mesh: root, big: [], live: true, move, kinds };
   function lay(o, px, pz) {
-    const { R, cell, lod, near, t } = o, m = Math.ceil(R / cell), a = Math.floor(px / cell), b = Math.floor(pz / cell), next = new Map(); for (const g of lod) g.count = 0; o.big = []; o.flat = []; o.x = px; o.z = pz;
+    const { R, cell, lod, near, t } = o, m = Math.ceil(R / cell), a = Math.floor(px / cell), b = Math.floor(pz / cell), next = new Map(); for (const g of lod.flat()) g.count = 0; o.big = []; o.flat = []; o.x = px; o.z = pz;
     for (let i = a - m; i <= a + m; i++) for (let j = b - m; j <= b + m; j++) {
       const cx = (i + .5) * cell - px, cz = (j + .5) * cell - pz; if (cx * cx + cz * cz > (R + cell) ** 2) continue;
       const key = (i + 65536) * 131072 + j + 65536; let v = o.memo.get(key);
@@ -728,13 +732,14 @@ function rockReal(c, H, dem) {
             Q.setFromUnitVectors(UP, P.set(nx + (h(4) - .5) * .06, 1, nz + (h(9) - .5) * .06).normalize()).multiply(Qy.setFromAxisAngle(UP, h(5) * 6.28));
             const y = flat(x, z) + th * .4, N = [P.x / P.y, P.z / P.y], a = h(5) * 6.28, sx = s * (.9 + .3 * h(10)), sz = s * (.6 + .4 * h(12));
             v = { x, z, s, D: .3, y, m: M.compose(P.set(x, y, z), Q, Sc.set(sx, th, sz)).toArray(), c: C.toArray(), top: (px, pz) => { const u = px - x, w = pz - z, i = (u * Math.cos(a) - w * Math.sin(a)) / sx, j = (u * Math.sin(a) + w * Math.cos(a)) / sz; return i * i + j * j < .8 ? y + th - N[0] * u - N[1] * w : -1e9; } };
-          } else v = { x, z, s, D, y, m: M.compose(P.set(x, y, z), Q.setFromEuler(e.set((h(4) - .5) * .9, h(5) * 6.28, (h(9) - .5) * .9)), Sc.set(s * (.95 + .35 * h(10)), s * (.55 + .35 * h(11)) * (c.slabs && t < 2 ? .55 : 1), s * (.8 + .3 * h(12)))).toArray(), c: C.toArray() };
+          } else if (o.real) { const f = c.slabs ? .55 : 1; v = { x, z, s, D, y, k: Math.floor(h(13) * 8), m: M.compose(P.set(x, y, z), Q.setFromEuler(e.set((h(4) - .5) * .8 + (h(14) < .5 ? Math.PI : 0), h(5) * 6.28, (h(9) - .5) * .8)), Sc.set(s * (.95 + .25 * h(10)), s * (.75 + .3 * h(11)) * f, s * (.85 + .25 * h(12)))).toArray(), c: C.toArray() }; }
+          else v = { x, z, s, D, y, m: M.compose(P.set(x, y, z), Q.setFromEuler(e.set((h(4) - .5) * .9, h(5) * 6.28, (h(9) - .5) * .9)), Sc.set(s * (.95 + .35 * h(10)), s * (.55 + .35 * h(11)) * (c.slabs && t < 2 ? .55 : 1), s * (.8 + .3 * h(12)))).toArray(), c: C.toArray() };
         }
       }
-      next.set(key, v); if (!v) continue; const d = Math.hypot(v.x - px, v.z - pz), mesh = lod[near && d > near ? 1 : 0], n = mesh.count; if (d > R || n >= mesh.max) continue;
+      next.set(key, v); if (!v) continue; const d = Math.hypot(v.x - px, v.z - pz), mesh = lod[near && d > near ? 1 : 0][v.k || 0], n = mesh.count; if (d > R || n >= mesh.max) continue;
       const k = 1 - sm(R * .82, R, d), I = mesh.instanceMatrix.array, w = n * 16; for (let q = 0; q < 16; q++) I[w + q] = q < 12 ? v.m[q] * k : v.m[q]; mesh.instanceColor.array.set(v.c, n * 3); mesh.count++; if (v.D > .45 && d < 30) o.big.push(v); if (v.top && d < 9) o.flat.push(v);
     }
-    o.memo = next; for (const g of lod) g.instanceMatrix.needsUpdate = g.instanceColor.needsUpdate = true;
+    o.memo = next; for (const g of lod.flat()) g.instanceMatrix.needsUpdate = g.instanceColor.needsUpdate = true;
   }
   function move(px, pz) {                     // mỗi khung hình chỉ dời một cỡ đá, trừ lúc vừa hạ cánh hoặc nhảy tới chỗ xa
     for (const o of kinds) { const d = Math.hypot(px - o.x, pz - o.z); if (d <= o.step) continue; const far = !(d < o.step * 3 + 3); lay(o, px, pz); if (!far) break; }
@@ -1197,6 +1202,7 @@ async function go(id, first) {
   if (!first) { fade.textContent = (SITE[id].cloud ? 'Đang vào tầng mây ' : 'Đang hạ cánh xuống ') + BODY[id].vi; fade.classList.remove('off'); await wait(520); }
   if (SITE[id].city && !cityD) cityD = await loadCity(hsh).catch(e => (console.warn('Không tải được bản đồ thành phố:', e), null));
   if (SITE[id].dem) await loadDem(SITE[id].dem).catch(e => console.warn('Không tải được địa hình thật, dùng địa hình mô phỏng:', e));
+  if (!SITE[id].cloud && !SITE[id].city) scan = await loadRocks(THREE);
   S.at = id; S.view = 'land'; S.lock = false; tw = null; $('place').value = id; ui(); const c = SITE[id]; $('note').style.color = ''; $('note').textContent = 'Đang ở ' + c.spot + '. ' + (c.note || 'Vị trí thiên thể theo dữ liệu NASA, mặt đất là địa hình mô phỏng.') + (c.cloud ? '' : ' Phím: ↑ ↓ ← → hoặc W A S D để đi, kéo chuột để xoay, Shift chạy, Space nhảy, V đổi góc nhìn, R về chỗ cũ.');
   if (!first?.keep) Object.assign(me, home()); build(id); calc(); S.sel = c.focus;
   if (!first?.keep) {

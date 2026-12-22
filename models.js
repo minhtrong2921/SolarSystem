@@ -73,3 +73,16 @@ export async function dressAsteroid(THREE, b, id) {
     #endif
     gl_FragColor=vec4(texture2D(map,u).rgb*(amb+gain*pow(max(dot(N,L),0.),.72)),1.);}` }); b.real = true;
 }
+// Mẫu đá có sẵn (Poly Haven, CC0): 8 viên, mỗi viên 3 mức chi tiết. rocks.bin: bảng [số đỉnh, số chỉ số] rồi tới vị trí, pháp tuyến, uv, chỉ số
+let rockP = null;
+export function loadRocks(THREE) {
+  return rockP ||= (async () => {
+    const tx = new THREE.TextureLoader(), [b, map, nor] = await Promise.all([fetch('models/rocks.bin').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), tx.loadAsync('models/rocks-map.jpg'), tx.loadAsync('models/rocks-nor.jpg')]);
+    for (const q of [map, nor]) { q.flipY = false; q.anisotropy = 4; }
+    const n = 24, head = new Uint32Array(b, 0, n * 2), geos = []; let o = n * 8; const at = (K, len) => { const a = new K(b, o, len); o += len * 2; return a; };
+    for (let i = 0; i < n; i++) {
+      const v = head[i * 2], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(at(Int16Array, v * 3), x => x / 12000), 3)); g.setAttribute('normal', new THREE.BufferAttribute(at(Int16Array, v * 3), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(at(Uint16Array, v * 2), 2, true));
+      g.setIndex(new THREE.BufferAttribute(at(Uint16Array, head[i * 2 + 1]), 1)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(v * 3).fill(1), 3)); (geos[i / 3 | 0] ||= []).push(g);
+    } return { geos, map, nor };
+  })().catch(e => { console.warn('Không tải được mẫu đá, dùng đá tự dựng', e.message || e); return null; });
+}
