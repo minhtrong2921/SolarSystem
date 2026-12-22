@@ -20,6 +20,7 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 ## Tính năng
 
 - **Bầu trời theo thời gian:** tua nhanh, hoặc nhảy tới bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
+- **Sự kiện thiên văn:** bấm một nút để tới đúng nơi, đúng lúc có nhật thực toàn phần, nhật thực hình khuyên, trăng máu, bóng Mặt Trăng quét trên Trái Đất, tiểu hành tinh Apophis bay sát Trái Đất, mưa sao băng Geminids, sao chổi Halley trở lại và nhiều cảnh khác. Khi nhìn bằng mắt thường, một ô phóng to tự hiện để thấy Mặt Trời hoặc Mặt Trăng bị che tới đâu.
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
 - **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
 - **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, tiểu hành tinh có hình dạng thật, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm vào thiên thể để bay tới.
@@ -90,8 +91,10 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `app.js` | Dựng hình, shader, địa hình, điều khiển |
 | `ephem.js` | Vị trí thiên thể và hướng nhìn của người quan sát |
 | `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, tiểu hành tinh, sao chổi; đường bay tàu vũ trụ |
+| `meteors.js` | Sao băng (mô phỏng) theo mùa mưa sao băng thật |
+| `events.js` | Danh sách sự kiện thiên văn: nơi, giờ, hướng nhìn |
 | `clouds.js` | Biển mây của các hành tinh khí |
-| `city.js` | Bờ sông Sài Gòn |
+| `city.js`, `coast.js` | Bờ sông Sài Gòn; rừng thông và làng ở Bolonia, Tây Ban Nha |
 | `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh; mẫu đá của Poly Haven |
 | `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
@@ -113,8 +116,9 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 ## Ghi công
 
 - Ảnh và dữ liệu hành tinh: NASA, JPL, USGS Astrogeology, ESA, Đại học Arizona, Đại học Bang Arizona
+- Địa hình và ảnh Bolonia: © [Instituto Geográfico Nacional](https://www.ign.es) (Tây Ban Nha), giấy phép CC BY 4.0
 - Mẫu đá: [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0
-- Bản đồ TP. Hồ Chí Minh: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
+- Bản đồ TP. Hồ Chí Minh và nhà ở Bolonia: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
 - Danh mục sao: Hipparcos, qua d3-celestial
 - Thư viện: [Three.js](https://threejs.org), [astronomy-engine](https://github.com/cosinekitty/astronomy)

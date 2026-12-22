@@ -10,6 +10,18 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 - Vành đai Kuiper và vành đai tiểu hành tinh: NASA/JPL Small-Body Database
 - Sao: danh mục Hipparcos, qua gói d3-celestial
 
+## Sự kiện thiên văn
+
+- Giờ các sự kiện (`events.js`) được dò bằng chính bộ tính vị trí của trang. Nhật thực ở Bolonia và Luxor ngày 2/8/2027 lệch không quá 1 giây so với astronomy-engine; nhật thực hình khuyên ở Bolonia ngày 26/1/2028 cũng vậy (khép vòng 16:53:57–16:58:34 UTC, che 83% diện tích). Trái Đất đi ngang Mặt Trời năm 2084 lệch 0,0003° về khoảng cách góc
+- Nhật thực toàn phần ở Mũi Né ngày 24/10/1995 lệch không quá 1 giây so với astronomy-engine (04:13:50–04:15:57 UTC). Sao Mộc và Sao Thổ gần nhau nhất lúc 01:26 UTC ngày 15/3/2080, cách 0,103°
+- Apophis: quỹ đạo và đường bay quanh ngày 13/4/2029 từ NASA/JPL Horizons (lời giải JPL#220), độ sáng theo công thức H–G (H = 19,09). Vị trí trên trời nhìn từ Bolonia lệch khoảng 0,1° trở xuống so với Horizons. Chấm sáng khi đang chọn được vẽ to hơn thật, hình cầu là tượng trưng
+- Mưa sao băng Geminids (`meteors.js`): điểm tỏa, tốc độ 35 km/s, khoảng 150 vệt mỗi giờ lúc cao điểm khi điểm tỏa ở đỉnh đầu, theo số liệu thường dùng của Tổ chức Sao băng Quốc tế (IMO). Từng vệt là ngẫu nhiên, vẽ dày gấp 40 lần thật. Cũng hiện khi đứng trên Trái Đất vào các đêm giữa tháng 12
+- Vị trí người đứng trên Trái Đất tính theo hình bầu dục WGS84. Hướng Mặt Trời nhìn từ Trái Đất và Mặt Trăng có tính quang sai 20,5″
+- Phần Mặt Trời bị che và bóng Trái Đất trên Mặt Trăng tính từ kích thước và khoảng cách thật
+- Khi đang bị che mà nhìn bằng mắt thường, Mặt Trời và Mặt Trăng trên trời được vẽ to hơn thật tới 4,5 lần và bớt chói, để thấy phần khuyết. Ô phóng to và lúc zoom vào vẫn đúng tỉ lệ
+- Vành nhật hoa, sắc đỏ của trăng máu, viền đỏ quanh Trái Đất và Sao Mộc, màu trời lúc nhật thực, đuôi và độ sáng của Halley là mô phỏng
+- Bóng của Mặt Trăng trên Trái Đất và của các vệ tinh trên Sao Mộc, Sao Thổ tính từng điểm theo phần Mặt Trời bị che khi nhìn từ điểm đó. Lúc 10:07 UTC ngày 2/8/2027, trục bóng cách tâm Trái Đất 0,141 bán kính
+
 ## Ảnh thiên thể
 
 - Ảnh Sao Thủy: USGS, tàu MESSENGER; ảnh radar Sao Kim: NASA 3D Resources
@@ -18,7 +30,7 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 ## Nhiệt độ và trọng lực
 
 - Nhiệt độ Sao Hỏa (`textures/mars-temp.bin`): trạm REMS trên tàu Curiosity, Centro de Astrobiología (CAB)/NASA, 2012 đến 8/2026; ngày chưa có số đo thì dùng trung bình cùng mùa
-- Nhiệt độ TP. Hồ Chí Minh: Open-Meteo.com (cần mạng). Nơi khác: ước tính trong `temp.js`
+- Nhiệt độ TP. Hồ Chí Minh, Bolonia và Mũi Né: Open-Meteo.com (cần mạng); ngày không có số liệu thì dùng trung bình từng tháng. Mũi Né lấy số của Phan Thiết theo bảng trên Wikipedia tiếng Việt. Nơi khác: ước tính trong `temp.js`
 - Nhảy: trọng lực theo NASA Planetary Fact Sheet và GM của JPL; lực nhảy theo cú nhảy của John Young, Apollo 16 (1,17 m/s, cao 0,42 m, 1,45 giây)
 
 ## Sao Thủy
@@ -34,6 +46,21 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 ## Trái Đất
 
 - Bờ sông Sài Gòn (`textures/saigon.json`): © những người đóng góp OpenStreetMap, giấy phép ODbL, tải ngày 22/12/2026. Nhà không ghi chiều cao thì ước theo diện tích; cửa sổ, đèn, màu tường, một phần cây, cỏ, lối đi dạo, độ cao mặt cầu và số dây văng là mô phỏng. Trụ cầu Ba Son cao 113 m nghiêng về phía Thủ Thiêm theo báo Tuổi Trẻ
+
+### Bolonia, Tây Ban Nha
+
+- Chỗ đứng: đỉnh cồn cát 36,0889° Bắc, 5,7888° Tây, cao 47 m
+- Độ cao (`textures/bolonia.bin`): mô hình độ cao 5 m và 25 m; ảnh mặt đất (`bolonia-*.jpg`): ảnh máy bay PNOA. Cả hai của Instituto Geográfico Nacional, Tây Ban Nha, giấy phép CC BY 4.0, đã nắn về hướng bắc thật
+- Ngoài 12 km, gồm bờ Morocco: độ cao từ [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) trên AWS (dữ liệu SRTM và các nguồn khác), màu đất là ước chừng
+- `textures/bolonia.json`: khoảng 41.000 cây dò từ chỗ sẫm trong ảnh, nên có thể lẫn bụi rậm; 353 nền nhà theo OpenStreetMap
+- Dáng và chiều cao cây, tường và mái nhà, sóng, màu nước, gợn cát là mô phỏng; khi không có dữ liệu thời tiết, nhiệt độ là trung bình từng tháng ở Tarifa gần đó (AEMET, 1981–2010, theo bảng trên Wikipedia)
+
+## Đồi cát Mũi Né
+
+- Chỗ đứng: đồi cát bay, 10,9481° B, 108,2945° Đ, cao khoảng 51 m
+- Độ cao: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), khoảng 30 m mỗi điểm, đã làm mượt; bờ biển dò từ màu ảnh
+- Ảnh mặt đất: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 10 m mỗi điểm, đã giảm độ sáng và độ đậm màu
+- Cây đặt ở những chỗ xanh sẫm trong ảnh. Từng cây, gợn cát, sóng biển là mô phỏng; chưa có nhà. Cảnh là của năm 2016, không phải năm 1995
 
 ## Mặt Trăng
 

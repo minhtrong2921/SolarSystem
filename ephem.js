@@ -57,7 +57,8 @@
     vesta: { vi: 'Vesta', minor: 1, ast: 1, R: 261.4, p: .42, col: '#b9b2a6', pole: [309.03, 42.23], spin: 5.342 },
     eros: { vi: 'Eros', minor: 1, ast: 1, R: 8.42, p: .25, col: '#b59a7c', pole: [11.35, 17.22], spin: 5.27 },
     itokawa: { vi: 'Itokawa', minor: 1, ast: 1, R: .165, p: .29, col: '#a89a88', pole: [90.53, -66.3], spin: 12.132 },
-    bennu: { vi: 'Bennu', minor: 1, ast: 1, R: .245, p: .044, col: '#8d8f93', pole: [85.65, -60.17], spin: 4.296 }
+    bennu: { vi: 'Bennu', minor: 1, ast: 1, R: .245, p: .044, col: '#8d8f93', pole: [85.65, -60.17], spin: 4.296 },
+    apophis: { vi: 'Apophis', minor: 1, ast: 1, R: .17, p: .35, col: '#c9b9a4', H: 19.09, spin: 30.56 }
   };
   // Góc tính bằng độ, tốc độ bằng độ/ngày, mốc T0. Mặt phẳng tham chiếu có cực (ra, dec), quỹ đạo tiến động quanh cực này.
   // [ra, dec, i, e, Ω, Ω', ϖ, ϖ', λ, λ', gia tốc của λ (độ/thế kỷ²), a km, ...dao động dài hạn của λ: [sin, cos, tốc độ rad/ngày]]
@@ -114,7 +115,7 @@
 
   // Hành tinh lùn, sao chổi: trộn hai quỹ đạo elip của hai mốc gần nhất
   const MIN = root.MINOR, OB = 23.4392911 * D;
-  function minorAt(id, jd) { const el = MIN.el[id], k = (jd - MIN.t0) / MIN.step, i = Math.min(el.length - 2, Math.max(0, Math.floor(k))); return { el, i, f: Math.min(1, Math.max(0, k - i)) }; }
+  function minorAt(id, jd) { const el = MIN.el[id], k = (jd - MIN.t0) / MIN.step, i = Math.min(el.length - 2, Math.max(0, Math.floor(k))); return { el, i, f: MIN.flip?.[id] && Math.floor((MIN.flip[id] - MIN.t0) / MIN.step) === i ? +(jd > MIN.flip[id]) : Math.min(1, Math.max(0, k - i)) }; }
   function conic([a, e, inc, O, w], E) {
     const X = a * (Math.cos(E) - e), Y = a * Math.sqrt(1 - e * e) * Math.sin(E), cw = Math.cos(w * D), sw = Math.sin(w * D), cO = Math.cos(O * D), sO = Math.sin(O * D), ci = Math.cos(inc * D), si = Math.sin(inc * D);
     const u = X * cw - Y * sw, v = X * sw + Y * cw, x = u * cO - v * ci * sO, y = u * sO + v * ci * cO, z = v * si;
@@ -139,8 +140,8 @@
 
   // Tàu vũ trụ: nội suy Hermite giữa hai mốc, ngoài khoảng dữ liệu thì coi như bay thẳng đều. Trả về vị trí (km) và vận tốc (km/ngày)
   const CRAFT = root.CRAFT;
-  function craftAt(id, jd) {
-    const a = CRAFT[id], n = a.length - 1, end = jd <= a[0][0] ? a[0] : jd >= a[n][0] ? a[n] : null;
+  function craftAt(id, jd, a = CRAFT[id]) {
+    const n = a.length - 1, end = jd <= a[0][0] ? a[0] : jd >= a[n][0] ? a[n] : null;
     if (end) { const v = end.slice(4, 7); return { r: add(end.slice(1, 4), mul(v, jd - end[0])), v, out: true }; }
     let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; a[m][0] <= jd ? lo = m : hi = m; }
     const p = a[lo], q = a[hi], h = q[0] - p[0], s = (jd - p[0]) / h, s2 = s * s, s3 = s2 * s, r = [], v = [];
@@ -155,7 +156,7 @@
   function state(date) {
     const t = A.MakeTime(date), pos = { sun: [0, 0, 0] }, nrm = {}, lib = {};
     for (const id in BODY) if (BODY[id].eng) pos[id] = km(A.HelioVector(BODY[id].eng, t));
-    if (MIN) for (const id in MIN.el) pos[id] = minorPos(id, t.tt + 2451545);
+    if (MIN) for (const id in MIN.el) { const jd = t.tt + 2451545, a = MIN.near?.[id]; pos[id] = a && jd > a[0][0] && jd < a.at(-1)[0] ? add(pos.earth, craftAt(id, jd, a).r) : minorPos(id, jd); }
     if (CRAFT) for (const id in CRAFT) {
       const c = craftAt(id, t.tt + 2451545), par = BODY[id].par;
       pos[id] = !par ? c.r : add(pos[par], c.r);
@@ -198,12 +199,18 @@
     const f = frame(id, s), c = Math.cos(lat * D);
     const up = add(add(mul(f.x, c * Math.cos(lon * D)), mul(f.y, c * Math.sin(lon * D))), mul(f.n, Math.sin(lat * D)));
     const east = unit(cross(f.n, up)), north = cross(up, east);
+    if (id === 'earth') {                                      // Trái Đất hơi dẹt: chỗ đứng tính theo WGS84, cần cho giờ nhật thực
+      const sn = Math.sin(lat * D), N = 6378.137 / Math.sqrt(1 - .00669438 * sn * sn), p = add(add(mul(f.x, N * c * Math.cos(lon * D)), mul(f.y, N * c * Math.sin(lon * D))), mul(f.n, N * .99330562 * sn));
+      return { id, f, up, east, north, pos: add(s.pos[id], p) };
+    }
     return { id, f, up, east, north, pos: add(s.pos[id], mul(up, BODY[id].R)) };
   }
+  const ECN = [0, -Math.sin(OB), Math.cos(OB)];
   // Đổi vectơ EQJ sang hệ cảnh: x = đông, y = lên, z = nam
   const toLocal = (o, v) => [dot(v, o.east), dot(v, o.up), -dot(v, o.north)];
   function look(o, s, id) {
-    const v = toLocal(o, sub(s.pos[id], o.pos)), d = len(v);
+    let w = sub(s.pos[id], o.pos); if (id === 'sun' && (o.id === 'earth' || o.id === 'moon')) w = sub(w, mul(cross(ECN, w), 9.94e-5));      // quang sai: Mặt Trời trông lệch 20,5″ về phía tây
+    const v = toLocal(o, w), d = len(v);
     return { v, d, u: mul(v, 1 / d), alt: Math.asin(v[1] / d) / D, az: (Math.atan2(v[0], -v[2]) / D + 360) % 360, ang: 2 * Math.asin(Math.min(1, BODY[id].R / d)) / D };
   }
   // Chu kỳ quay quanh hành tinh mẹ, ngày Trái Đất

@@ -22,8 +22,9 @@ option{background:#1b1512}
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #gl:active{cursor:grabbing}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#tags button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:2px 8px;border:0;border-radius:6px;background:rgba(11,9,8,.45);font-size:13px;white-space:nowrap}
+#tags button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:2px 8px;border:0;border-radius:6px;background:rgba(11,9,8,.62);font-size:13px;white-space:nowrap}
 #tags button.on{color:var(--hot)}
+#lens{position:fixed;left:12px;top:126px;width:190px;padding:0;border:0;background:none;display:grid;gap:6px;justify-items:center;font-size:13px;line-height:1.3}#lens[hidden]{display:none}#lens i{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 18px rgba(0,0,0,.5)}#lens span{padding:3px 9px;border-radius:8px;background:rgba(11,9,8,.7)}
 #joy{display:none;position:fixed;left:16px;top:42%;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:rgba(11,9,8,.35);touch-action:none;place-items:center}
 #joy i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.5)}
 @media(pointer:coarse){#joy:not([hidden]){display:grid}}
@@ -41,11 +42,13 @@ h1 select{font-size:18px;font-weight:600;min-height:44px}
 </style>
 <canvas id="gl" aria-label="Cảnh 3D: kéo để nhìn quanh, cuộn để zoom" tabindex="0"></canvas>
 <div id="tags"></div>
+<button id="lens" title="Bấm để zoom vào" hidden><i></i><span></span></button>
 <div id="joy" aria-hidden="true"><i></i></div>
 <header>
   <h1><label for="place">Đứng trên</label><select id="place"></select></h1>
   <button id="toMap">Bản đồ hệ</button>
   <button id="bSpot" hidden>Đổi chỗ đứng</button>
+  <button id="bEv" aria-pressed="false" aria-controls="evts">Sự kiện</button>
   <span class="sp"></span>
   <button id="bTag" aria-pressed="true">Tên</button>
   <button id="bDwarf" aria-pressed="true" hidden>Hành tinh lùn</button>
@@ -76,23 +79,31 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nu
 </section>
 <style>
 footer{position:fixed;left:12px;right:12px;bottom:12px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:8px;backdrop-filter:blur(8px)}
+#evts{position:fixed;z-index:3;left:12px;top:126px;bottom:calc(var(--fh,190px) + 20px);width:min(360px,calc(100% - 24px));background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 8px 8px 16px;backdrop-filter:blur(14px);display:flex;flex-direction:column}
+#evts h2{margin:0 0 10px;font-size:20px;line-height:36px}#evx{position:absolute;right:10px;top:10px;min-height:44px;width:44px;padding:0;border:0;background:none}
+#evts p{margin:-6px 0 10px;color:var(--dim);font-size:13px}
+#evl{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+#evl button{flex:none;display:grid;text-align:left;padding:9px 12px;gap:1px}#evl span{color:var(--dim);font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row button,.row select{min-height:40px;padding:0 12px;font-size:14px}
 #temp{font-weight:600;color:var(--hot);font-variant-numeric:tabular-nums;white-space:nowrap}
 #when{font-weight:600;font-variant-numeric:tabular-nums}
 #sun{flex:1;min-width:140px;accent-color:var(--hot);height:28px}
-#note{color:var(--dim);font-size:13px}
+#note{color:var(--dim);font-size:13px}#note button{min-height:28px;padding:0 10px;font-size:13px;margin-left:4px}
 #fov{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-@media(max-width:640px){h1 label,.sp,#note,#dayrow label{display:none}h1 select{font-size:16px;width:148px;padding:0 8px}header{gap:6px}header button{padding:0 9px;font-size:13px}
+@media(max-width:640px){h1 label,.sp,#dayrow label{display:none}#note{font-size:0;line-height:0}#note:not(:has(button)){display:none}#note button{margin:0;min-height:36px}h1 select{font-size:16px;width:148px;padding:0 8px}header{gap:6px}header button{padding:0 9px;font-size:13px}
 #card{top:auto;bottom:calc(var(--fh,190px) + 20px);left:12px;right:12px;width:auto;padding:10px 14px}
-#card svg{position:absolute;right:12px;top:6px;width:140px;height:76px}#card h2{font-size:17px}#card p{margin:0 0 4px}#card dl{margin-bottom:8px;justify-content:start}#card dl .x{display:none}#card dd{text-align:left}
+#card svg{position:absolute;right:12px;top:6px;width:140px;height:76px}#card h2{font-size:17px}#card p{margin:0 0 4px}#card dl{margin-bottom:8px;justify-content:start}#card dl .x{display:none}#card dd{text-align:left}#card.ev>:not(h2,p){display:none}#card.ev p{margin:0}
 footer{padding:8px 12px;gap:6px}.row{gap:6px}.row button,.row select{padding:0 6px;font-size:13px}#sunbtn{gap:4px}#rate{width:104px}#when{font-size:13px}#sunbtn{flex-wrap:nowrap}#fov{font-size:13px}}
 @media(max-height:620px) and (min-width:641px){#card svg{height:72px}#card{top:116px;padding:10px 14px}#note{display:none}}
+@media(max-width:640px){#lens{top:196px;width:116px;font-size:12px}}@media(max-height:520px) and (min-width:641px){#lens{top:138px;width:auto;grid-template-columns:62px auto;align-items:center;font-size:12px}}
+@media(max-height:520px){#evts{z-index:6;top:8px;bottom:8px}}
 </style>
+<section id="evts" aria-label="Sự kiện thiên văn" hidden><h2>Sự kiện thiên văn</h2><p>Bấm để tới đúng nơi, đúng lúc. Ngày giờ theo Việt Nam.</p><button id="evx" aria-label="Đóng">✕</button><div id="evl"></div></section>
 <footer>
   <div class="row" id="tl">
     <button id="play" aria-pressed="false">Chạy</button>
-    <select id="rate" aria-label="Tốc độ thời gian"><option value="1">Thời gian thực</option><option value="60">1 phút mỗi giây</option><option value="600" selected>10 phút mỗi giây</option><option value="3600">1 giờ mỗi giây</option><option value="86400">1 ngày mỗi giây</option></select>
+    <select id="rate" aria-label="Tốc độ thời gian"><option value="1">Thời gian thực</option><option value="10">10 giây mỗi giây</option><option value="60">1 phút mỗi giây</option><option value="600" selected>10 phút mỗi giây</option><option value="3600">1 giờ mỗi giây</option><option value="86400">1 ngày mỗi giây</option><option value="864000">10 ngày mỗi giây</option><option value="2592000">1 tháng mỗi giây</option><option value="31557600">1 năm mỗi giây</option></select>
     <span id="when"></span><span id="temp" hidden></span><span class="sp"></span>
     <span id="sunbtn" class="row"><button data-s="up">Bình minh</button><button data-s="noon">Trưa</button><button data-s="down">Hoàng hôn</button><button data-s="night">Đêm</button></span>
     <button id="now">Bây giờ</button>

@@ -22,13 +22,13 @@ export function makeTemp({ Eph, BODY, V, AU }) {
   }
   // Trái Đất: tải khoảng một tháng quanh thời điểm đang xem. Chỉ gửi tọa độ chỗ đứng trong app, không gửi vị trí của người dùng
   function earth(ms, site) {
-    const t = ms / 1000; if (wx && t >= wx.t[0] && t < wx.t.at(-1)) { const i = Math.floor((t - wx.t[0]) / 3600), a = wx.v[i], b = wx.v[i + 1], f = (t - wx.t[i]) / 3600; if (a != null && b != null) return { c: a * (1 - f) + b * f, src: 'dữ liệu thời tiết' }; }
+    const t = ms / 1000; if (wx && wx.k === site.lat && t >= wx.t[0] && t < wx.t.at(-1)) { const i = Math.floor((t - wx.t[0]) / 3600), a = wx.v[i], b = wx.v[i + 1], f = (t - wx.t[i]) / 3600; if (a != null && b != null) return { c: a * (1 - f) + b * f, src: 'dữ liệu thời tiết' }; }
     const now = Date.now(), old = now - ms > 80 * 864e5; if (!busy && !bad && now > next && ms > Date.UTC(1940, 1, 1) && ms < now + 14 * 864e5) {
-      busy = true; next = now + 3000; const day = x => new Date(x).toISOString().slice(0, 10), q = `latitude=${site.lat}&longitude=${site.lon}&hourly=temperature_2m&timeformat=unixtime&timezone=GMT`;
+      busy = true; next = now + 3000; const key = site.lat; const day = x => new Date(x).toISOString().slice(0, 10), q = `latitude=${site.lat}&longitude=${site.lon}&hourly=temperature_2m&timeformat=unixtime&timezone=GMT`;
       fetch(old ? `https://archive-api.open-meteo.com/v1/archive?${q}&start_date=${day(ms - 15 * 864e5)}&end_date=${day(ms + 15 * 864e5)}` : `https://api.open-meteo.com/v1/forecast?${q}&past_days=92&forecast_days=16`)
-        .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { wx = { t: j.hourly.time, v: j.hourly.temperature_2m }; }).catch(e => { next = Date.now() + 60000; console.warn('Không tải được thời tiết:', e); }).finally(() => busy = false);
+        .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { wx = { k: key, t: j.hourly.time, v: j.hourly.temperature_2m }; }).catch(e => { next = Date.now() + 60000; console.warn('Không tải được thời tiết:', e); }).finally(() => busy = false);
     }
-    const d = new Date(ms), m = d.getUTCMonth(), h = d.getUTCHours() + d.getUTCMinutes() / 60 + site.lon / 15; return { c: HCM[0][m] + (HCM[1][m] - HCM[0][m]) * curve(h), src: 'trung bình tháng' };
+    const d = new Date(ms), m = d.getUTCMonth(), h = d.getUTCHours() + d.getUTCMinutes() / 60 + site.lon / 15; const T = site.clim || HCM; return { c: T[0][m] + (T[1][m] - T[0][m]) * curve(h), src: 'trung bình tháng' };
   }
   const au = (id, E) => V.len(V.sub(E.pos.sun, E.pos[id])) / AU, bare = (id, E, cos) => { const [hot, r0, cold] = BARE[id], r = au(id, E); return (cold ** 4 + (hot ** 4 - cold ** 4) * (r0 / r) ** 2 * Math.max(0, cos)) ** .25 - K; };
   function sun(id, lat, lon, E) {                 // giờ mặt trời địa phương và vĩ độ Mặt Trời đang chiếu thẳng
@@ -45,7 +45,7 @@ export function makeTemp({ Eph, BODY, V, AU }) {
   // Cả thiên thể: [nhãn, giá trị]
   const deg = c => (c < 0 ? '−' : '') + Math.abs(Math.round(c)).toLocaleString('vi-VN'), txt = (a, b) => Math.round(a) === Math.round(b) ? deg(a) + ' °C' : deg(a) + ' đến ' + deg(b) + ' °C';
   function whole(id, site, ms, E) {
-    if (BODY[id].craft) return null; if (id === 'earth') return ['TP. HCM', deg(earth(ms, site).c) + ' °C']; if (id === 'mars') { const d = marsDay(ms); return d && ['Nhiệt độ ở Gale', txt(d.lo, d.hi)]; }
+    if (BODY[id].craft) return null; if (id === 'earth') return [site.place || 'TP. HCM', deg(earth(ms, site).c) + ' °C']; if (id === 'mars') { const d = marsDay(ms); return d && ['Nhiệt độ ở Gale', txt(d.lo, d.hi)]; }
     if (FLAT[id]) return [FLAT[id][1] === 'tầng mây 1 bar' ? 'Tầng mây' : 'Nhiệt độ', deg(FLAT[id][0]) + ' °C']; if (BARE[id]) return ['Nhiệt độ', txt(BARE[id][2] - K, bare(id, E, 1))];
     return ['Nóng nhất (ước tính)', deg(394 * (BODY[id].comet ? .96 : 1 - Math.min(.8, BODY[id].p * .6)) ** .25 / Math.sqrt(au(id, E)) - K) + ' °C'];      // vật nhỏ chưa đo được: cân bằng nhiệt với ánh sáng Mặt Trời
   }
