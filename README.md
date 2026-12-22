@@ -1,72 +1,112 @@
 # SolarSystem
 
-Đứng trên một hành tinh hoặc vệ tinh trong Hệ Mặt Trời và nhìn lên bầu trời. Với hành tinh khí thì lơ lửng trên biển mây. Đi bộ trên mặt đất với phi hành gia: phím mũi tên hoặc W A S D để đi, kéo chuột để xoay, Shift để chạy, Space để nhảy, V đổi góc nhìn, R về chỗ hạ cánh. Trên Bản đồ hệ: mũi tên lên xuống để phóng to thu nhỏ, kéo chuột để xoay. Dùng JavaScript, Three.js và GLSL.
+**Đứng trên một hành tinh khác và nhìn lên bầu trời, ngay trong trình duyệt.**
 
-## Chạy
+SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hành tinh và vệ tinh, đi bộ trên mặt đất trong vai phi hành gia, và thấy Mặt Trời, các hành tinh, các ngôi sao ở đúng vị trí và kích thước của chúng theo thời gian. Nhiều nơi đáp được dựng từ ảnh và số đo của các tàu thăm dò.
 
-Cần Internet, vì Three.js, astronomy-engine và phông chữ tải từ CDN.
-Không mở `index.html` bằng cách bấm đúp: trình duyệt chặn module JavaScript khi chạy từ `file://`.
+*An interactive 3D Solar System in the browser: land on 16 worlds, walk around, and look up at an accurate sky. The interface is in Vietnamese.*
 
-**Cách 1: Live Server.** Cài extension Live Server trong VS Code, bấm chuột phải vào `index.html`, chọn **Open with Live Server**.
+![Sao Thủy: lòng chảo Raditladi](docs/images/mercury.jpg)
 
-**Cách 2: Node.js.** Mở Terminal, chạy `npm start`, rồi vào http://localhost:5500
+| | |
+|:---:|:---:|
+| ![Bản đồ Hệ Mặt Trời](docs/images/map.jpg)<br>**Bản đồ Hệ Mặt Trời** | ![Sao Hỏa](docs/images/mars.jpg)<br>**Sao Hỏa**, hố Gale |
+| ![Mặt Trăng](docs/images/moon.jpg)<br>**Mặt Trăng**, nơi Apollo 17 đáp | ![Titan](docs/images/titan.jpg)<br>**Titan**, nơi tàu Huygens đáp |
+| ![Sao Diêm Vương](docs/images/pluto.jpg)<br>**Sao Diêm Vương**, đồng bằng Sputnik | ![Sao Thổ](docs/images/saturn.jpg)<br>**Sao Thổ**, vành đai nhìn từ tầng mây |
+| ![Sao Kim](docs/images/venus.jpg)<br>**Sao Kim**, nơi tàu Venera 13 đáp | ![Trái Đất](docs/images/earth.jpg)<br>**Trái Đất**, bờ sông Sài Gòn |
 
-## Các file
+## Tính năng
+
+- **Bầu trời theo thời gian:** tua nhanh, hoặc nhảy tới bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
+- **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
+- **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
+- **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm vào thiên thể để bay tới.
+- **Nhiệt độ tại chỗ:** số đo thật ở Sao Hỏa và TP. Hồ Chí Minh, ước tính ở những nơi khác.
+
+## Bắt đầu
+
+Cần một trình duyệt hỗ trợ WebGL 2 và kết nối Internet, vì thư viện và phông chữ tải từ CDN. Không có bước build.
+
+```bash
+git clone https://github.com/minhtrong2921/SolarSystem.git
+cd SolarSystem
+npm start
+```
+
+Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.org). Nếu dùng VS Code, bạn có thể cài extension **Live Server**, bấm chuột phải vào `index.html` rồi chọn **Open with Live Server**.
+
+> [!IMPORTANT]
+> Đừng mở `index.html` bằng cách bấm đúp. Trình duyệt chặn module JavaScript khi chạy từ `file://`, nên trang sẽ dừng ở màn hình tải.
+
+## Điều khiển
+
+| Trên mặt đất | |
+|---|---|
+| `↑` `↓` `←` `→` hoặc `W` `A` `S` `D` | Đi |
+| `Shift` | Chạy |
+| `Space` | Nhảy |
+| `V` | Đổi góc nhìn thứ nhất / thứ ba |
+| `R` | Về chỗ hạ cánh |
+| Kéo chuột / cuộn chuột | Nhìn quanh / zoom |
+
+| Trên bản đồ | |
+|---|---|
+| Bấm vào thiên thể | Bay tới xem gần |
+| Kéo chuột | Xoay bản đồ |
+| Cuộn chuột hoặc `↑` `↓` | Phóng to, thu nhỏ |
+| `Esc` | Về toàn hệ |
+
+## Thật tới đâu
+
+| Nơi đáp | Dựng từ | Mô phỏng |
+|---|---|---|
+| Sao Thủy | Độ cao và ảnh tàu MESSENGER | Đá, hố nhỏ; độ sâu hốc trũng là ước tính |
+| Sao Kim | Phỏng theo ảnh các tàu Venera | Hình dạng cụ thể của nền đá |
+| Trái Đất | Bản đồ OpenStreetMap | Cửa sổ, cây cỏ, chiều cao phần lớn nhà thấp |
+| Mặt Trăng | Độ cao và ảnh tàu LRO | Vị trí từng viên đá |
+| Sao Hỏa | Độ cao và ảnh vệ tinh hố Gale | Vị trí từng viên đá |
+| Titan | Ảnh tàu Huygens | Độ cao, vị trí đá, cồn cát |
+| Sao Diêm Vương | Độ cao và ảnh tàu New Horizons | Chi tiết nhỏ hơn 300 m |
+| Io, Europa, Enceladus, Titania, Triton | – | Toàn bộ mặt đất |
+| Các hành tinh khí | – | Mây và màu trời |
+
+Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước được co lại cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
+
+## Cấu trúc
+
+Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170 và GLSL.
 
 | File | Nội dung |
 |---|---|
 | `index.html` | Giao diện và CSS |
 | `app.js` | Dựng hình, shader, địa hình, điều khiển |
-| `clouds.js` | Biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương |
-| `textures/` | Ảnh Sao Thủy, Sao Kim (radar), Mimas, Tethys, Dione, Iapetus; `stars.bin`: 36 nghìn sao mờ (cấp 6–8) cho Bản đồ hệ; `kuiper.bin`, `asteroids.bin`, `trojans.bin`: quỹ đạo các vật thể trong các vành đai và nhóm Troy |
-| `minor.js` | Quỹ đạo 4 hành tinh lùn và 5 sao chổi, 2000–2100 |
-| `craft.js` | Đường bay Voyager 1, 2, New Horizons, James Webb |
-| `ephem.js` | Tính vị trí thiên thể và hướng nhìn của người quan sát |
-| `astronaut.js` | Mô hình phi hành gia và dáng đi |
-| `city.js` | Dựng bờ sông Sài Gòn: nhà, sông, cầu Ba Son, cây, cỏ. Dữ liệu ở `textures/saigon.json` |
-| `lander.js` | Mô hình tầng đáp và xe tự hành Apollo 17, tàu Venera 13 |
-| `temp.js` | Nhiệt độ theo thời gian ở từng nơi |
-| `data.js` | Dữ liệu sao và ảnh bề mặt (1,9 MB, không cần sửa) |
+| `ephem.js` | Vị trí thiên thể và hướng nhìn của người quan sát |
+| `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, sao chổi; đường bay tàu vũ trụ |
+| `clouds.js` | Biển mây của các hành tinh khí |
+| `city.js` | Bờ sông Sài Gòn |
+| `astronaut.js`, `lander.js` | Mô hình phi hành gia, Apollo 17, Venera 13, Huygens |
+| `temp.js` | Nhiệt độ theo thời gian |
+| `data.js` | Danh mục sao và ảnh thiên thể |
+| `textures/` | Ảnh, bản đồ độ cao, dữ liệu vành đai |
 
-## Muốn sửa gì thì tìm ở đâu
+### Muốn chỉnh sửa
 
-- Nơi hạ cánh, màu đất, màu trời, độ cao núi: `SITE` trong `app.js`
-- Hình dạng mặt đất: `heightFn` trong `app.js`
-- Màu mây hành tinh khí: `cloud`, `band` trong `SITE`; hình dạng mây: `shape` và `dens` trong `clouds.js`
-- Đi bộ, chạy, nhảy, máy quay sau lưng: `walk` và `me`; trọng lực từng nơi: `GRAV`; mặt đất dời theo người: `follow` trong `app.js`
-- Shader bầu trời: `dome` trong `app.js`
-- Vệ tinh trên Bản đồ hệ: `drawMoons` trong `app.js`
-- Bấm vào thiên thể để zoom: `focus` và `moveCam`; mô hình tàu vũ trụ: `craftModel`
-- Bán kính, quỹ đạo vệ tinh: `BODY` và `EL` trong `ephem.js`
-- Đặt thiên thể lên bầu trời đúng kích thước: `drawLand` trong `app.js`
+| Muốn đổi | Tìm |
+|---|---|
+| Nơi đáp, màu đất, màu trời | `SITE` trong `app.js` |
+| Hình dạng mặt đất | `heightFn` trong `app.js` |
+| Di chuyển, trọng lực | `walk`, `GRAV` trong `app.js` |
+| Shader bầu trời | `dome` trong `app.js` |
+| Xem gần trên bản đồ, vệ tinh | `focus`, `moveCam`, `drawMoons` trong `app.js` |
+| Bán kính, quỹ đạo vệ tinh | `BODY`, `EL` trong `ephem.js` |
+| Mây hành tinh khí | `shape`, `dens` trong `clouds.js` |
 
-## Nguồn dữ liệu
+## Ghi công
 
-- Quỹ đạo Phobos, Deimos, Charon và các vệ tinh của Sao Thổ, Sao Thiên Vương, Sao Hải Vương: NASA/JPL Horizons, khớp cho giai đoạn 2000–2100 (ngoài khoảng này sẽ kém chính xác dần)
-- Hành tinh, Mặt Trăng, vệ tinh Galileo: thư viện astronomy-engine
-- Hành tinh lùn, sao chổi, tàu vũ trụ: NASA/JPL Horizons
-- Ảnh Sao Thủy: USGS, tàu MESSENGER; ảnh radar Sao Kim: NASA 3D Resources
-- Vành đai Kuiper và vành đai tiểu hành tinh: NASA/JPL Small-Body Database
-- Sao: danh mục Hipparcos, qua gói d3-celestial
-- Ảnh bề mặt: NASA 3D Resources; Trái Đất và Mặt Trăng lấy từ ví dụ của Three.js
+- Ảnh và dữ liệu hành tinh: NASA, JPL, USGS Astrogeology, ESA, Đại học Arizona, Đại học Bang Arizona
+- Bản đồ TP. Hồ Chí Minh: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
+- Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
+- Danh mục sao: Hipparcos, qua d3-celestial
+- Thư viện: [Three.js](https://threejs.org), [astronomy-engine](https://github.com/cosinekitty/astronomy)
 
-- Nhiệt độ Sao Hỏa (`textures/mars-temp.bin`): trạm REMS trên tàu Curiosity, Centro de Astrobiología (CAB)/NASA, 2012 đến 8/2026; ngày chưa có số đo thì dùng trung bình cùng mùa
-- Nhiệt độ TP. Hồ Chí Minh: Open-Meteo.com (cần mạng). Nơi khác: ước tính trong `temp.js`
-- Nhảy: trọng lực theo NASA Planetary Fact Sheet và GM của JPL; lực nhảy theo cú nhảy của John Young, Apollo 16 (1,17 m/s, cao 0,42 m, 1,45 giây)
-- Địa hình Sao Hỏa (`textures/gale.bin`): bản đồ độ cao MSL Gale 1 m và HRSC/MOLA 200 m, độ sáng mặt đất từ ảnh Viking; đều của USGS Astrogeology
-- Ảnh mặt đất Sao Hỏa (`textures/gale-near.jpg`, `gale-mid.jpg`, `gale-far.jpg`): MSL Gale Orthophoto Mosaic 25 cm (ảnh HiRISE), USGS Astrogeology; lấy ±256 m ở 0,25 m, ±2 km ở 2 m, ±8 km ở 16 m mỗi điểm ảnh
-- Màu đất và trời Sao Hỏa: lấy mẫu từ bản "Natural Color" đã hiệu chuẩn trong ảnh PIA16800 của Curiosity; màu hoàng hôn từ PIA19400 (NASA/JPL-Caltech/MSSS)
-- Đá Sao Hỏa: số viên theo cỡ tính bằng công thức của Golombek (NASA/JPL), đá che 5% mặt đất theo ước tính cho hố Gale khi chọn chỗ đáp Curiosity (hội thảo MSL lần 4, 2010); dưới 10 cm là ngoại suy. Vị trí và hình dáng từng viên là mô phỏng
-- Địa hình Mặt Trăng (`textures/apollo17.bin`): bản đồ độ cao Apollo 17 1,5 m (LROC NAC, Haase và cộng sự), xa hơn dùng LOLA 118 m; độ sáng từ Clementine 750 nm; đều lấy từ USGS Astrogeology
-- Ảnh mặt đất Mặt Trăng (`textures/apollo17-near.jpg`, `-mid.jpg`, `-far.jpg`): LROC NAC 25 cm (M168000580R) và 50 cm; chỗ tàu đáp và xe tự hành trong ảnh đã xóa để đặt mô hình 3D (`lander.js`) vào
-- Màu đất Mặt Trăng: so với ảnh AS17-147-22526. Đá che khoảng 1% mặt đất theo USGS Professional Paper 1080; tỷ lệ các cỡ, vị trí và hình dáng là mô phỏng
-- Địa hình Sao Thủy (`textures/raditladi.bin`), lòng chảo Raditladi 26,54° B 120,59° Đ: bản đồ độ cao lập thể 180 m từ ảnh MESSENGER MDIS (Đại học Bang Arizona, NASA PDS), ngoài vùng đó dùng bản đồ toàn cầu 665 m của USGS
-- Ảnh mặt đất Sao Thủy (`raditladi-near.jpg`): NASA PIA14847, khoảng 14 m mỗi điểm, đã canh khớp lên bản đồ; phần bị chữ, mũi tên che và phần xa (`raditladi-far.jpg`) dùng ảnh ghép MDIS 166 m của USGS. Đã giảm bóng nắng có sẵn trong ảnh
-- Hốc trũng Sao Thủy: vị trí và đường viền theo ảnh PIA14847; độ sâu suy từ sáng tối trong ảnh rồi chỉnh về mức 24–30 m (trung bình đo từ bóng nắng, Blewett và cộng sự 2016 và báo cáo AGU 2014). Màu, đá, hố nhỏ và độ gồ ghề của sườn núi là mô phỏng
-- Mặt đất Titan, nơi tàu Huygens đáp (10,573° N 167,665° Đ): dải sáng tối (`textures/huygens.jpg`) từ ảnh ghép PIA06439 lúc tàu hạ xuống (3,4 m mỗi điểm, đã xóa các chấm đánh dấu đường bay); màu trời, đất và đá cuội so với ảnh PIA07232, PIA08115 (ESA/NASA/JPL/Đại học Arizona). Độ cao (`textures/huygens.bin`) là ước tính từ độ sáng, đồi phía xa, vị trí đá và hình tàu là mô phỏng
-- Cồn cát Titan (Fensal): chạy dài song song, sẫm màu, khe giữa sáng hơn theo mô tả từ radar tàu Cassini (NASA/ESA); chiều cao khoảng 100 m và khoảng cách 2,6 km là ước chừng, hình dạng là mô phỏng
-- Địa hình và ảnh Sao Diêm Vương (`textures/pluto.bin`, `pluto.jpg`): bản đồ độ cao và ảnh New Horizons 300 m (tháng 7/2017), USGS Astrogeology; đã lọc nhiễu độ cao và giảm bóng nắng có sẵn trong ảnh. Màu theo ảnh màu tự nhiên NASA công bố tháng 7/2018 (True Colors of Pluto). Hố và gợn băng bay hơi phỏng theo PIA20198, PIA20726; kích thước, vị trí từng gợn, vách núi dưới 300 m và các mảnh băng là mô phỏng
-- Bờ sông Sài Gòn (`textures/saigon.json`): © những người đóng góp OpenStreetMap, giấy phép ODbL, tải ngày 22/12/2026. Nhà không ghi chiều cao thì ước theo diện tích; cửa sổ, đèn, màu tường, một phần cây, cỏ, lối đi dạo, độ cao mặt cầu và số dây văng là mô phỏng. Trụ cầu Ba Son cao 113 m nghiêng về phía Thủ Thiêm theo báo Tuổi Trẻ
-- Mặt đất Sao Kim: phỏng theo ảnh tàu Venera 9, 10, 13, 14 chụp tại chỗ (NSSDC; bản xử lý lại của Don P. Mitchell và Ted Stryk). Hình dạng nền đá, vết nứt, vị trí sỏi, gò đất và chỗ đặt mô hình tàu là mô phỏng; màu chỉnh bằng mắt theo ảnh, màu thật khó xác định vì khí quyển lọc mất ánh sáng xanh
-
-Địa hình và đá các nơi khác, mây, màu trời, độ sáng và Dải Ngân Hà là mô phỏng.
+Đây là dự án cá nhân, không thuộc và không được NASA hay ESA bảo trợ.
