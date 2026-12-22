@@ -77,6 +77,20 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 - Địa hình và ảnh Sao Diêm Vương (`textures/pluto.bin`, `pluto.jpg`): bản đồ độ cao và ảnh New Horizons 300 m (tháng 7/2017), USGS Astrogeology; đã lọc nhiễu độ cao và giảm bóng nắng có sẵn trong ảnh. Màu theo ảnh màu tự nhiên NASA công bố tháng 7/2018 (True Colors of Pluto). Hố và gợn băng bay hơi phỏng theo PIA20198, PIA20726; kích thước, vị trí từng gợn, vách núi dưới 300 m và các mảnh băng là mô phỏng
 
+## Triton
+
+- Ảnh gốc: ảnh ghép màu toàn cầu Voyager 2, 600 m mỗi điểm (PIA18668) và ảnh ghép chiếu trực giao của Voyager 2, USGS Astrogeology
+- Cột phun Mahilani: tọa độ (50,5° Nam, 359,5° Đ) theo danh mục địa danh IAU/USGS; cao khoảng 8 km, vệt khói dài hơn 100 km về phía tây theo ảnh Voyager 2 năm 1989. Chưa rõ nay còn hoạt động không. Mảng sáng tối trên mặt đất (`textures/mahilani.jpg`) theo ảnh; độ cao mặt đất, dáng và chuyển động của khói là mô phỏng
+- Địa hình vỏ dưa vùng Bubembe (26,788° Bắc, 325,457° Đ): độ cao (`textures/bubembe.bin`) tự tính từ độ sáng của sườn dốc, nên chỉ gần đúng. Kết quả chênh khoảng ±700 m, trong khoảng ±1 km mà Schenk và cộng sự (2021, doi:10.3390/rs13173476) công bố
+- Vệt bụi, sương nitơ, gợn đất, đá và màu chi tiết là mô phỏng
+
+## Titania
+
+- Ảnh gốc: C2684313 của Voyager 2, chụp 24/1/1986, khoảng 2,9 km mỗi điểm, bản đã hiệu chuẩn và nắn hình của NASA PDS (Ring-Moon Systems Node, tập VGISS_7206). Hướng chụp và hướng nắng lấy từ JPL Horizons; vị trí khớp theo ảnh ghép toàn cầu của USGS/Tammy Becker và JPL/Caltech (NASA 3D Resources), so lại với tọa độ Gertrude và Ursula trong danh mục địa danh IAU/USGS
+- Độ cao (`textures/gertrude.bin`, `messina.bin`) tự tính từ độ sáng của sườn dốc, coi mặt đất sáng đều, nên chỉ gần đúng. Vách Messina cao khoảng 3–4 km, nằm trong mức tới 6 km mà Beddingfield và cộng sự (2023, doi:10.3847/PSJ/ad0367) nhắc tới. Ở Gertrude, Mặt Trời lúc chụp sát chân trời nên kém chắc hơn; phần phía bắc hai chỗ đứng nằm trong bóng tối lúc chụp, không có dữ liệu
+- Hai chỗ đứng gần xích đạo vì vào năm 2026 Mặt Trời ở khoảng 74° Bắc, phía nam vĩ tuyến 16° Nam không có nắng
+- Hố nhỏ, gờ vách, đá, mảng sáng trên vách và màu chi tiết là mô phỏng
+
 ## Phần còn lại
 
 Địa hình và đá các nơi khác, mây, màu trời, độ sáng và Dải Ngân Hà là mô phỏng.

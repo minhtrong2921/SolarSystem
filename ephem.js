@@ -82,7 +82,9 @@
     proteus: [299.41666, 43.36366, 0.94519, 0.0004903, 11.3727, 0.001457575, 56.218, 0.077039809, 216.7231, 320.765634471, 0.00141, 117647]
   };
   // Kinh độ trung bình (độ, chiều đông) của điểm nằm ngay dưới hành tinh mẹ, đo từ mô hình quay trong Horizons
-  const FACE = { io: -.350, europa: -1.518, enceladus: -4.136, titan: 2.067, titania: -1.035, triton: -2.793 };
+  const FACE = { io: -.350, europa: -1.518, enceladus: -4.136, titan: 2.067, titania: 1.035, triton: 2.793 };
+  // Quay ngược chiều: cực bắc theo quy ước IAU nằm ngược phía với trục quay
+  const RETRO = { miranda: 1, ariel: 1, umbriel: 1, titania: 1, oberon: 1, triton: 1 };
   const GMJ = 126686534 * 86400 ** 2;                         // GM Sao Mộc, km³/ngày²
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -174,8 +176,8 @@
     if (BODY[id].pole) { const [a, d] = BODY[id].pole.map(v => v * D), n = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], x = [-Math.sin(a), Math.cos(a), 0]; return { x, y: cross(n, x), n }; }
     if (BODY[id].minor) return { x: [1, 0, 0], y: [0, Math.cos(OB), Math.sin(OB)], n: [0, -Math.sin(OB), Math.cos(OB)] };
     if (s.nrm[id]) {                                          // vệ tinh khóa thủy triều: quay đều, nên hành tinh mẹ hơi đung đưa quanh một điểm cố định trên trời
-      n = s.nrm[id]; const r = unit(sub(s.pos[BODY[id].par], s.pos[id]));
-      const p = unit(sub(r, mul(n, dot(r, n)))), k = -((FACE[id] || 0) * D + s.lib[id]);
+      const g = RETRO[id] ? -1 : 1; n = mul(s.nrm[id], g); const r = unit(sub(s.pos[BODY[id].par], s.pos[id]));
+      const p = unit(sub(r, mul(n, dot(r, n)))), k = -((FACE[id] || 0) * D + g * s.lib[id]);
       x = add(mul(p, Math.cos(k)), mul(cross(n, p), Math.sin(k)));
     } else {
       const a = A.RotationAxis(id === 'moon' ? 'Moon' : id === 'sun' ? 'Sun' : BODY[id].eng, s.t);

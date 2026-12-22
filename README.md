@@ -70,7 +70,8 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | Io | Hình bờ hồ dung nham Loki và màu đất (1 km mỗi điểm ảnh), kích thước cột phun năm 1979 | Độ cao vách, vết nứt nóng, đồi, đá |
 | Europa | Hình phiến băng, rãnh và vách ở Conamara theo ảnh Galileo (9 m và 53 m mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mảnh băng, màu chi tiết |
 | Enceladus | Khe nứt Damascus theo ảnh Cassini (26 m mỗi điểm ảnh), dáng địa hình lớn theo bản đồ độ cao 200 m | Độ sâu tính từ bóng nắng, chỉnh theo số đo NASA; vị trí từng tia phun, tảng băng |
-| Titania, Triton | – | Toàn bộ mặt đất |
+| Triton | Mảng sáng tối và địa hình vỏ dưa theo ảnh Voyager 2 (600 m mỗi điểm ảnh), vị trí và chiều cao cột phun Mahilani năm 1989 | Độ cao vùng vỏ dưa tính từ bóng nắng nên chỉ gần đúng; độ cao quanh cột phun, dáng cột khói, đá |
+| Titania | Vách hố Gertrude và hẻm Messina theo ảnh Voyager 2 (2,9 km mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mọi chi tiết dưới 3 km, hố nhỏ, đá |
 | Các hành tinh khí | – | Mây và màu trời |
 
 Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, tiểu hành tinh, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước được co lại cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
