@@ -38,7 +38,7 @@ export function makeTemp({ Eph, BODY, V, AU }) {
   // Tại một điểm: { c: °C, what: đo ở đâu, src: nguồn }
   function here(id, site, ms, E) {
     if (id === 'earth') return { ...earth(ms, site), what: 'Không khí' };
-    if (id === 'mars') { const d = marsDay(ms); return d && { c: d.lo + (d.hi - d.lo) * curve(sun(id, site.lat, site.lon, E).h), what: 'Không khí', src: d.src + ', ước tính theo giờ' }; }
+    if (id === 'mars') { const d = marsDay(ms); return d && { c: d.lo + (d.hi - d.lo) * curve(sun(id, site.lat, site.lon, E).h), what: Math.abs(site.lon - 137.44) < 1 ? 'Không khí' : 'Không khí ở hố Gale', src: d.src + ', ước tính theo giờ' }; }
     if (FLAT[id]) return { c: id === 'venus' ? 457 : FLAT[id][0], what: FLAT[id][1] === 'mặt đất' ? 'Mặt đất' : 'Tầng mây', src: 'gần như không đổi' };
     if (BARE[id]) return { c: bare(id, E, sun(id, site.lat, site.lon, E).cos(BARE[id][3])), what: 'Mặt đất', src: 'ước tính' }; return null;
   }

@@ -20,7 +20,7 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 - **Bầu trời theo thời gian:** tua nhanh, hoặc nhảy tới bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
 - **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
-- **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm vào thiên thể để bay tới.
+- **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, tiểu hành tinh có hình dạng thật, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm vào thiên thể để bay tới.
 - **Nhiệt độ tại chỗ:** số đo thật ở Sao Hỏa và TP. Hồ Chí Minh, ước tính ở những nơi khác.
 
 ## Bắt đầu
@@ -64,13 +64,16 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | Sao Kim | Phỏng theo ảnh các tàu Venera | Hình dạng cụ thể của nền đá |
 | Trái Đất | Bản đồ OpenStreetMap | Cửa sổ, cây cỏ, chiều cao phần lớn nhà thấp |
 | Mặt Trăng | Độ cao và ảnh tàu LRO | Vị trí từng viên đá |
-| Sao Hỏa | Độ cao và ảnh vệ tinh hố Gale | Vị trí từng viên đá |
+| Sao Hỏa | Độ cao và ảnh vệ tinh hố Gale, hẻm Valles Marineris | Vị trí từng viên đá |
 | Titan | Ảnh tàu Huygens | Độ cao, vị trí đá, cồn cát |
 | Sao Diêm Vương | Độ cao và ảnh tàu New Horizons | Chi tiết nhỏ hơn 300 m |
-| Io, Europa, Enceladus, Titania, Triton | – | Toàn bộ mặt đất |
+| Io | Hình bờ hồ dung nham Loki và màu đất (1 km mỗi điểm ảnh), kích thước cột phun năm 1979 | Độ cao vách, vết nứt nóng, đồi, đá |
+| Europa | Hình phiến băng, rãnh và vách ở Conamara theo ảnh Galileo (9 m và 53 m mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mảnh băng, màu chi tiết |
+| Enceladus | Khe nứt Damascus theo ảnh Cassini (26 m mỗi điểm ảnh), dáng địa hình lớn theo bản đồ độ cao 200 m | Độ sâu tính từ bóng nắng, chỉnh theo số đo NASA; vị trí từng tia phun, tảng băng |
+| Titania, Triton | – | Toàn bộ mặt đất |
 | Các hành tinh khí | – | Mây và màu trời |
 
-Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước được co lại cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
+Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, tiểu hành tinh, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước được co lại cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
 
 ## Cấu trúc
 
@@ -81,10 +84,11 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `index.html` | Giao diện và CSS |
 | `app.js` | Dựng hình, shader, địa hình, điều khiển |
 | `ephem.js` | Vị trí thiên thể và hướng nhìn của người quan sát |
-| `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, sao chổi; đường bay tàu vũ trụ |
+| `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, tiểu hành tinh, sao chổi; đường bay tàu vũ trụ |
 | `clouds.js` | Biển mây của các hành tinh khí |
 | `city.js` | Bờ sông Sài Gòn |
-| `astronaut.js`, `lander.js` | Mô hình phi hành gia, Apollo 17, Venera 13, Huygens |
+| `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh |
+| `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
 | `data.js` | Danh mục sao và ảnh thiên thể |
 | `textures/` | Ảnh, bản đồ độ cao, dữ liệu vành đai |

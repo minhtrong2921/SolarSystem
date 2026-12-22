@@ -53,7 +53,11 @@
     voyager1: { vi: 'Voyager 1', minor: 1, craft: 1, R: .005, p: .3, col: '#ffd36b' },
     voyager2: { vi: 'Voyager 2', minor: 1, craft: 1, R: .005, p: .3, col: '#ffd36b' },
     newhorizons: { vi: 'New Horizons', minor: 1, craft: 1, R: .002, p: .3, col: '#ffd36b' },
-    jwst: { vi: 'James Webb', par: 'earth', minor: 1, craft: 1, R: .01, p: .3, col: '#ffd36b' }
+    // ast: tiểu hành tinh, hình dạng thật nằm trong models/. pole: cực bắc [xích kinh, xích vĩ], spin: giờ mỗi vòng tự quay
+    vesta: { vi: 'Vesta', minor: 1, ast: 1, R: 261.4, p: .42, col: '#b9b2a6', pole: [309.03, 42.23], spin: 5.342 },
+    eros: { vi: 'Eros', minor: 1, ast: 1, R: 8.42, p: .25, col: '#b59a7c', pole: [11.35, 17.22], spin: 5.27 },
+    itokawa: { vi: 'Itokawa', minor: 1, ast: 1, R: .165, p: .29, col: '#a89a88', pole: [90.53, -66.3], spin: 12.132 },
+    bennu: { vi: 'Bennu', minor: 1, ast: 1, R: .245, p: .044, col: '#8d8f93', pole: [85.65, -60.17], spin: 4.296 }
   };
   // Góc tính bằng độ, tốc độ bằng độ/ngày, mốc T0. Mặt phẳng tham chiếu có cực (ra, dec), quỹ đạo tiến động quanh cực này.
   // [ra, dec, i, e, Ω, Ω', ϖ, ϖ', λ, λ', gia tốc của λ (độ/thế kỷ²), a km, ...dao động dài hạn của λ: [sin, cos, tốc độ rad/ngày]]
@@ -152,7 +156,7 @@
     if (MIN) for (const id in MIN.el) pos[id] = minorPos(id, t.tt + 2451545);
     if (CRAFT) for (const id in CRAFT) {
       const c = craftAt(id, t.tt + 2451545), par = BODY[id].par;
-      pos[id] = !par ? c.r : add(pos[par], c.out ? mul(unit(pos[par]), 1.5e6) : c.r);      // James Webb ngoài khoảng dữ liệu: đặt tại điểm L2
+      pos[id] = !par ? c.r : add(pos[par], c.r);
     }
     pos.moon = add(pos.earth, km(A.GeoMoon(t)));
     const j = A.JupiterMoons(t);
@@ -167,6 +171,7 @@
   // Khung gắn với thiên thể: x = kinh tuyến gốc, n = cực bắc, y = n × x (kinh độ đông tăng theo y)
   function frame(id, s) {
     let n, x;
+    if (BODY[id].pole) { const [a, d] = BODY[id].pole.map(v => v * D), n = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], x = [-Math.sin(a), Math.cos(a), 0]; return { x, y: cross(n, x), n }; }
     if (BODY[id].minor) return { x: [1, 0, 0], y: [0, Math.cos(OB), Math.sin(OB)], n: [0, -Math.sin(OB), Math.cos(OB)] };
     if (s.nrm[id]) {                                          // vệ tinh khóa thủy triều: quay đều, nên hành tinh mẹ hơi đung đưa quanh một điểm cố định trên trời
       n = s.nrm[id]; const r = unit(sub(s.pos[BODY[id].par], s.pos[id]));

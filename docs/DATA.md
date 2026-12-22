@@ -6,7 +6,7 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 - Quỹ đạo Phobos, Deimos, Charon và các vệ tinh của Sao Thổ, Sao Thiên Vương, Sao Hải Vương: NASA/JPL Horizons, khớp cho giai đoạn 2000–2100 (ngoài khoảng này sẽ kém chính xác dần)
 - Hành tinh, Mặt Trăng, vệ tinh Galileo: thư viện astronomy-engine
-- Hành tinh lùn, sao chổi, tàu vũ trụ: NASA/JPL Horizons
+- Hành tinh lùn, tiểu hành tinh, sao chổi, tàu vũ trụ: NASA/JPL Horizons
 - Vành đai Kuiper và vành đai tiểu hành tinh: NASA/JPL Small-Body Database
 - Sao: danh mục Hipparcos, qua gói d3-celestial
 
@@ -47,6 +47,26 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 - Ảnh mặt đất Sao Hỏa (`textures/gale-near.jpg`, `gale-mid.jpg`, `gale-far.jpg`): MSL Gale Orthophoto Mosaic 25 cm (ảnh HiRISE), USGS Astrogeology; lấy ±256 m ở 0,25 m, ±2 km ở 2 m, ±8 km ở 16 m mỗi điểm ảnh
 - Màu đất và trời Sao Hỏa: lấy mẫu từ bản "Natural Color" đã hiệu chuẩn trong ảnh PIA16800 của Curiosity; màu hoàng hôn từ PIA19400 (NASA/JPL-Caltech/MSSS)
 - Đá Sao Hỏa: số viên theo cỡ tính bằng công thức của Golombek (NASA/JPL), đá che 5% mặt đất theo ước tính cho hố Gale khi chọn chỗ đáp Curiosity (hội thảo MSL lần 4, 2010); dưới 10 cm là ngoại suy. Vị trí và hình dáng từng viên là mô phỏng
+- Hẻm Coprates, Valles Marineris (13,701° N 293,612° Đ), độ cao (`textures/coprates.bin`): bản đồ lập thể CTX 20 m của USGS (G07_020879–G09_021657, D14_032694–D14_032549, F22_044351–F23_044839), xa hơn dùng HRSC/MOLA 200 m; đã lọc nhiễu ở chỗ phẳng và vá ô thiếu
+- Ảnh mặt đất Coprates (`textures/coprates-near.jpg`, `-far.jpg`): ảnh CTX đi kèm các bản đồ trên (5 m và 24 m mỗi điểm), đã giảm bóng nắng có sẵn; ngoài vùng CTX dùng ảnh Viking. Lớp đá trên vách, gờ đá nhỏ hơn 20 m và đá rải là mô phỏng
+
+## Io
+
+- Hồ dung nham Loki Patera (12,657° N 54,245° Đ): đường bờ (`textures/loki.bin`, khoảng cách tới bờ, ô 500 m) lấy từ độ sáng ảnh ghép Galileo SSI–Voyager 1 km; màu đất (`textures/loki.jpg`) từ ảnh ghép màu Galileo SSI 1 km, đều của USGS Astrogeology. Màu đã tăng sáng, phần đất sát hồ được loang từ vùng bên cạnh
+- Cột phun Loki: 19,0° N 305,3° T, cao 148 km, rộng 445 km theo bảng quan sát của Voyager 1 năm 1979 (ảnh ánh sáng thường). Có thể nay đã tắt; hình dạng và độ sáng là mô phỏng
+- Chưa có số đo độ cao vách hồ: vách khoảng 20–50 m, đồi xếp lớp, vết nứt nóng đỏ, viền dung nham sát bờ, mảng sương và đá là mô phỏng. Bờ hồ chi tiết dưới 1 km cũng là mô phỏng
+
+## Europa
+
+- Vùng băng vỡ Conamara (8,895° N 85,732° Đ): ảnh ghép Galileo SSI đã gắn tọa độ của USGS Astrogeology, bộ 12ESCHAOS_01 (9 m) và E6ESBRTPLN01 (53 m). Ảnh sáng tối (`textures/conamara-near.jpg`, `conamara-far.jpg`) đã giảm bóng nắng có sẵn
+- Độ cao (`textures/conamara.bin`): tự tính từ độ sáng của sườn dốc, giả sử nắng chiếu từ hướng đông, cao khoảng 18° (ảnh gần) và 16° (ảnh xa). Đây là ước tính, không phải số đo; vách cạnh chỗ đứng ra khoảng 60 m
+- Phía nam cách chỗ đứng hơn khoảng 10 km không có ảnh 53 m nên lấy đối xứng từ phần có ảnh. Băng vỡ dưới 10 m, mảnh băng, màu vệt nâu đỏ và băng xanh trên vách là mô phỏng, phỏng theo PIA01177, PIA01181, PIA26446
+
+## Enceladus
+
+- Khe nứt Damascus Sulcus (80,036° Nam, 49,096° Đ): địa hình gần từ ảnh PIA11113 (NASA/JPL/Space Science Institute, khoảng 26 m mỗi điểm), tự khớp tọa độ vào ảnh ghép cực nam Cassini ISS 100 m của USGS Astrogeology (tương quan 0,72); chỗ thiếu và vùng xa dùng ảnh ghép 100 m
+- Độ cao (`textures/damascus.bin`): chi tiết tự tính từ độ sáng của sườn dốc, giả sử một hướng nắng; dáng lớn (trên khoảng 4 km) từ bản đồ độ cao 200 m của Schenk và McKinnon (2024, doi:10.1016/j.icarus.2023.115827). Độ sâu rãnh được chỉnh về cỡ NASA công bố: rãnh sâu 200–250 m, sống băng cao 100–150 m
+- Tia hơi nước và hạt băng: có thật dọc các khe nứt cực nam; số tia, vị trí từng tia, độ sáng và chuyển động là mô phỏng. Gợn tuyết, tảng băng và màu xanh nhạt trong khe là mô phỏng, phỏng theo ảnh Cassini
 
 ## Titan
 
@@ -60,3 +80,10 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 ## Phần còn lại
 
 Địa hình và đá các nơi khác, mây, màu trời, độ sáng và Dải Ngân Hà là mô phỏng.
+
+## Mô hình 3D
+
+- Phi hành gia, tàu Apollo và Voyager (`models/*.glb`): [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources). Màu bộ đồ và lớp bọc vàng đã chỉnh cho hợp ánh sáng; khớp tay chân do dự án thêm vào; tàu Apollo chỉ giữ tầng đáp
+- New Horizons, Venera 13, Huygens và xe tự hành: dựng bằng khối đơn giản trong mã nguồn
+- Xe Curiosity: [NASA Science](https://science.nasa.gov/resource/curiosity-rover-3d-model/). Đặt cách điểm đáp 2012 vài mét, hướng xe là ước chừng
+- Tiểu hành tinh [Vesta](https://science.nasa.gov/resource/vesta-3d-model/), [Eros](https://science.nasa.gov/resource/eros-3d-model/), [Bennu](https://science.nasa.gov/resource/bennu-3d-model/) và Itokawa: hình dạng và ảnh bề mặt của NASA, màu xám; quỹ đạo từ NASA/JPL Horizons (`minor.js`). Tốc độ quay trên bản đồ không theo thời gian thật

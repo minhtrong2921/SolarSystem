@@ -32,5 +32,5 @@ export function makeAstronaut(THREE) {
     }
     hip.position.y = .93 + (Math.abs(Math.cos(ph)) - .5) * (low ? .1 : .045) * k * (1 - air); chest.rotation.x = -(.05 * k + .17 * run); chest.rotation.y = Math.sin(ph) * .07 * k; head.rotation.x = .1 * run; chest.scale.y = 1 + .006 * Math.sin(t * 1.7);
   };
-  pose(0, 0, 0, false); return { root, pose };
+  pose(0, 0, 0, false); return { root, pose, joints: { hip, chest, L, R } };
 }

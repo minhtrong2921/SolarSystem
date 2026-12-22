@@ -1,0 +1,75 @@
+// Mẫu 3D có sẵn của NASA (github.com/nasa/NASA-3D-Resources). Không tải được thì nơi gọi giữ mẫu dựng bằng khối
+const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', URL3 = { astronaut: 'models/astronaut.glb', voyager: 'models/voyager.glb', lm: 'models/apollo-lm.glb', curiosity: 'models/curiosity.glb', vesta: 'models/vesta.glb', eros: 'models/eros.glb', bennu: 'models/bennu.glb', itokawa: 'models/itokawa.glb' };
+let loader = null; const got = {};
+export function loadModel(name) {
+  return got[name] ||= (async () => {
+    loader ||= Promise.all([import(CDN + 'loaders/GLTFLoader.js'), import(CDN + 'loaders/DRACOLoader.js')]).then(([g, d]) => new g.GLTFLoader().setDRACOLoader(new d.DRACOLoader().setDecoderPath(CDN + 'libs/draco/gltf/')));
+    return (await (await loader).loadAsync(URL3[name])).scene;
+  })().catch(e => { console.warn('Không tải được mẫu 3D', name, e.message || e); return null; });
+}
+const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+// Gắn khớp cho bộ đồ của NASA (mẫu gốc đứng yên, hai tay dang ngang): chia mỗi điểm về khớp gần nó theo vị trí, rồi cho đi theo tư thế của mẫu khối
+export async function dressAstronaut(THREE, man) {
+  const src = await loadModel('astronaut'); if (!src) return; const J = man.joints, Z = -.1;
+  const piv = { hip: [0, .9, Z], chest: [0, 1, Z], armL: [-.25, 1.44, Z], armR: [.25, 1.44, Z], foreL: [-.5, 1.44, Z], foreR: [.5, 1.44, Z], legL: [-.12, .86, Z], legR: [.12, .86, Z], shinL: [-.14, .52, Z], shinR: [.14, .52, Z] };
+  const par = { chest: 'hip', armL: 'chest', armR: 'chest', foreL: 'armL', foreR: 'armR', legL: 'hip', legR: 'hip', shinL: 'legL', shinR: 'legR' }, names = Object.keys(piv), B = {};
+  for (const n of names) { const b = B[n] = new THREE.Bone(), p = piv[n], q = par[n] ? piv[par[n]] : [0, 0, 0]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); if (par[n]) B[par[n]].add(b); }
+  const rig = new THREE.Group(); rig.add(B.hip); rig.updateMatrixWorld(true); const skel = new THREE.Skeleton(names.map(n => B[n]));
+  src.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(src), k = 1.95 / (box.max.y - box.min.y), c = box.getCenter(new THREE.Vector3()), fix = new THREE.Matrix4().makeRotationY(Math.PI).multiply(new THREE.Matrix4().makeScale(k, k, k)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z));
+  src.traverse(o => {
+    if (!o.isMesh) return; const g = o.geometry.clone(), P = new THREE.Vector3(); 
+    for (const a of ['position', 'normal']) { const s = g.attributes[a], f = new Float32Array(s.count * 3); for (let i = 0; i < s.count; i++) { f[i * 3] = s.getX(i); f[i * 3 + 1] = s.getY(i); f[i * 3 + 2] = s.getZ(i); } g.setAttribute(a, new THREE.BufferAttribute(f, 3)); }
+    g.applyMatrix4(fix.clone().multiply(o.matrixWorld)); const pos = g.attributes.position, n = pos.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      P.fromBufferAttribute(pos, i); const { x, y, z } = P, s = x < 0 ? 'L' : 'R', ax = Math.abs(x), w = {}, put = (b, v) => { if (v > .001) w[b] = (w[b] || 0) + v; };
+      if (z > .06 && y > .68 && !(ax > .36)) put('chest', 1);      // ba lô cứng, đi theo ngực
+      else if (y > 1.12 && ax > .2 && (z < .1 || ax > .36)) { const a = sm(.2, .32, ax), f = sm(.44, .56, ax); put('chest', 1 - a); put('arm' + s, a * (1 - f)); put('fore' + s, a * f); }
+      else if (y < .95) { const l = 1 - sm(.74, .94, y), h = 1 - sm(.45, .59, y), r = sm(-.035, .035, x); put('hip', 1 - l); for (const [q, v] of [['L', 1 - r], ['R', r]]) { put('leg' + q, l * v * (1 - h)); put('shin' + q, l * v * h); } }
+      else { const t = sm(.92, 1.1, y); put('hip', 1 - t); put('chest', t); }
+      const e = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 4), S = e.reduce((t, a) => t + a[1], 0); e.forEach(([b, v], j) => { si[i * 4 + j] = names.indexOf(b); sw[i * 4 + j] = v / S; });
+    }
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+    const m = o.material.clone(); m.color.set('#a3a29e'); m.roughness = .8; m.metalness = 0; const q = new THREE.SkinnedMesh(g, m); q.bind(skel, new THREE.Matrix4()); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; rig.add(q);
+  });
+  const X = new THREE.Vector3(1, 0, 0), Zv = new THREE.Vector3(0, 0, 1), a = new THREE.Quaternion(), b = new THREE.Quaternion(), old = man.pose, y0 = .93;
+  man.pose = (...v) => {
+    old(...v); B.hip.position.y = .9 + J.hip.position.y - y0; B.chest.rotation.set(J.chest.rotation.x, J.chest.rotation.y, 0);
+    for (const [q, s] of [[J.L, 'L'], [J.R, 'R']]) {
+      B['leg' + s].rotation.x = q.leg.rotation.x; B['shin' + s].rotation.x = q.shin.rotation.x;
+      const down = -q.s * Math.PI / 2; B['arm' + s].quaternion.setFromAxisAngle(X, q.arm.rotation.x).multiply(a.setFromAxisAngle(Zv, down + q.arm.rotation.z + q.s * .16));      // tay dang ngang hạ xuống, rồi vung trước sau
+      B['fore' + s].quaternion.setFromAxisAngle(Zv, -down).multiply(b.setFromAxisAngle(X, q.fore.rotation.x)).multiply(a.setFromAxisAngle(Zv, down));
+    }
+  };
+  man.pose(0, 0, 0, false); J.hip.visible = false; man.root.add(rig);
+}
+// Tầng đáp Apollo: mẫu gốc có cả tầng trên, ở Mặt Trăng chỉ còn phần dưới
+export async function dressLander(THREE, lm) {
+  const src = await loadModel('lm'); if (!src) return; src.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(src), c = box.getCenter(new THREE.Vector3()), k = 9.4 / (box.max.x - box.min.x), g = new THREE.Group(), b = new THREE.Box3();
+  src.traverse(o => { if (!o.isMesh) return; b.setFromObject(o); if (b.max.y - box.min.y > 2.72 || (b.max.y + b.min.y) / 2 - box.min.y > 2.5) return; const m = o.material.clone(), C = m.color; if (!m.map && C.r > .3 && C.b < C.r * .5) { C.set('#8f6224'); m.roughness = .42; m.metalness = .35; m.emissive.set('#1c1002'); } else C.multiplyScalar(.7); const q = new THREE.Mesh(o.geometry, m); q.applyMatrix4(o.matrixWorld); q.castShadow = q.receiveShadow = true; g.add(q); });
+  g.position.set(-c.x, -box.min.y, -c.z); const h = new THREE.Group(); h.add(g); h.scale.setScalar(k); h.rotation.y = -Math.PI / 2; for (const o of [...lm.children]) o.visible = false; lm.add(h);
+}
+// Nút gốc của mẫu là một khối hộp không thuộc con tàu nhưng chứa cả tàu, nên chỉ làm trong suốt chứ không tắt
+export async function dressVoyager(THREE, g) {
+  const src = await loadModel('voyager'); if (!src) return; const o = src.clone(true); o.traverse(m => { if (m.isMesh && !m.material.map) m.material = new THREE.MeshBasicMaterial({ visible: false }); });
+  o.rotation.x = Math.PI / 2; o.scale.setScalar(.54); for (const q of [...g.children]) q.visible = false; g.add(o);
+}
+// Xe Curiosity: mẫu gốc đúng kích thước thật (dài khoảng 3 m), đầu xe quay về +z. Không tải được thì trả về false
+export async function dressRover(THREE, g) {
+  const src = await loadModel('curiosity'); if (!src) return false;
+  src.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material; m.metalness = Math.min(m.metalness, .25); m.roughness = Math.max(m.roughness, .65); m.color.multiplyScalar(.8); }); g.add(src); return true;
+}
+// Tiểu hành tinh: thay quả cầu trên Bản đồ hệ bằng hình dạng thật, bán kính trung bình bằng 1
+export async function dressAsteroid(THREE, b, id) {
+  const src = await loadModel(id); if (!src) return; let q = null; src.updateMatrixWorld(true); src.traverse(o => { if (o.isMesh) q ||= o; }); const g = q.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, f = a => { const o = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { o[i * 3] = a.getX(i); o[i * 3 + 1] = a.getY(i); o[i * 3 + 2] = a.getZ(i); } return new THREE.BufferAttribute(o, 3); };
+  g.setAttribute('position', f(P)); g.setAttribute('normal', f(N)); g.applyMatrix4(q.matrixWorld); if (id === 'eros') g.rotateX(-Math.PI / 2);      // mẫu Eros nằm nghiêng: trục tự quay là chiều ngắn nhất
+  g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()), c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.scale(...Array(3).fill(2 / Math.cbrt(s.x * s.y * s.z)));
+  const map = q.material.map, nm = q.material.normalMap; map.colorSpace = THREE.NoColorSpace; map.anisotropy = 8; map.needsUpdate = true; const u = b.material.uniforms;
+  b.geometry = g; b.material = new THREE.ShaderMaterial({ uniforms: { map: { value: map }, nm: { value: nm }, L: u.L, amb: u.amb, gain: { value: { vesta: 1.5, eros: 1.45, bennu: 1.6, itokawa: 2.3 }[id] } }, defines: nm ? { NM: 1 } : {},
+    vertexShader: 'varying vec2 u;varying vec3 n,w;void main(){u=uv;n=mat3(modelMatrix)*normal;vec4 p=modelMatrix*vec4(position,1.);w=mat3(modelMatrix)*position;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `uniform sampler2D map,nm;uniform vec3 L;uniform float amb,gain;varying vec2 u;varying vec3 n,w;
+    void main(){vec3 N=normalize(n);
+    #ifdef NM
+    vec3 a=dFdx(w),b=dFdy(w),t=cross(b,N),s=cross(N,a);vec2 p=dFdx(u),q=dFdy(u);vec3 T=t*p.x+s*q.x,B=t*p.y+s*q.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec3 m=texture2D(nm,u).xyz*2.-1.;N=normalize(T*k*m.x-B*k*m.y+N*m.z);
+    #endif
+    gl_FragColor=vec4(texture2D(map,u).rgb*(amb+gain*pow(max(dot(N,L),0.),.72)),1.);}` }); b.real = true;
+}
