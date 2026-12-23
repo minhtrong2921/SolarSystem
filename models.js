@@ -1,5 +1,5 @@
 // Mẫu 3D có sẵn của NASA (github.com/nasa/NASA-3D-Resources). Không tải được thì nơi gọi giữ mẫu dựng bằng khối
-const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', URL3 = { astronaut: 'models/astronaut.glb', voyager: 'models/voyager.glb', lm: 'models/apollo-lm.glb', curiosity: 'models/curiosity.glb', vesta: 'models/vesta.glb', eros: 'models/eros.glb', bennu: 'models/bennu.glb', itokawa: 'models/itokawa.glb' };
+const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', URL3 = { astronaut: 'models/astronaut.glb', voyager: 'models/voyager.glb', lm: 'models/apollo-lm.glb', curiosity: 'models/curiosity.glb', vesta: 'models/vesta.glb', eros: 'models/eros.glb', bennu: 'models/bennu.glb', itokawa: 'models/itokawa.glb', car: 'models/xe-apollo.glb', venera: 'models/venera.glb', huygens: 'models/huygens.glb', baelo: 'models/baelo.glb', bien: 'models/bien.glb', lang: 'models/lang.glb', lang2: 'models/lang2.glb', dua: 'models/dua.glb', nguoi: 'models/nguoi.glb' };
 let loader = null; const got = {};
 export function loadModel(name) {
   return got[name] ||= (async () => {
@@ -72,6 +72,12 @@ export async function dressLander(THREE, lm) {
 export async function dressVoyager(THREE, g) {
   const src = await loadModel('voyager'); if (!src) return; const o = src.clone(true); o.traverse(m => { if (m.isMesh && !m.material.map) m.material = new THREE.MeshBasicMaterial({ visible: false }); });
   o.rotation.x = Math.PI / 2; o.scale.setScalar(.54); for (const q of [...g.children]) q.visible = false; g.add(o);
+}
+// Xe tự hành Apollo 17, Venera 13, Huygens dựng bằng Blender, gốc ở mặt đất. Tải được thì giấu mẫu khối đi
+export async function dressRelic(THREE, g, name) {
+  const src = await loadModel(name); if (!src) return;
+  src.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) { m.metalness = .45; m.map.anisotropy = 8; m.normalScale?.setScalar(1.2); } else { Object.assign(m, { side: THREE.DoubleSide, transparent: true, opacity: .82, depthWrite: true, metalness: .15 }); } });      // tấm không có ảnh là vải lưới của ăng ten dù
+  for (const o of g.children) o.visible = false; g.add(src);
 }
 // Xe Curiosity: mẫu gốc đúng kích thước thật (dài khoảng 3 m), đầu xe quay về +z. Không tải được thì trả về false
 export async function dressRover(THREE, g) {

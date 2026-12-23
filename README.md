@@ -105,6 +105,8 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `clouds.js` | Biển mây của các hành tinh khí |
 | `sky.js` | Bầu trời Trái Đất: màu trời, hoàng hôn và mây |
 | `city.js`, `coast.js` | Bờ sông Sài Gòn; rừng thông và làng ở Bolonia, Tây Ban Nha |
+| `lang.js`, `models/lang.glb`, `lang2.glb`, `dua.glb`, `nguoi.glb` | Làng chài, nhà sau dốc, hàng dừa và người ở bãi biển Mũi Né, dựng bằng Blender |
+| `bien.js`, `models/baelo.glb`, `models/bien.glb` | Phế tích La Mã Baelo Claudia; tàu cá, ghe, thúng ở biển Mũi Né, dựng bằng Blender |
 | `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh; mẫu đá của Poly Haven |
 | `veg.js`, `textures/veg*` | Cây và cỏ ở TP. Hồ Chí Minh, Bolonia và Mũi Né, dựng bằng Blender |
 | `glow.js` | Quầng sáng quanh Mặt Trời và đèn |
@@ -119,7 +121,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `people.js` | Người đi bộ, chạy bộ, ngồi ghế và câu cá ở TP.HCM, dựng bằng Blender |
 | `road.js` | Vạch kẻ đường, vỉa hè, đi bộ lên cầu, chặn không đi xuyên xe, lan can, trụ cầu và ghế |
 | `models/suit*` | Bộ đồ phi hành gia, làm thêm chi tiết bằng Blender |
-| `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
+| `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mẫu khối dự phòng (phi hành gia, Venera 13, Huygens, Apollo 17) khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
 | `data.js` | Danh mục sao và ảnh thiên thể |
 | `textures/` | Ảnh, bản đồ độ cao, dữ liệu vành đai |
@@ -134,7 +136,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | Shader bầu trời | `dome` trong `app.js` |
 | Xem gần trên bản đồ, vệ tinh | `focus`, `moveCam`, `drawMoons` trong `app.js` |
 | Bán kính, quỹ đạo vệ tinh | `BODY`, `EL` trong `ephem.js` |
-| Mây hành tinh khí | `shape`, `dens` trong `clouds.js` |
+| Mây hành tinh khí | `LOOK`, `DECK`, `PHOTO` trong `clouds.js`; `shape`, `dens` là mây dự phòng khi ảnh không tải được |
 | Màu trời, mây Trái Đất | `solve`, `MARCH` trong `sky.js`; độ dày mây: `cover`, `cirrus` trong `app.js` |
 
 ## Ghi công
@@ -142,9 +144,13 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 - Ảnh và dữ liệu hành tinh: NASA, JPL, USGS Astrogeology, ESA, Đại học Arizona, Đại học Bang Arizona
 - Địa hình và ảnh Bolonia: © [Instituto Geográfico Nacional](https://www.ign.es) (Tây Ban Nha), giấy phép CC BY 4.0
 - Mẫu đá, cây và cỏ: [Poly Haven](https://polyhaven.com/models), giấy phép CC0
-- Bản đồ TP. Hồ Chí Minh và nhà ở Bolonia: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
+- Bản đồ TP. Hồ Chí Minh, nhà và phế tích ở Bolonia, nhà ở Mũi Né: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
+- Thân người ở bãi biển Mũi Né: Human Base Meshes, Blender Studio, CC0
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
 - Ảnh Mặt Trời, các hành tinh và Mặt Trăng: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ và chỉnh màu
+- Tầng mây Sao Mộc: ảnh JunoCam [PIA24041](https://photojournal.jpl.nasa.gov/catalog/PIA24041), NASA/JPL-Caltech/SwRI/MSSS, xử lý ảnh Kevin M. Gill, giấy phép CC BY (đã cắt ghép và đổi màu theo ảnh Hubble của NASA/ESA)
+- Tầng mây Sao Thổ: ảnh tàu Cassini [PIA17145](https://photojournal.jpl.nasa.gov/catalog/PIA17145) và [PIA09910](https://photojournal.jpl.nasa.gov/catalog/PIA09910), NASA/JPL-Caltech/Space Science Institute (đã cắt ghép và đổi màu)
+- Tầng mây Sao Thiên Vương và Sao Hải Vương: ảnh tàu Voyager 2 [PIA18182](https://photojournal.jpl.nasa.gov/catalog/PIA18182), [PIA00058](https://photojournal.jpl.nasa.gov/catalog/PIA00058), [PIA00063](https://photojournal.jpl.nasa.gov/catalog/PIA00063), NASA/JPL-Caltech (đã cắt ghép và đổi màu)
 - Ảnh các vệ tinh và Sao Diêm Vương: USGS Astrogeology, NASA/JPL (Voyager, Galileo, Cassini, New Horizons)
 - Danh mục sao: Hipparcos, qua d3-celestial
 - Dải Ngân Hà: [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851), NASA/Goddard Space Flight Center Scientific Visualization Studio, dữ liệu Gaia DR2: ESA/Gaia/DPAC

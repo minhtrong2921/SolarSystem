@@ -6,7 +6,8 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 - Quỹ đạo Phobos, Deimos, Charon và các vệ tinh của Sao Thổ, Sao Thiên Vương, Sao Hải Vương: NASA/JPL Horizons, khớp cho giai đoạn 2000–2100 (ngoài khoảng này sẽ kém chính xác dần)
 - Hành tinh, Mặt Trăng, vệ tinh Galileo: thư viện astronomy-engine
-- Góc tự quay trên Bản đồ hệ: trục và kinh tuyến gốc của hành tinh theo astronomy-engine, vệ tinh luôn quay một mặt về hành tinh mẹ. Tua quá nhanh thì vẽ quay chậm lại cho đỡ nhấp nháy, dừng thì về đúng góc thật. Không theo góc thật: tiểu hành tinh, hành tinh lùn (trừ Sao Diêm Vương), Triton và các vệ tinh Sao Thiên Vương. Mây Sao Mộc trôi, nên vị trí Vết Đỏ Lớn không theo ngày
+- Góc tự quay trên Bản đồ hệ: trục và kinh tuyến gốc của hành tinh theo astronomy-engine, vệ tinh luôn quay một mặt về hành tinh mẹ. Tua quá nhanh thì mọi thiên thể cùng quay chậm lại theo một tỉ lệ cho đỡ nhấp nháy, nên nhanh chậm so với nhau vẫn đúng; dừng thì về đúng góc thật. Không theo góc thật: tiểu hành tinh, hành tinh lùn (trừ Sao Diêm Vương), Triton và các vệ tinh Sao Thiên Vương. Mây Sao Mộc trôi, nên vị trí Vết Đỏ Lớn không theo ngày
+- Giờ địa phương trên mỗi hành tinh, vệ tinh: chia một ngày đêm của nơi đó (từ trưa tới trưa) thành 24 phần, 12:00 là giữa trưa, nên một "giờ" ở mỗi nơi dài ngắn khác nhau. Trái Đất vẫn dùng giờ thường. Độ dài ngày được so lại với astronomy-engine; Sao Hải Vương 15,97 giờ. Vòng tự quay của Ceres, Haumea, Makemake, Eris là số đo đã công bố
 - Hành tinh lùn, tiểu hành tinh, sao chổi, tàu vũ trụ: NASA/JPL Horizons
 - Vành đai Kuiper và vành đai tiểu hành tinh: NASA/JPL Small-Body Database. Khi xem gần, mỗi tảng đá nằm đúng vị trí một vật thể thật, còn hình dáng, màu, tốc độ quay là mô phỏng (mẫu đá Poly Haven). Đá được phóng to rất nhiều, ngoài đời các vật này cách nhau hàng triệu km
 - Tỉ lệ trên Bản đồ hệ: khoảng cách tới Mặt Trời đúng tỉ lệ, kích thước các thiên thể đúng tỉ lệ với nhau nhưng được phóng to 43 lần so với khoảng cách. Vật nhỏ hơn 7 km vẽ như 7 km. Nhìn từ xa thì hành tinh được vẽ to ít nhất vài điểm ảnh. Vệ tinh được kéo lại gần hành tinh mẹ, giữ đúng thứ tự gần xa
@@ -28,6 +29,9 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 ## Ảnh thiên thể
 
 - Mặt Trời, Sao Thủy, Sao Kim (mặt đất và mây), Trái Đất (mặt đất, mây, đèn đêm), Mặt Trăng, Sao Hỏa, Sao Mộc, Sao Thổ và vành đai, Sao Hải Vương: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), dựng từ dữ liệu NASA. Đã thu nhỏ còn 1024 x 512 và 4096 x 2048 (`*-4k.jpg`, chỉ tải khi nhìn gần), chỉnh màu trong trang. Theo tác giả, những chỗ chưa có ảnh chụp được vẽ thêm
+- Tầng mây Sao Mộc (`jupiter-may.jpg`, `jupiter-may-cao.jpg`, `jupiter-may-cum.webp`, `jupiter-may-troi.jpg`): hình xoáy từ ảnh JunoCam [PIA24041](https://photojournal.jpl.nasa.gov/catalog/PIA24041), dữ liệu ảnh NASA/JPL-Caltech/SwRI/MSSS, xử lý ảnh Kevin M. Gill, giấy phép CC BY; đã cắt, ghép cho lặp được và đổi màu. Màu theo [bản đồ Hubble OPAL 2015](https://science.nasa.gov/?p=467059) (NASA/ESA). Độ cao lấy chỗ sáng làm mây cao, chỉ là ước lượng. Ảnh chụp ở vĩ độ trung bình phía bắc, xoáy được thu nhỏ rất nhiều và chiều cao mây phóng đại để thấy rõ; các cụm mây phồng (`-cum`) và ánh sáng trời trong khe (`-troi`) dựng bằng Blender, là mô phỏng. Mây trôi 120 m/s, gần tốc độ gió thật ở vùng xích đạo (khoảng 100–150 m/s), rồi tua nhanh 4 lần; mây chảy theo xoáy là mô phỏng
+- Tầng mây Sao Thổ (`saturn-may.jpg`, `-cao`, `-cum`, `-troi`): hình xoáy từ ảnh tàu Cassini [PIA17145](https://photojournal.jpl.nasa.gov/catalog/PIA17145) (xoáy ở cực bắc), màu theo ảnh màu tự nhiên [PIA09910](https://photojournal.jpl.nasa.gov/catalog/PIA09910), đều của NASA/JPL-Caltech/Space Science Institute; đã cắt, ghép cho lặp được, tăng tương phản. Làm cùng cách với Sao Mộc: độ cao là ước lượng, cụm mây dựng bằng Blender là mô phỏng. Gió 150 m/s là ước lượng (ở xích đạo Sao Thổ gió tới khoảng 500 m/s), tua nhanh 4 lần
+- Tầng mây Sao Hải Vương (`neptune-may*`): hình dải mây từ ảnh tàu Voyager 2 [PIA00063](https://photojournal.jpl.nasa.gov/catalog/PIA00063); Sao Thiên Vương (`uranus-may*`): màu theo ảnh Voyager 2 [PIA18182](https://photojournal.jpl.nasa.gov/catalog/PIA18182), ảnh thật gần như trơn nên hình mây mượn từ ảnh Sao Hải Vương [PIA00058](https://photojournal.jpl.nasa.gov/catalog/PIA00058). Đều của NASA/JPL (NASA/JPL-Caltech), đã cắt, ghép cho lặp được; màu được chọn lại cho đậm và hợp màu trời. Làm cùng cách với Sao Mộc. Gió: Sao Hải Vương khoảng 350 m/s về tây, Sao Thiên Vương khoảng 50 m/s, đều là ước lượng cho vĩ độ đang đứng, tua nhanh 4 lần
 - Mây Trái Đất là ảnh tĩnh, không phải thời tiết lúc đang xem. Quầng khí quyển, ánh nắng trên biển và rìa sẫm là mô phỏng; quầng trên bản đồ dày hơn thật
 - Io, Europa, Ganymede, Callisto (Voyager, Galileo), Enceladus, Tethys, Dione, Rhea, Iapetus (Cassini, Voyager), Triton (Voyager 2), Sao Diêm Vương và Charon (New Horizons): ảnh ghép toàn cầu của [USGS Astrogeology](https://astrogeology.usgs.gov), tải từ planetarymaps.usgs.gov/mosaic. Kinh độ gốc đọc từ đầu file GeoTIFF. Đã thu nhỏ còn 1024 x 512 và 4096 x 2048
 - Miranda, Ariel, Umbriel, Titania, Oberon: ảnh ghép Voyager 2, [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources); chỉ khoảng 35–40% bề mặt có ảnh rõ, gần như toàn bộ ở nửa nam
@@ -78,20 +82,27 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 - Chỗ đứng: đỉnh cồn cát 36,0889° Bắc, 5,7888° Tây, cao 47 m
 - Độ cao (`textures/bolonia.bin`): mô hình độ cao 5 m và 25 m; ảnh mặt đất (`bolonia-*.jpg`): ảnh máy bay PNOA. Cả hai của Instituto Geográfico Nacional, Tây Ban Nha, giấy phép CC BY 4.0, đã nắn về hướng bắc thật
 - Ngoài 12 km, gồm bờ Morocco: độ cao từ [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) trên AWS (dữ liệu SRTM và các nguồn khác), màu đất là ước chừng
-- `textures/bolonia.json`: khoảng 41.000 cây dò từ chỗ sẫm trong ảnh, nên có thể lẫn bụi rậm; 353 nền nhà theo OpenStreetMap
+- `textures/bolonia.json`: khoảng 42.000 cây dò từ chỗ sẫm trong ảnh, nên có thể lẫn bụi rậm; 337 nền nhà theo OpenStreetMap
 - Loại cây (chủ yếu là thông tán dù) và chiều cao cây, tường và mái nhà, sóng, màu nước, gợn cát là mô phỏng; khi không có dữ liệu thời tiết, nhiệt độ là trung bình từng tháng ở Tarifa gần đó (AEMET, 1981–2010, theo bảng trên Wikipedia)
+- Phế tích Baelo Claudia (`models/baelo.glb`, `textures/baelo.json`): dựng bằng Blender. Đường tường, đền, nhà hát, cổng thành, xưởng muối cá theo OpenStreetMap; vị trí cột trong tòa án và cột nào còn cao, cột nào gãy đọc từ bóng nắng trên ảnh máy bay PNOA; độ cao nền theo mô hình độ cao của IGN. Chiều cao tường, đầu cột, tượng Trajan, đá đổ, vách trong nhà và lòng khán đài là mô phỏng
+- Vân đá (`textures/da-*.webp`): rustic_stone_wall_02 và sandstone_cracks của [Poly Haven](https://polyhaven.com), giấy phép CC0
+- `textures/bolonia-baelo.jpg`: ảnh máy bay PNOA quanh phế tích, 31 cm mỗi điểm, © Instituto Geográfico Nacional, CC BY 4.0
 
 ## Đồi cát Mũi Né
 
 - Chỗ đứng: đồi cát bay, 10,9481° B, 108,2945° Đ, cao khoảng 51 m
 - Độ cao: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), khoảng 30 m mỗi điểm, đã làm mượt; bờ biển dò từ màu ảnh
 - Ảnh mặt đất: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 10 m mỗi điểm, đã giảm độ sáng và độ đậm màu
-- Cây đặt ở những chỗ xanh sẫm trong ảnh. Loại cây (phi lao, dừa ở chỗ thấp gần biển, bụi rậm), cỏ, gợn cát, sóng biển là mô phỏng; chưa có nhà. Cảnh là của năm 2016, không phải năm 1995
+- Cây đặt ở những chỗ xanh sẫm trong ảnh. Loại cây (phi lao, dừa ở chỗ thấp gần biển, bụi rậm), cỏ, gợn cát, sóng biển là mô phỏng. Cảnh là của năm 2016, không phải năm 1995
+- Tàu cá, ghe, thúng, lưới, phao (`models/bien.glb`): tự dựng bằng Blender theo kiểu tàu ở Phan Thiết. Số lượng, chỗ neo, màu sơn, đèn đêm là mô phỏng. Màu cát trong khoảng 60–90 m cạnh mép nước là tô lại, vì ảnh 10 m lẫn màu nước
+- Nhà sau dốc (`models/lang2.glb`, mục `n` trong `textures/muine.json`): vị trí, bề ngang, hướng của 167 nền nhà lấy từ [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); nhà lớn được chia thành nhiều căn. Kiểu nhà, số tầng (phần lớn), màu tường là mô phỏng, không phải hình thật của các khu nghỉ ở đó
+- Làng chài, quán lá, giàn phơi cá, cột điện (`models/lang.glb`) và hàng dừa nghiêng (`models/dua.glb`): tự dựng bằng Blender, đặt trên dải đất bằng sau bãi. Chỗ này ngoài đời không có làng như vậy
+- Người (`models/nguoi.glb`, `nguoi.bin`, `nguoi.json`): thân người từ [Human Base Meshes](https://www.blender.org/download/demo-files/) của Blender Studio (CC0); quần áo, nón, tóc, đồ gánh, khớp và động tác tự dựng. Không theo người thật nào. Cách kéo lưới, gánh cá, chèo thúng là mô phỏng theo việc thường thấy ở bãi biển miền Trung
 
 ## Mặt Trăng
 
 - Địa hình Mặt Trăng (`textures/apollo17.bin`): bản đồ độ cao Apollo 17 1,5 m (LROC NAC, Haase và cộng sự), xa hơn dùng LOLA 118 m; độ sáng từ Clementine 750 nm; đều lấy từ USGS Astrogeology
-- Ảnh mặt đất Mặt Trăng (`textures/apollo17-near.jpg`, `-mid.jpg`, `-far.jpg`): LROC NAC 25 cm (M168000580R) và 50 cm; chỗ tàu đáp và xe tự hành trong ảnh đã xóa để đặt mô hình 3D (`lander.js`) vào
+- Ảnh mặt đất Mặt Trăng (`textures/apollo17-near.jpg`, `-mid.jpg`, `-far.jpg`): LROC NAC 25 cm (M168000580R) và 50 cm; chỗ tàu đáp và xe tự hành trong ảnh đã xóa để đặt mô hình 3D (`models/`) vào
 - Màu đất Mặt Trăng: so với ảnh AS17-147-22526. Đá che khoảng 1% mặt đất theo USGS Professional Paper 1080; tỷ lệ các cỡ, vị trí và hình dáng là mô phỏng
 
 ## Sao Hỏa
@@ -146,12 +157,13 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 ## Phần còn lại
 
-Địa hình và đá các nơi khác, mây, màu trời, độ sáng và Dải Ngân Hà là mô phỏng.
+Địa hình và đá các nơi khác, mây (trừ hình mây lớn của các hành tinh khí), màu trời, độ sáng và Dải Ngân Hà là mô phỏng.
 
 ## Mô hình 3D
 
 - Phi hành gia, tàu Apollo và Voyager (`models/*.glb`): [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources). Màu bộ đồ và lớp bọc vàng đã chỉnh cho hợp ánh sáng; khớp tay chân do dự án thêm vào; tàu Apollo chỉ giữ tầng đáp
 - Đá trên mặt đất (`models/rocks.bin`, `rocks-map.jpg`, `rocks-nor.jpg`): 8 mẫu của [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0 (Moon Rock 02, 03, 04, 07 và Namaqualand Boulder 03, 04, 05, 06), đã giảm số mặt thành 3 mức và bỏ màu gốc để nhuộm theo từng nơi. Đây là đá trên Trái Đất hoặc do tác giả dựng, không phải mẫu đá lấy từ các hành tinh; vị trí, cỡ và hướng từng viên là ngẫu nhiên. Phiến đá lớn ở Sao Kim, sỏi dưới 5 cm và đá cuội Titan vẫn do mã nguồn tạo
-- New Horizons, Venera 13, Huygens và xe tự hành: dựng bằng khối đơn giản trong mã nguồn
+- Xe tự hành Apollo 17 (`models/xe-apollo.glb`), Venera 13 (`models/venera.glb`), Huygens (`models/huygens.glb`): tự dựng bằng Blender. Xe phỏng theo ảnh NASA AS17-134-20476, AS17-137-20979, AS17-147-22526. Venera 13 theo ảnh tàu tự chụp (vành răng cưa, cần đo đất, thước màu, nắp ống kính) và hình dáng chung đã biết; Huygens theo hình dáng chung đã biết. Kích thước gần đúng, bu lông, dây và chỗ bám bụi là mô phỏng
+- New Horizons: dựng bằng khối đơn giản trong mã nguồn
 - Xe Curiosity: [NASA Science](https://science.nasa.gov/resource/curiosity-rover-3d-model/). Đặt cách điểm đáp 2012 vài mét, hướng xe là ước chừng
 - Tiểu hành tinh [Vesta](https://science.nasa.gov/resource/vesta-3d-model/), [Eros](https://science.nasa.gov/resource/eros-3d-model/), [Bennu](https://science.nasa.gov/resource/bennu-3d-model/) và Itokawa: hình dạng và ảnh bề mặt của NASA, màu xám; quỹ đạo từ NASA/JPL Horizons (`minor.js`). Tốc độ quay trên bản đồ không theo thời gian thật
