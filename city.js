@@ -8,7 +8,8 @@ import { loadVeg, makeVeg } from './veg.js';
 import { loadRiver, planRiver, makeRiver } from './river.js';
 import { loadQuay, makeQuay } from './quay.js';
 import { loadStreet, makeStreet } from './traffic.js';
-import { makeWalk, makeMarks } from './road.js';
+import { makeWalk, makeMarks, makePave, widen, roadIndex } from './road.js';
+import { makePeople } from './people.js';
 // Kênh xanh của hm: vệt sáng đèn đường trên mặt đất
 export const SHADE = `uniform sampler2D shm,hm;uniform float shk,lk;
 float citySun(vec3 p){vec2 q=p.xz/4096.+.5;float m=max(abs(q.x-.5),abs(q.y-.5));return mix(1.,smoothstep(-2.5,2.5,p.y+1.8-texture2D(shm,q).r),step(m,.495)*shk);}
@@ -42,7 +43,7 @@ export async function loadCity(hsh) {
   const bank = (g, w, c) => { g.lineWidth = w; g.strokeStyle = c; for (const p of quay?.line ?? []) { path(g, p); g.stroke(); } };      // dải dọc bờ kè
   const ring = (a, o = 0) => { const p = []; let x = 0, z = 0; for (let i = o; i < a.length; i += 2) p.push([(x += a[i]) / 2, (z += a[i + 1]) / 2]); return p; };
   const B = j.b.map(a => ({ h: a[0] / 10, m: a[1] / 10, p: ring(a, 3) })), W = j.w.map(a => ring(a)), own = houses?.own ?? {}, G = j.g.map(a => ring(a)), R = j.r.map(a => [a[0], ring(a, 1)]);
-  for (const i in own) B[i].h = own[i];
+  for (const i in own) B[i].h = own[i]; if (street) widen(R, street.r); const road = roadIndex(R);
   /* ----- ảnh nền đất và mặt nạ nước, nhà ----- */
   const canvas = (n, w, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: n < 2000 }); g.setTransform(n / w, 0, 0, n / w, n / 2, n / 2); g.lineJoin = g.lineCap = 'round'; draw(g, w); return c; };
   const path = (g, p) => { g.beginPath(); for (const q of p) g.lineTo(q[0], q[1]); }, poly = (g, l, c) => { g.fillStyle = c; for (const p of l) { path(g, p); g.closePath(); g.fill(); } };
@@ -62,7 +63,7 @@ export async function loadCity(hsh) {
   const plan = boats && planRiver(water, solid), hc = canvas(hn, FAR, (g, w) => { g.fillStyle = '#000'; g.fillRect(-w, -w, 2 * w, 2 * w); for (const [h, p] of tops) { const v = Math.min(255, Math.round(h / 2)); g.fillStyle = `rgb(${v},0,0)`; path(g, p); g.closePath(); g.fill(); }
     g.globalCompositeOperation = 'lighter'; if (quay) { g.save(); g.beginPath(); for (const p of W) if (p.length > 250) { p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.closePath(); } g.fillStyle = '#00f'; g.fill(); g.restore(); bank(g, 13.7, '#00f'); }
     if (plan) { for (const [x, z] of [...plan.lamp, ...plan.far]) { const q = g.createRadialGradient(x, z, 0, x, z, 15); for (let k = 0; k <= 8; k++) { const r = k / 8 * 15; q.addColorStop(k / 8, `rgba(0,255,0,${(.62 * (1 / (1 + (r / 4.2) ** 2) - .0727) / .9273).toFixed(3)})`); } g.fillStyle = q; g.fillRect(x - 15, z - 15, 30, 30); } } }), hm = Object.assign(new THREE.CanvasTexture(hc), { flipY: false, colorSpace: THREE.NoColorSpace, minFilter: THREE.LinearMipmapLinearFilter });
-  return { SH: { shm: { value: null }, hm: { value: hm }, shk: { value: 0 }, lk: { value: 0 } }, boats, plan, fence: plan ? (x, z) => z > -334 && z < 304 && x > -80 && x < 90 && water(x - 1.7, z) > .3 : () => false, block: (x, z) => { for (const p of quay && street ? quay.plant : []) { const dx = x - p[0], dz = z - p[1]; if (dx * dx + dz * dz > 9) continue; const c = Math.cos(p[2]), s = -Math.sin(p[2]); if (Math.abs(dx * c + dz * s) < 2.65 && Math.abs(-dx * s + dz * c) < .85) return true; } return false; }, HL: Math.log2(hn / 1024), hn, veg, tow, fac, fam, room, B, W, G, R, ba: ring(j.ba || []), trees: j.t, bridge, houses, quay, quayAt, street, cf, cn, water, solid, grassy, hsh };
+  return { SH: { shm: { value: null }, hm: { value: hm }, shk: { value: 0 }, lk: { value: 0 } }, boats, plan, fence: plan ? (x, z) => z > -334 && z < 304 && x > -80 && x < 90 && water(x - 1.7, z) > .3 : () => false, block: (x, z) => { for (const p of quay && street ? quay.plant : []) { const dx = x - p[0], dz = z - p[1]; if (dx * dx + dz * dz > 9) continue; const c = Math.cos(p[2]), s = -Math.sin(p[2]); if (Math.abs(dx * c + dz * s) < 2.65 && Math.abs(-dx * s + dz * c) < .85) return true; } return false; }, HL: Math.log2(hn / 1024), hn, veg, tow, fac, fam, room, B, W, G, R, road, ba: ring(j.ba || []), trees: j.t, bridge, houses, quay, quayAt, street, cf, cn, water, solid, grassy, hsh };
 }
 
 const FOG = 'gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,1.-exp(-length(wp-pc)*fk));';
@@ -147,7 +148,7 @@ export function makeCity(C, airU) {
     for (const k of ['deck', 'pylon']) { const m = new THREE.Mesh(C.bridge[k].g, bm); m.scale.setScalar(C.bridge[k].s); m.position.set(C.bridge.at[0], 0, C.bridge.at[1]); add(m); m.receiveShadow = true; }
   }
   /* ----- cây: vị trí thật từ OpenStreetMap, cộng thêm cây trong công viên và ven sông ----- */
-  const list = [], put = (x, z, h) => { if (C.water(x, z) < .02 && !C.solid(x, z) && Math.hypot(x, z) > 7) list.push({ x, z, h, a: hsh(list.length, 1, 58) * 6.28, p: hsh(list.length, 2, 58) < .16, k: .8 + .4 * hsh(list.length, 3, 58) }); };
+  const list = [], put = (x, z, h) => { const r = C.road(x, z); if (r && r[0] < 2.8) { x = r[2] + r[4] * (r[6] + .75); z = r[3] + r[5] * (r[6] + .75); if (C.road(x, z, r[1])?.[0] < .6) return; }      /* cây mọc giữa lối đi thì dời về sát bó vỉa */ if (C.water(x, z) < .02 && !C.solid(x, z) && Math.hypot(x, z) > 7) list.push({ x, z, h, a: hsh(list.length, 1, 58) * 6.28, p: hsh(list.length, 2, 58) < .16, k: .8 + .4 * hsh(list.length, 3, 58) }); };
   for (let i = 0; i < C.trees.length; i += 2) put(C.trees[i] / 2, C.trees[i + 1] / 2, 7 + 8 * hsh(i, 4, 58));
   const inside = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
   C.G.forEach((r, i) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of r) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } const n = Math.min(90, (c - a) * (d - b) / 260); for (let k = 0; k < n; k++) { const x = a + (c - a) * hsh(i, k, 59), z = b + (d - b) * hsh(i, k, 60); if (Math.hypot(x, z) < 1300 && inside(x, z, r)) put(x, z, 7 + 9 * hsh(i, k, 61)); } });
@@ -174,7 +175,7 @@ export function makeCity(C, airU) {
     vec3 o=mix(deep,mix(sk,b.rgb,clamp(b.a,0.,1.)*.86),clamp(fr*1.15+.12+.2*night,0.,1.));o+=S*pow(max(dot(r,L),0.),900.)*2.*k*mix(.25,1.,citySun(wp));gl_FragColor=vec4(mix(o,fc,1.-exp(-d*fk)),1.);}` });
   const wg = new THREE.CircleGeometry(2400, 64); wg.rotateX(-Math.PI / 2); wg.translate(0, WATER, 0); const river = add(new THREE.Mesh(wg, wm), false);
   const boats = C.boats && makeRiver(C.boats, C.plan, C, airU, U, SK, patch, hsh, REF); if (boats) g.add(boats.g);
-  const cars = C.street && makeStreet(C.street, C.quay?.plant ?? [], C, airU, U, SK, patch, hsh, REF); if (cars) g.add(cars.g); const marks = makeMarks(C, patch), walk = makeWalk(C, cars); g.add(marks.g);
+  const cars = C.street && makeStreet(C.street, C.quay?.plant ?? [], C, airU, U, SK, patch, hsh, REF); if (cars) g.add(cars.g); const marks = makeMarks(C, patch), pave = makePave(C, patch, airU); g.add(marks.g, pave.g); pave.update(0, 0, true); const people = C.street?.k.p_m ? makePeople(C, C.street.k, pave, patch, airU, U, SK, hsh) : null; if (people) g.add(people.g); const walk = makeWalk(C, cars, pave, people);
   const follow = (x, z) => veg?.follow(x, z);
   // Bóng nhà theo hướng nắng: nhân đôi quãng nhìn về phía Mặt Trời sau mỗi lượt, 9 lượt phủ hơn 1 km. Chỉ vẽ lại khi Mặt Trời đã dời thấy được
   const so = { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: false }, sr = [0, 1].map(() => new THREE.WebGLRenderTarget(C.hn, C.hn, so)), su = { a: { value: null }, d: { value: new THREE.Vector3() }, first: { value: 1 } }, sc = new THREE.Scene(), sq = new THREE.Camera(), last = new THREE.Vector3(0, -9, 0), now = new THREE.Vector3();
@@ -184,9 +185,9 @@ export function makeCity(C, airU) {
     for (let i = 0; i < 9; i++, s *= 2, k = 1 - k) { su.first.value = i ? 0 : 1; su.d.value.set(L[0] / l * s / FAR, L[2] / l * s / FAR, sl * s); gl.setRenderTarget(sr[k]); gl.render(sc, sq); su.a.value = sr[k].texture; } C.SH.shm.value = su.a.value; gl.setRenderTarget(c);
   }
   function reflect(gl, scene, cam) {
-    C.SH.lk.value = boats ? U.night.value : 0; boats?.step(airU.tm.value); cars?.step(airU.tm.value, airU.pc.value.x, airU.pc.value.z);
+    C.SH.lk.value = boats ? U.night.value : 0; boats?.step(airU.tm.value); cars?.step(airU.tm.value, airU.pc.value.x, airU.pc.value.z, airU.pc.value.y); pave.update(airU.pc.value.x, airU.pc.value.z); people?.step(airU.tm.value, airU.pc.value.x, airU.pc.value.z, airU.pc.value.y);
     const e = new THREE.Euler().setFromQuaternion(cam.quaternion, 'YXZ'); vc.fov = cam.fov; vc.aspect = cam.aspect; vc.near = 1; vc.far = 12000; vc.position.set(cam.position.x, 2 * WATER - cam.position.y, cam.position.z); vc.quaternion.setFromEuler(new THREE.Euler(-e.x, e.y, 0, 'YXZ')); vc.updateProjectionMatrix(); vc.updateMatrixWorld();
     const s = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false; gl.setRenderTarget(rt); gl.setClearColor(0x000000, 0); gl.clear(); gl.render(scene, vc); gl.setRenderTarget(null); gl.shadowMap.autoUpdate = s;
   }
-  return { g, U, boats, cars, walk, u: wm.uniforms, follow, reflect, shade, river, dispose() { for (const r of sr) r.dispose(); C.SH.shm.value = null; C.SH.shk.value = 0; veg?.dispose(); boats?.dispose(); cars?.dispose(); marks.dispose(); for (const m of all) { m.geometry.dispose(); } rt.dispose(); } };
+  return { g, U, boats, cars, walk, pave, people, u: wm.uniforms, follow, reflect, shade, river, dispose() { for (const r of sr) r.dispose(); C.SH.shm.value = null; C.SH.shk.value = 0; veg?.dispose(); boats?.dispose(); cars?.dispose(); marks.dispose(); pave.dispose(); people?.dispose(); for (const m of all) { m.geometry.dispose(); } rt.dispose(); } };
 }

@@ -859,7 +859,7 @@ const GRAV = { mercury: 3.7, venus: 8.87, earth: 9.82, moon: 1.62, mars: 3.73, i
 const JUMP = 1.17, MASS = 180, AIR = { venus: 65, titan: 5.4, earth: 1.2, mars: .016 };      // JUMP: tốc độ bật (m/s) của John Young trên Mặt Trăng, Apollo 16. MASS: người và bộ đồ (kg). AIR: mật độ không khí sát đất (kg/m³)
 const man = makeAstronaut(THREE); land.add(man.root); dressAstronaut(THREE, man); const canWalk = () => S.view === 'land' && !!T;
 /* Ghế đá ven sông: bấm nút hoặc phím E thì ngồi vào ghế gần nhất trong vòng SEAT mét. st 0 đang tới, 1 đang ngồi, 2 đang đứng dậy */
-const SEAT = 2.5, bench = () => { let b = null, d = SEAT; for (const p of city && cityD.plan?.bench || []) { const l = Math.hypot(p[0] - me.x, p[1] - me.z); if (l < d) { d = l; b = p; } } return b; };
+const SEAT = 2.5, bench = () => { let b = null, d = SEAT; for (const p of city && cityD.plan?.bench || []) { if (p.occ) continue; const l = Math.hypot(p[0] - me.x, p[1] - me.z); if (l < d) { d = l; b = p; } } return b; };
 function sit() {
   if (!canWalk() || me.up) return; if (me.seat) { if (me.seat.st === 1) me.seat.st = 2; else if (!me.seat.st) me.seat = null; return; }
   const b = bench(); if (!b) return; const n = [Math.cos(b[2]), -Math.sin(b[2])]; me.seat = { x: b[0], z: b[1], n, yaw: Math.atan2(n[0], -n[1]), st: 0, t: 0, far: S.lock || S.fov < 26 };      // n: hướng mặt ghế, nhìn ra sông
