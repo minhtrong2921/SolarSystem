@@ -1292,7 +1292,7 @@ function discAt(x, y) {
     if (v.z < 1 && z < bz && Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y) < R) { best = id; bz = z; }
   } return best;
 }
-let footH = 190; const tags = {}; for (const id of IDS) { const b = document.createElement('button'); b.textContent = tagName(id); if (BODY[id].comet) b.style.color = '#a9e3ea'; else if (BODY[id].minor) b.style.color = '#d8cfc4'; b.onclick = e => pick(e.detail && S.view === 'map' && discAt(e.clientX, e.clientY) || id, true); b.tabIndex = -1; $('tags').append(b); tags[id] = b; }
+let footH = 190; const tags = {}; for (const id of IDS) { const b = document.createElement('button'); b.textContent = tagName(id); if (BODY[id].comet) b.style.color = '#a9e3ea'; else if (BODY[id].minor) b.style.color = '#c3cad6'; b.onclick = e => pick(e.detail && S.view === 'map' && discAt(e.clientX, e.clientY) || id, true); b.tabIndex = -1; $('tags').append(b); tags[id] = b; }
 function drawTags() {
   const W = innerWidth, H = innerHeight, mp = S.view === 'map', used = !mp && LZ.id ? [0, 24, 48, 72, 96, 120, 144, 168, 192].filter(y => y < LZ.d + 40).map(y => [LZ.x + LZ.d / 2, LZ.y + y, LZ.d]) : [], ids = mp ? [...inMap()].sort((a, b) => (b === S.mSel) - (a === S.mSel) || own(b) - own(a) || (S.mAt ? BODY[b].R - BODY[a].R : 0)) : Object.keys(L).sort((a, b) => (b === S.sel) - (a === S.sel) || L[b].ang - L[a].ang), v = new THREE.Vector3();
   for (const id of IDS) tags[id].hidden = true; for (const id in BELTS) if (BELTS[id].tag) BELTS[id].tag.hidden = true; if (!S.tag && !mp) return;
@@ -1503,6 +1503,7 @@ function pace(ms) {
 }
 function size() { gl.setPixelRatio(Math.min(devicePixelRatio, res())); gl.setSize(innerWidth, innerHeight, false); } addEventListener('resize', size); size();
 const fo = new ResizeObserver(() => { footH = document.querySelector('footer').offsetHeight; document.body.style.setProperty('--fh', footH + 'px'); }); fo.observe(document.querySelector('footer'));
+new ResizeObserver(() => document.body.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));      // bảng bên dưới luôn nằm dưới thanh trên, dù thanh xuống mấy hàng
 let last = performance.now(), ui0 = 0;
 const fmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 function frame(now) {
