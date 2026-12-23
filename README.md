@@ -47,7 +47,9 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 
 | Trên mặt đất | |
 |---|---|
-| `↑` `↓` `←` `→` hoặc `W` `A` `S` `D` | Đi |
+| `W` `A` `S` `D` hoặc `↑` `↓` | Đi; máy quay tự vòng theo sau nhân vật |
+| `←` `→` | Xoay góc nhìn |
+| `C` | Rê chuột để xoay, không cần giữ nút; `Esc` hoặc `C` để thoát |
 | `Shift` | Chạy |
 | `Space` | Nhảy |
 | `E` hoặc nút "Ngồi ghế" | Ngồi ghế đá ven sông Sài Gòn khi ở gần ghế; bấm lại hoặc bấm phím đi để đứng dậy |
