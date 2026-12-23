@@ -71,7 +71,8 @@ const MFACT = {
 };
 const MOONS = {}; for (const id in BODY) if (BODY[id].par) (MOONS[BODY[id].par] ??= []).push(id);
 const landOf = id => LAND[id] || (SITE[id] ? [id] : []);
-for (const id of ['mimas', 'tethys', 'dione', 'iapetus', 'mercury']) TEX[id] ||= `textures/${id}.jpg`;
+for (const id of ['mimas', 'tethys', 'dione', 'iapetus', 'mercury', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'neptune', 'sun', 'earth-may', 'earth-dem']) TEX[id] ||= `textures/${id}.jpg`;
+TEX.venus = 'textures/venus-may.jpg';
 
 /* ---------- Trạng thái ---------- */
 const MD0 = 16.5;                            // khoảng cách máy quay khi xem toàn hệ
@@ -88,39 +89,67 @@ float fb(vec3 p){return .5*ns(p)+.25*ns(p*2.1)+.13*ns(p*4.3)+.07*ns(p*8.7);}`;
 const over = m => Object.assign(m, { transparent: true, depthTest: false, depthWrite: false });
 
 // Quả cầu thiên thể: ảnh NASA nếu có, không thì tô bằng nhiễu
-const sph = new THREE.SphereGeometry(1, 96, 64), tex = {};
+const sph = new THREE.SphereGeometry(1, 128, 80), tex = {};
 TEX.radar = 'textures/venus.jpg';            // chỉ dùng trên bản đồ, nhìn từ xa Sao Kim chỉ thấy mây
 function texture(id) {
   if (!TEX[id]) return null;
   return tex[id] ||= Object.assign(new THREE.TextureLoader().load(TEX[id]), { wrapS: THREE.RepeatWrapping, anisotropy: 8 });
 }
+// Bản nét 4096 x 2048 chỉ tải khi nhìn gần: thay ảnh ngay trong texture đang dùng, nên mọi quả cầu cùng nét lên
+const FINE = { mercury: ['mercury'], venus: ['venus'], earth: ['earth', 'earth-may', 'earth-dem'], moon: ['moon'], mars: ['mars'], jupiter: ['jupiter'], saturn: ['saturn'] }, fined = new Set();
+function sharpen(id, onMap) {
+  if (gl.capabilities.maxTextureSize < 4096) return;
+  for (const k of onMap && id === 'venus' ? ['radar'] : FINE[id] || []) {
+    if (fined.has(k)) continue; fined.add(k); const im = new Image(); im.src = TEX[k].replace('.jpg', '-4k.jpg');
+    im.decode().then(() => { const t = texture(k); t.dispose(); t.image = im; t.needsUpdate = true; }).catch(e => console.warn('Không tải được ảnh nét:', k, e));
+  }
+}
+// Chỉnh màu ảnh: [nhân đỏ, lục, lam, độ đậm]. RIM: [màu viền khí quyển, độ mạnh]; HALO: độ dày quầng khí quyển vẽ trên bản đồ (phần bán kính, dày hơn thật cho dễ thấy)
+const TONE = { mars: [.98, 1.02, .78, .6], jupiter: [.93, .87, .78, 1.15], saturn: [.93, .87, .74, 1.1], neptune: [1.5, 1.55, 1.45, .5], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
+const RIM = { venus: [1, .85, .55, .45], earth: [.35, .6, 1, .95], mars: [.85, .62, .45, .35], titan: [.95, .65, .3, .5], jupiter: [.8, .72, .62, .12], saturn: [.9, .8, .6, .12], uranus: [.65, .95, 1, .3], neptune: [.45, .65, 1, .4] }, HALO = { venus: .035, earth: .035, mars: .02, titan: .05 };
+const ringT = Object.assign(new THREE.TextureLoader().load('textures/saturn-ring.png'), { minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 });
+const RINGF = `uniform sampler2D rt;vec4 rg(float q){return texture2D(rt,vec2((q-1.166)/1.181,.5));}`;      // q: cách tâm bao nhiêu bán kính Sao Thổ, canh theo khe Cassini và khe Encke
+const HF = `uniform vec3 L,tint;uniform float th,k;varying vec3 w,C;varying float R;void main(){vec3 d=normalize(w-cameraPosition),c=C-cameraPosition;float b=dot(d,c);vec3 q=cameraPosition+d*b-C;float x=(length(q)/R-1.)/th;if(x>1.)discard;x=max(x,0.);float l=smoothstep(-.35,.45,dot(normalize(q),L));gl_FragColor=vec4(tint*k*l*exp(-x*3.2)*(1.-x),1.);}`;
 function ball(id, depth) {
+  const a = RIM[id] || [0, 0, 0, 0], g = TONE[id] || [1, 1, 1, 1], fx = id === 'earth' ? 1 : id === 'saturn' ? 3 : 0;
   const t = texture(depth && id === 'venus' ? 'radar' : id), c = new THREE.Color(BODY[id].col); c.convertLinearToSRGB();
   const m = new THREE.ShaderMaterial({
-    uniforms: { map: { value: t }, has: { value: t ? 1 : 0 }, col: { value: c }, L: { value: new THREE.Vector3(1, 0, 0) }, kind: { value: id === 'sun' ? 2 : /venus|uranus|titan$/.test(id) ? 1 : 0 }, es: { value: new THREE.Vector3() }, er: { value: new THREE.Vector2() }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, sa: { value: 0 }, amb: { value: .012 }, gain: { value: { mercury: 2.1, earth: 1.9, moon: 1.6, callisto: 1.5, phobos: 1.4 }[id] || 1.08 } },
-    vertexShader: `varying vec2 u;varying vec3 n,o;void main(){u=uv;o=position;n=normalize(mat3(modelMatrix)*(normal/vec3(1.,1.,1.)));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: NOISE + `uniform sampler2D map;uniform float has,amb,gain;uniform int kind;uniform vec3 col,L,es;uniform vec2 er;uniform vec4 sh[3];uniform float sa;varying vec2 u;varying vec3 n,o;
-    void main(){vec3 c=col;if(has>.5)c=texture2D(map,u).rgb;else if(kind==0){float f=fb(o*4.),g=fb(o*17.);c*=.62+.45*f+.35*(g-.4);}else if(kind==1)c*=.94+.1*fb(vec3(o.x*.7,o.y*7.,o.z*.7));
+    uniforms: { map: { value: t }, has: { value: t ? 1 : 0 }, col: { value: c }, L: { value: new THREE.Vector3(1, 0, 0) }, fx: { value: fx }, air: { value: new THREE.Vector4(...a) }, tone: { value: new THREE.Vector4(...(depth && id === 'venus' ? [.95, .92, .9, .75] : g)) }, limb: { value: { jupiter: .5, saturn: .45, uranus: .4, neptune: .4, venus: depth ? 0 : .3, titan: .4 }[id] || 0 }, may: { value: fx === 1 ? texture('earth-may') : null }, dem: { value: fx === 1 ? texture('earth-dem') : null }, rt: { value: fx === 3 ? ringT : null }, kind: { value: id === 'sun' ? depth ? 3 : 2 : /uranus|titan$/.test(id) ? 1 : 0 }, es: { value: new THREE.Vector3() }, er: { value: new THREE.Vector2() }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }, sa: { value: 0 }, amb: { value: .012 }, gain: { value: { mercury: 1.9, earth: 1.45, moon: 1.12, callisto: 1.5, phobos: 1.4 }[id] || 1.08 } },
+    vertexShader: `uniform vec3 L;varying vec2 u;varying vec3 n,o,w,Lo;void main(){u=uv;o=position;mat3 M=mat3(modelMatrix);w=(modelMatrix*vec4(position,1.)).xyz;Lo=(transpose(M)*L)/vec3(dot(M[0],M[0]),dot(M[1],M[1]),dot(M[2],M[2]));n=normalize(M*(normal/vec3(1.,1.,1.)));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: NOISE + RINGF + `uniform sampler2D map,may,dem;uniform float has,amb,gain,limb;uniform int kind,fx;uniform vec4 air,tone;varying vec3 w,Lo;uniform vec3 col,L,es;uniform vec2 er;uniform vec4 sh[3];uniform float sa;varying vec2 u;varying vec3 n,o;
+    void main(){vec3 c=col;if(has>.5){c=texture2D(map,u).rgb;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,tone.w)*tone.rgb;}else if(kind==0){float f=fb(o*4.),g=fb(o*17.);c*=.62+.45*f+.35*(g-.4);}else if(kind==1)c*=.94+.1*fb(vec3(o.x*.7,o.y*7.,o.z*.7));
     if(kind==2){c=vec3(1.,.98,.93)-.05*fb(o*14.);gl_FragColor=vec4(c,1.);return;}
-    float d=dot(normalize(n),L);c*=amb+gain*pow(max(d,0.),.72);
+    vec3 N=normalize(n),E=normalize(cameraPosition-w);float mu=max(dot(N,E),0.),d=dot(N,L);
+    if(kind==3){c=mix(c*vec3(1.1,.95,.75)+vec3(.12,.07,.02),vec3(1.,.9,.68),.22+.3*mu*mu);c*=mix(vec3(.95,.5,.2),vec3(1.12),pow(max(mu,1e-5),.55));gl_FragColor=vec4(c,1.);return;}      // Mặt Trời trên bản đồ: rìa sẫm và đỏ hơn như ảnh chụp qua kính lọc
+    float cl=0.,sea=0.;vec3 city=vec3(0.);
+    if(fx==1){sea=smoothstep(.06,.2,c.b-max(c.r,c.g*.95));c=mix(c,vec3(.035,.1,.23)+c*.25,sea*.75);cl=smoothstep(.1,.85,texture2D(may,u).r);
+      vec3 T=normalize(vec3(o.z,0.,-o.x)+1e-5),Bn=cross(o,T);vec2 sd=vec2(dot(Lo,T),dot(Lo,Bn))/max(length(Lo),1e-6);float sc=smoothstep(.1,.85,texture2D(may,u+sd*vec2(.0014,.0028)).r);
+      c*=1.-.45*sc*(1.-cl);c=mix(c,vec3(.93,.95,.98)*.82,cl*.93);vec3 l=texture2D(dem,u).rgb;city=max(l-vec3(.09,.09,.13),0.)*vec3(2.6,2.1,1.5)*smoothstep(.06,-.14,d)*(1.-.75*cl);}
+    c*=(amb+gain*pow(max(d,1e-5),.72))*mix(1.,.35+.65*pow(max(mu,1e-5),.6),limb);
+    if(fx==1)c+=vec3(1.,.9,.72)*(pow(max(dot(N,normalize(L+E)),0.),60.)*.5)*sea*(1.-cl)*smoothstep(0.,.15,d);
+    if(fx==3&&Lo.y!=0.){float k=-o.y/Lo.y;if(k>0.){float q=length(o.xz+Lo.xz*k);if(q>1.23&&q<2.28)c*=1.-.8*rg(q).a;}}      // bóng vành đai in lên Sao Thổ
+    c+=air.rgb*air.w*pow(max(1.-mu,1e-5),3.2)*smoothstep(-.18,.35,d)*.8;
     if(er.y>0.){vec3 q=normalize(n)-es;q-=L*dot(q,L);float r=length(q),p=clamp((r-er.x*.985)/(er.y-er.x*.985),0.,1.);vec3 um=mix(vec3(.42,.085,.03),vec3(.62,.24,.12),pow(min(r/er.x,1.),4.));c*=min(vec3(1.),um*(1.-smoothstep(0.,.25,p))+pow(p,.42));}      // nguyệt thực: ánh sáng đỏ lọt qua khí quyển Trái Đất
-    for(int i=0;i<3;i++)if(sh[i].w>0.){vec3 v=sh[i].xyz-normalize(n);float k=dot(v,L);if(k>0.){float a=sh[i].w/k,q=length(v-L*k)/k;c*=1.-min(1.,a*a/(sa*sa))*(1.-pow(smoothstep(abs(a-sa),a+sa,q),.6))*.97;}}      // bóng vệ tinh in lên hành tinh: phần Mặt Trời bị vệ tinh che khi nhìn từ điểm đó
+    for(int i=0;i<3;i++)if(sh[i].w>0.){vec3 v=sh[i].xyz-normalize(n);float k=dot(v,L);if(k>0.){float a=sh[i].w/k,q=length(v-L*k)/k;c*=1.-min(1.,a*a/(sa*sa))*(1.-pow(smoothstep(abs(a-sa),a+sa,q),.6))*.97;}}
+    c+=city;      // bóng vệ tinh in lên hành tinh: phần Mặt Trời bị vệ tinh che khi nhìn từ điểm đó
     gl_FragColor=vec4(c,1.);}`
   });
   if (!depth) over(m);
-  return new THREE.Mesh(sph, m);
+  const b = new THREE.Mesh(sph, m);
+  if (depth && HALO[id]) { const h = new THREE.Mesh(sph, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { L: m.uniforms.L, tint: { value: new THREE.Vector3(...a) }, th: { value: HALO[id] }, k: { value: a[3] * .9 } },
+    vertexShader: `varying vec3 w,C;varying float R;uniform float th;void main(){vec4 p=modelMatrix*vec4(position*(1.+th*1.3),1.);w=p.xyz;C=modelMatrix[3].xyz;R=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*p;}`, fragmentShader: HF })); h.renderOrder = 2; b.add(h); }
+  return b;
 }
 const RING = [1.239, 2.27];
 function ring(depth) {
   const m = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, uniforms: { C: { value: new THREE.Vector3() }, L: { value: new THREE.Vector3(1, 0, 0) }, r: { value: 1 }, eye: { value: new THREE.Vector3() }, back: { value: 1 } }, transparent: true, depthWrite: false,
+    side: THREE.DoubleSide, uniforms: { rt: { value: ringT }, C: { value: new THREE.Vector3() }, L: { value: new THREE.Vector3(1, 0, 0) }, r: { value: 1 }, eye: { value: new THREE.Vector3() }, back: { value: 1 } }, transparent: true, depthWrite: false,
     vertexShader: `varying vec3 w,o;void main(){o=position;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader: NOISE + `uniform vec3 C,L,eye;uniform float r,back;varying vec3 w,o;
-    void main(){float q=length(o.xy);float a=q<1.526?.18+.2*smoothstep(1.24,1.52,q):q<1.95?.95:q<2.025?.06:.72;a*=1.-.8*smoothstep(.006,.0,abs(q-2.214));
-    float g=ns(vec3(q*90.,1.,2.))*.5+ns(vec3(q*260.,4.,2.))*.3;a*=.72+.45*g;a*=smoothstep(1.239,1.26,q)*(1.-smoothstep(2.262,2.27,q));
+    fragmentShader: RINGF + `uniform vec3 C,L,eye;uniform float r,back;varying vec3 w,o;
+    void main(){float q=length(o.xy);vec4 t=rg(q);float a=t.a*smoothstep(1.235,1.25,q)*(1.-smoothstep(2.262,2.27,q));
     vec3 d=normalize(w-eye),c=C-eye;float b=dot(d,c),h=dot(c,c)-b*b,k=r*r*.9;if(h<k&&b-sqrt(k-h)<length(w-eye)&&b>0.)discard;
     vec3 e=w-C;float s=dot(e,L),z=dot(e,e)-s*s;float lit=(s<0.&&z<k)?.05:1.;
-    gl_FragColor=vec4(vec3(.93,.85,.7)*(.72+.35*g)*lit*back,a);}`
+    gl_FragColor=vec4(min(t.rgb*vec3(1.85,1.78,1.6),1.)*lit*back,a);}`
   });
   if (!depth) m.depthTest = false;
   return new THREE.Mesh(new THREE.RingGeometry(RING[0], RING[1], 256, 1), m);
@@ -136,6 +165,12 @@ const PV = `attribute float mag;attribute vec3 tint;uniform float px,dim,boost;v
 const PMAP = `attribute float mag;attribute vec3 tint;uniform float px,t;varying vec3 c;varying float a;void main(){c=tint;float h=fract(sin(dot(position.xy,vec2(12.98,78.23)))*4375.85);
   a=clamp(1.05-mag*.115,.16,1.)*(1.+.4*sin(t*(1.2+2.6*h)+h*628.));gl_PointSize=min(2.3+max(0.,4.6-mag)*1.15,13.)*px;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const PF = `varying vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;float k=exp(-r*r*5.)*1.15;if(r>1.)discard;gl_FragColor=vec4(c*k*a,1.);}`;
+// Bản trên mặt đất: chấm nhỏ sắc nét, sao sáng có quầng. dim: trời tối tới đâu (sao mờ hiện sau cùng), air: khí quyển làm sao nhấp nháy, sát chân trời thì mờ và ngả vàng, zoom: phóng to thì sao rõ hơn
+const PSKY = `attribute float mag;attribute vec3 tint;uniform float px,dim,t,air,zoom;varying vec3 c;varying float a,hal;void main(){float y=max(normalize((modelMatrix*vec4(position,1.)).xyz).y,0.),X=1./(y+.05),h=fract(sin(dot(position.xy,vec2(12.98,78.23)))*4375.85);
+  float m=mag+air*.16*(X-.95)-zoom,b=max(0.,5.2-m);c=mix(tint,tint*vec3(1.,.86,.66),air*exp(-y*9.));hal=smoothstep(2.,4.5,b);
+  a=clamp(1.75-m*.15,.0,1.)*clamp(mix(-3.,9.5,dim)-mag,0.,1.);a*=1.+air*min(.3,.07*X)*sin(t*(2.5+5.*h)+h*628.);
+  gl_PointSize=min(2.+pow(b,1.45)*.85,20.)*px;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const FSKY = `varying vec3 c;varying float a,hal;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float k=mix(exp(-r*r*2.2),exp(-r*r*16.)*1.7+.26*pow(1.-r,2.),hal);gl_FragColor=vec4(mix(c,vec3(1.),hal*exp(-r*r*20.)*.7)*k*a,1.);}`;
 const pmat = () => over(new THREE.ShaderMaterial({ uniforms: { px: { value: 1 }, dim: { value: 1 }, boost: { value: 1 } }, vertexShader: PV, fragmentShader: PF, blending: THREE.AdditiveBlending }));
 function points(n) { const g = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['mag', 1], ['tint', 3]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * s), s)); return Object.assign(new THREE.Points(g, pmat()), { frustumCulled: false }); }
 const raw = Uint8Array.from(atob(STARS64), c => c.charCodeAt(0)), st = new Int16Array(raw.buffer);
@@ -149,16 +184,21 @@ function starPoints(d) {
   }
   return o;
 }
-const stars = starPoints(st);
+const stars = starPoints(st), skyU = stars.material.uniforms;
+Object.assign(skyU, { t: { value: 0 }, air: { value: 0 }, zoom: { value: 0 } }); stars.material.vertexShader = PSKY; stars.material.fragmentShader = FSKY;
 stars.renderOrder = 1; stars.matrixAutoUpdate = false; sky.add(stars);
+// Sao mờ (cấp 6 đến 8), tải sau, dùng chung cho mặt đất và Bản đồ hệ
+const skyStars = [stars], faint = fetch('textures/stars.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => {
+  const o = starPoints(new Int16Array(b)); o.material.dispose(); o.material = stars.material; o.renderOrder = 1; o.matrixAutoUpdate = false; sky.add(o); skyStars.push(o); return o.geometry;
+}).catch(e => (console.warn('Không tải được sao mờ:', e), null));
 const IDS = Object.keys(BODY), dots = points(IDS.length); dots.renderOrder = 45; sky.add(dots);
 
-// Dải Ngân Hà (vẽ phỏng theo mặt phẳng thiên hà)
+// Dải Ngân Hà: bản đồ Deep Star Maps 2020 của NASA, giữa ảnh là xích kinh 0h, xích kinh tăng về bên trái. Trừ bớt nền xám để trời ngoài dải vẫn tối
 const mw = new THREE.Mesh(new THREE.SphereGeometry(950, 48, 32), over(new THREE.ShaderMaterial({
-  side: THREE.BackSide, blending: THREE.AdditiveBlending, uniforms: { dim: { value: 1 } },
+  side: THREE.BackSide, blending: THREE.AdditiveBlending, uniforms: { dim: { value: 1 }, map: { value: Object.assign(new THREE.TextureLoader().load('textures/milkyway.jpg'), { wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter }) } },
   vertexShader: `varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: NOISE + `varying vec3 p;uniform float dim;void main(){vec3 N=vec3(-.8677,-.1981,.4560),G=vec3(-.0549,-.8734,-.4838);float b=dot(p,N),l=dot(p,G);float w=exp(-b*b*(26.-9.*l));float f=fb(p*7.),k=smoothstep(.36,.6,fb(p*9.+3.))*exp(-b*b*240.);
-  float v=w*(.35+.5*max(l+.3,0.))*(.45+1.1*f)*(1.-.75*k);gl_FragColor=vec4(vec3(.82,.78,.74)*v*.27*dim,1.);}`
+  fragmentShader: `varying vec3 p;uniform float dim;uniform sampler2D map;void main(){vec3 v=normalize(p),c=texture2D(map,vec2(.5-atan(v.y,v.x)/6.2831853,.5+asin(clamp(v.z,-1.,1.))/3.14159265)).rgb;
+  c=pow(max(c-.1,0.)*1.15,vec3(1.25))*.62;gl_FragColor=vec4(c*dim,1.);}`
 }))); mw.renderOrder = 0; mw.matrixAutoUpdate = false; sky.add(mw);
 
 // Quầng chói quanh Mặt Trời
@@ -182,12 +222,12 @@ const corona = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), over(new THREE.Shad
 // Vòm khí quyển
 const dome = new THREE.Mesh(new THREE.SphereGeometry(980, 64, 48), over(new THREE.ShaderMaterial({
   side: THREE.BackSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-  uniforms: { Z: { value: new THREE.Color() }, H: { value: new THREE.Color() }, G: { value: new THREE.Color() }, L: { value: new THREE.Vector3() }, den: { value: 0 }, day: { value: 1 }, amt: { value: 1 }, ex: { value: 1 }, ec: { value: 0 }, sg: { value: 1 }, sz: { value: 1 } },      // sg: độ sáng vầng trời quanh Mặt Trời. ec: 1 là đang nhật thực toàn phần. sz: Mặt Trời to bằng mấy lần khi nhìn từ Trái Đất
+  uniforms: { Z: { value: new THREE.Color() }, H: { value: new THREE.Color() }, G: { value: new THREE.Color() }, L: { value: new THREE.Vector3() }, den: { value: 0 }, day: { value: 1 }, amt: { value: 1 }, ex: { value: 1 }, ec: { value: 0 }, sg: { value: 1 }, sz: { value: 1 }, nt: { value: 0 } },      // nt: độ xanh thẫm của trời đêm. sg: độ sáng vầng trời quanh Mặt Trời. ec: 1 là đang nhật thực toàn phần. sz: Mặt Trời to bằng mấy lần khi nhìn từ Trái Đất
   vertexShader: `varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 p;uniform vec3 Z,H,G,L;uniform float den,day,amt,ex,sz,ec,sg;void main(){vec3 v=normalize(p);float y=max(v.y,0.),h=exp(-y*4.5),c=dot(v,L);
+  fragmentShader: `varying vec3 p;uniform vec3 Z,H,G,L;uniform float den,day,amt,ex,sz,ec,sg,nt;void main(){vec3 v=normalize(p);float y=max(v.y,0.),h=exp(-y*4.5),c=dot(v,L);
   float low=1.-smoothstep(.0,.38,L.y);float tw=smoothstep(-.28,.06,L.y);
   vec3 s=mix(Z,H,h)*day;float near=pow(max(c*.5+.5,0.),7.);s=mix(s,G,low*near*(.25+.75*h)*.9*tw*(1.-ec));s+=sg*(1.-ec)*G*(pow(max(c,0.),70.)*.4*min(1.,sz*sz)+pow(max(c,0.),900./(sz*sz))*.35)*tw*min(1.,.2+den*2.)*(den>.9?0.:1.)+(den>.9?G*pow(max(c,0.),5.)*.12*tw:vec3(0.));s*=mix(1.,.55,ec);s+=mix(vec3(.05,.07,.15),vec3(.95,.45,.17)*.42,exp(-y*9.))*ec*(.25+.75*h);
-  s+=mix(Z,H,h)*.05*den;float a=mix(den*den,min(1.,den*1.25),h);a=clamp(a*(.25+.75*tw)+step(.9,den)*.85,0.,1.);
+  s+=mix(Z,H,h)*.05*den+nt*mix(vec3(.06,.074,.135),vec3(.094,.132,.236),exp(-y*3.));float a=mix(den*den,min(1.,den*1.25),h);a=clamp(a*(.25+.75*tw)+step(.9,den)*.85,0.,1.);
   s+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/255.;gl_FragColor=vec4(s*amt*ex,a*ex);}`
 }))); dome.renderOrder = 50; sky.add(dome);
 
@@ -914,9 +954,11 @@ function drawLand() {
   const tot = sm(.012, 0, sunK); dayL = sm(-.2, .22, sl) * (air && c.air[0] > .1 ? .015 + .985 * sunK ** .3 : .35 + .65 * sunK);
   // sao + Ngân Hà
   const B = new THREE.Matrix4().set(O.east[0], O.east[1], O.east[2], 0, O.up[0], O.up[1], O.up[2], 0, -O.north[0], -O.north[1], -O.north[2], 0, 0, 0, 0, 1);
-  for (const o of [stars, mw]) { o.matrix.copy(B); o.matrixWorldNeedsUpdate = true; }
+  for (const o of [...skyStars, mw]) { o.matrix.copy(B); o.matrixWorldNeedsUpdate = true; }
   const starDim = air && c.air[0] > .9 ? .02 : air ? 1 - clamp(sm(-.2, .22, sl) * (c.air[0] > .1 ? sm(0, .05, sunK) : .35 + .65 * sunK) * Math.min(1, c.air[0] * 2.4), 0, 1) * .98 : 1;
-  stars.material.uniforms.dim.value = starDim * 1.5; stars.material.uniforms.boost.value = 1.2; stars.material.uniforms.px.value = px; mw.material.uniforms.dim.value = 1.5 * starDim * sm(2, 32, S.fov);
+  skyU.dim.value = starDim; skyU.px.value = px; skyU.t.value = calm ? 0 : performance.now() / 1000 % 3600; skyU.air.value = air ? Math.min(1, c.air[0] * 2.2) : 0; skyU.zoom.value = clamp(Math.log2(60 / S.fov) * .5, 0, 2.5);
+  const night = air && S.at === 'earth' ? sm(-3, -13, sunA) : 0;      // trời đêm Trái Đất không đen hẳn mà xanh thẫm
+  mw.material.uniforms.dim.value = 1.5 * starDim * sm(2, 32, S.fov);
   // thiên thể: xa vẽ trước, gần vẽ sau
   const order = Object.keys(L).sort((a, b) => L[b].d - L[a].d), da = dots.geometry.attributes; let sat = false;
   IDS.forEach((id, i) => { if (!L[id]) { ball3[id].visible = false; ball3[id].tail?.forEach(m => m.visible = false); da.mag.setX(i, 99); da.position.setXYZ(i, 0, 0, 1e6); } });
@@ -926,7 +968,7 @@ function drawLand() {
   const grow = (id, k) => 1 + (clamp(34 / (L[id].ang / S.fov * H), 1, 4.5) - 1) * k, bite = hide && L[hide].ang < 1.2 ? sm(0, .05, 1 - sunK) : 0, mS = bite ? grow('sun', bite) : 1, mM = S.at === 'earth' && moonK < 1 && L.moon ? grow('moon', sm(0, .1, 1 - moonK)) : 1;
   order.forEach((id, k) => {
     const l = L[id], b = ball3[id], g = id === 'sun' || id === hide ? mS : id === 'moon' ? mM : 1, r = g * SK * BODY[id].R / l.d, pxs = g * l.ang / S.fov * H, i = IDS.indexOf(id); l.g = g;
-    b.visible = pxs > .7; b.renderOrder = 5 + k * 38 / order.length;      // luôn dưới lớp khí quyển (50)
+    b.visible = pxs > .7; if (pxs > 150) sharpen(id); b.renderOrder = 5 + k * 38 / order.length;      // luôn dưới lớp khí quyển (50)
     b.position.set(...(id === hide && g > 1 ? V.add(s.u, V.mul(V.sub(l.u, s.u), g)) : l.u).map(x => x * SK));
     const f = Eph.frame(id, E), X = Eph.toLocal(O, f.x), Y = Eph.toLocal(O, f.n), Z = Eph.toLocal(O, V.mul(f.y, -1));
     b.quaternion.setFromRotationMatrix(M4(X, Y, Z)); b.scale.set(r, r * (BODY[id].flat || 1), r);
@@ -961,7 +1003,7 @@ function drawLand() {
   const seen = sm(20, 160, zx) * sm(Math.cos(Math.min(1.4, S.fov * D * 1.3)), Math.cos(Math.min(1.2, S.fov * D * .8)), dir.x * s.u[0] + dir.y * s.u[1] + dir.z * s.u[2]) * (thick > .9 ? 0 : 1);      // zoom vào Mặt Trời thì hạ độ sáng như chỉnh máy ảnh, để thấy đĩa
   dome.material.uniforms.ex.value = 1 - .72 * seen; glare.material.uniforms.k.value *= (1 - .55 * seen) * (thick > .1 ? 1 : 1 + 2.5 * sm(.3, .04, s.ang / .533));      // ở rất xa, Mặt Trời là một điểm nhưng vẫn chói
   drawPlume(c.plume, sunA, s.u); drawJets(c.jets, sunA, s.u); drawSmoke(c.smoke, s.u); dome.visible = !!air; const lowS = 1 - sm(2, 22, sunA);
-  if (air) { const u = dome.material.uniforms; u.Z.value.set(c.air[1]).convertLinearToSRGB(); u.H.value.set(c.air[2]).convertLinearToSRGB(); u.G.value.set(c.air[3]).convertLinearToSRGB(); u.L.value.set(...s.u); u.den.value = c.air[0]; u.sz.value = s.ang / .533; u.day.value = dayL; u.amt.value = thick < .1 ? .55 : 1; u.ec.value = thick > .1 && sunA > -2 ? tot : 0; }
+  if (air) { const u = dome.material.uniforms; u.Z.value.set(c.air[1]).convertLinearToSRGB(); u.H.value.set(c.air[2]).convertLinearToSRGB(); u.G.value.set(c.air[3]).convertLinearToSRGB(); u.L.value.set(...s.u); u.den.value = c.air[0]; u.sz.value = s.ang / .533; u.day.value = dayL; u.nt.value = night; u.amt.value = thick < .1 ? .55 : 1; u.ec.value = thick > .1 && sunA > -2 ? tot : 0; }
   glare.material.uniforms.tint.value.set(1, .95, .86); if (air && thick > .1) { tmpC.set(c.air[3]).convertLinearToSRGB(); glare.material.uniforms.tint.value.lerp(new THREE.Vector3(tmpC.r, tmpC.g, tmpC.b), lowS * .7); }
   if (!LN) meteors.tick(S.at === 'earth' && S.play ? { O, E, Eph, dark: starDim, rate: +$('rate').value, fov: S.fov, H } : null);
   gl.setRenderTarget(LN ? lnRT : null); gl.setClearColor(0x000000, 1); gl.clear(); gl.render(sky, cam); if (LN) return gl.setRenderTarget(null);
@@ -975,11 +1017,11 @@ function drawLand() {
   const lum = Math.pow(illum, .11); sunL.color.set(c.op ? '#ffffff' : '#fff6ea'); if (air) sunL.color.lerp(tmpC.set(c.air[3]), lowS * .45);
   sunL.intensity = (air ? 4.2 : 6.5) * (c.gain || 1) * (c.ice ? clamp(.36 / Math.max(.01, s.u[1]), .4, 1) : 1) * lum * vis * (thick > .99 ? .16 : thick > .9 ? .25 : 1); sunL.shadow.intensity = thick > .99 ? .7 : 1; sunL.shadow.radius = thick > .99 ? 9 : 1; sunL.position.set(...s.u.map(x => x * 400)); sunL.position.y = Math.max(sunL.position.y, 4); sunL.target.position.set(Math.round(me.x / 2) * 2, me.y, Math.round(me.z / 2) * 2); sunL.position.add(sunL.target.position);
   if (shade.visible) { shade.position.copy(sunL.target.position).lerp(sunL.position, .75); shade.lookAt(sunL.position); }
-  amb.color.set(air ? c.air[2] : '#b9c4d6'); amb.groundColor.set(c.g[0]); amb.intensity = .16 + (air ? dayL * thick * 1.6 : 0) + (air ? 0 : .05 * vis) + (city ? .22 * sm(4, -5, sunA) : 0);
+  amb.color.set(air ? c.air[2] : '#b9c4d6'); amb.groundColor.set(c.g[0]); amb.intensity = .16 + (air ? dayL * thick * 1.6 : 0) + (air ? 0 : .05 * vis) + (city ? .22 * sm(4, -5, sunA) : 0); if (!city) amb.intensity *= 1 - .6 * night;      // đêm ở nơi vắng: mặt đất chỉ còn là bóng đen
   if (hide === 'earth' && tot > 0) { amb.color.lerp(tmpC.set('#ff5a2c'), .85 * tot); amb.intensity += .3 * tot; }      // Mặt Trăng nhuộm đỏ
   const p = L[c.focus]; parL.intensity = c.focus === 'sun' || p.alt < 0 ? 0 : Math.min(.55, .05 * p.ang ** .8 * phase(c.focus)) * (c.snow || c.nit || c.ti ? .4 : 1) * (c.focus === 'moon' ? .04 + .96 * moonK : 1); parL.color.set(BODY[c.focus].col); parL.position.set(...p.u.map(x => x * 100));
   airU.fk.value = air && thick > .1 ? (SITE[S.at].canyon ? 1 / 75000 : thick > .9 ? 1 / 5200 : thick > .6 ? 1 / 45000 : 1 / 30000) : 0;
-  if (air) { const u = dome.material.uniforms; airU.fc.value.copy(u.H.value).multiplyScalar(dayL + .05 * thick).lerp(u.G.value, .3 * lowS * sm(-.2, .1, sl)).multiplyScalar(u.amt.value); }
+  if (air) { const u = dome.material.uniforms; airU.fc.value.copy(u.H.value).multiplyScalar(dayL + .05 * thick).lerp(u.G.value, .3 * lowS * sm(-.2, .1, sl)).multiplyScalar(u.amt.value); airU.fc.value.r += .055 * night; airU.fc.value.g += .085 * night; airU.fc.value.b += .16 * night; }
   if (city) {
     const u = city.u, d = dome.material.uniforms; city.U.night.value = sm(4, -5, sunA); city.U.t.value = calm ? 0 : performance.now() / 1000 % 3600; u.Z.value.set(d.Z.value.r, d.Z.value.g, d.Z.value.b); u.H.value.set(d.H.value.r, d.H.value.g, d.H.value.b); u.L.value.set(...s.u); u.S.value.set(d.G.value.r, d.G.value.g, d.G.value.b).multiplyScalar(vis); u.day.value = air ? dayL : 0; u.k.value = air ? 1 : 0;
     city.reflect(gl, land, cam); gl.setClearColor(0x000000, 1);
@@ -1101,6 +1143,7 @@ function focus(id) {
   if (!id && BODY[S.mSel].par) S.mSel = BODY[S.mSel].par; if (id) S.mSel = id; S.mAt = par || id; S.mZ = id;
   let far = back ? back[2] : MD0, az = back ? back[0] : S.mAz, el = back ? back[1] : S.mEl;
   if (id) {
+    sharpen(id, true); if (par) sharpen(par, true); if (id === 'earth') sharpen('moon');
     const b = BODY[id], comet = b.comet && V.len(E.pos[id]) / AU < 5;
     far = MOONS[id] ? Math.max(...MOONS[id].filter(m => !BODY[m].craft).map(m => orbR(id, V.len(V.sub(E.pos[m], E.pos[id]))))) * 3.1 : comet ? 1.7 : b.comet ? .4 : b.craft ? .36 : mb[id].scale.x * 7;
     el = MOONS[id] ? 35 : 20;
@@ -1138,25 +1181,25 @@ function buildMap() {
   }
   const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 181 }, (_, i) => new THREE.Vector3(Math.cos(i * 2 * D), 0, Math.sin(i * 2 * D))));
   for (const par in MOONS) for (const id of MOONS[par]) {
-    const b = mb[id] = ball(id, true); b.scale.setScalar(.008 + .03 * Math.sqrt(BODY[id].R / 2634)); b.material.uniforms.amb.value = BODY[id].craft ? 3 : .12;
+    const b = mb[id] = ball(id, true); b.scale.setScalar(.008 + .03 * Math.sqrt(BODY[id].R / 2634)); b.material.uniforms.amb.value = BODY[id].craft ? 3 : .13;
     b.orbit = new THREE.Line(circle, new THREE.LineBasicMaterial({ color: BODY[id].col, transparent: true, depthWrite: false })); map.add(b, b.orbit); if (BODY[id].craft) addIcon(b);
   }
   addBelts(); for (const id in THIN) mb[id].thin = thinRing(id);
-  const gw = mb.glow = new THREE.Mesh(glare.geometry, glare.material.clone()); gw.scale.setScalar(1.5); map.add(gw); mb.ring = ring(true); map.add(mb.ring);
+  const gw = mb.glow = new THREE.Mesh(glare.geometry, glare.material.clone()); gw.scale.setScalar(1.5); gw.material.uniforms.m.value.set(0, 0, .2, .93); map.add(gw); mb.ring = ring(true); map.add(mb.ring);
   // Nền trời: sao Hipparcos đúng vị trí, luôn ở xa vô tận so với máy quay
   const mat = pmat(); mat.uniforms.t = { value: 0 }; mat.vertexShader = PMAP; mat.depthTest = true; mb.stars = new THREE.Group(); mb.stars.matrixAutoUpdate = false; mb.smat = mat; map.add(mb.stars);
   const back = o => { o.matrixAutoUpdate = true; o.scale.setScalar(.1); o.frustumCulled = false; mb.stars.add(o); return o; };
-  const band = back(new THREE.Mesh(mw.geometry, mw.material.clone())); band.material.uniforms.dim.value = .9; band.material.depthTest = true;      // để hành tinh che được nền trời
+  const band = back(new THREE.Mesh(mw.geometry, mw.material.clone())); band.material.uniforms.map = mw.material.uniforms.map; band.material.uniforms.dim.value = .9; band.material.depthTest = true;      // để hành tinh che được nền trời
   band.renderOrder = -2;
   const addStars = o => { o.material = mat; back(o).renderOrder = -1; };
-  addStars(new THREE.Points(stars.geometry)); fetch('textures/stars.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => addStars(starPoints(new Int16Array(b)))).catch(e => console.warn('Không tải được sao mờ:', e));
+  addStars(new THREE.Points(stars.geometry)); faint.then(g => g && addStars(new THREE.Points(g)));
 }
 let mapT = 0;
 function drawMap() {
   if (!mapReady) buildMap(); const now = performance.now(), dt = Math.min(.1, (now - mapT) / 1000); mapT = now;
   for (const id of PL) {
     const b = mb[id]; b.position.copy(toMap(E.pos[id])); if (id === 'sun') continue;
-    b.material.uniforms.L.value.copy(b.position).negate().normalize(); b.material.uniforms.amb.value = BODY[id].craft ? 3 : BODY[id].comet && V.len(E.pos[id]) / AU < 5 ? .8 : .1; b.visible = shown(id); b.path.visible = b.visible && S.orbit; b.path.material.opacity = S.mAt ? (id === S.mAt ? .45 : .12) : id === S.mSel ? .95 : BODY[id].comet ? .16 : BODY[id].craft ? .4 : BODY[id].minor ? .24 : .5; if (b.tail) drawTail(id, b); if (BODY[id].ast && S.mZ === id && id !== 'apophis' && !b.ask) { b.ask = true; dressAsteroid(THREE, b, id); } if (b.glow) { drawGlow(b); drawCraft(id, b); const jd = E.t.tt + 2451545, i = b.times.findIndex(t => t > jd); b.path.geometry.setDrawRange(0, i < 0 ? Infinity : i); }
+    b.material.uniforms.L.value.copy(b.position).negate().normalize(); b.material.uniforms.amb.value = BODY[id].craft ? 3 : BODY[id].comet && V.len(E.pos[id]) / AU < 5 ? .8 : .13; b.visible = shown(id); b.path.visible = b.visible && S.orbit; b.path.material.opacity = S.mAt ? (id === S.mAt ? .45 : .12) : id === S.mSel ? .95 : BODY[id].comet ? .16 : BODY[id].craft ? .4 : BODY[id].minor ? .24 : .5; if (b.tail) drawTail(id, b); if (BODY[id].ast && S.mZ === id && id !== 'apophis' && !b.ask) { b.ask = true; dressAsteroid(THREE, b, id); } if (b.glow) { drawGlow(b); drawCraft(id, b); const jd = E.t.tt + 2451545, i = b.times.findIndex(t => t > jd); b.path.geometry.setDrawRange(0, i < 0 ? Infinity : i); }
     b.quaternion.setFromUnitVectors(YUP, ecl(Eph.frame(id, E).n)).multiply(new THREE.Quaternion().setFromAxisAngle(YUP, S.time / 4e7 % (2 * Math.PI)));      // nghiêng đúng trục thật
   }
   drawMoons(dt); moveCam(dt);      // vệ tinh phải có vị trí mới trước khi máy quay bám theo

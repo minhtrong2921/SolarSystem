@@ -89,7 +89,7 @@ export function makeCity(C, airU) {
     void main(){vec3 v=wp-cameraPosition;float d=length(v);v/=d;float e=.12+d*.004,a=w(wp.xz),f=1./(1.+d*.012);vec2 g=vec2(w(wp.xz+vec2(e,0.))-a,w(wp.xz+vec2(0.,e))-a)/e*(.16+.5*f*.5);
     vec3 m=normalize(vec3(-g.x,1.,-g.y)),r=reflect(v,m);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(-v,m),0.),5.);fr=min(fr,.8);
     vec2 s=c.xy/c.w*.5+.5;s.y=1.-s.y;s+=vec2(g.x*.1,-abs(g.y)*.3-g.y*.12);vec4 b=texture2D(rf,clamp(s,.002,.998));b+=texture2D(rf,clamp(s+vec2(0.,.012),.002,.998));b+=texture2D(rf,clamp(s-vec2(0.,.012),.002,.998));b/=3.;b.rgb=pow(b.rgb/max(b.a,.01),vec3(1./2.2));
-    vec3 sk=mix(Z,H,exp(-r.y*4.5))*day*k+S*pow(max(dot(r,L),0.),60.)*.5*k+.012;vec3 deep=vec3(.27,.25,.17)*(day*k*.85+.02);
+    vec3 sk=mix(Z,H,exp(-r.y*4.5))*day*k+S*pow(max(dot(r,L),0.),60.)*.5*k+.012+mix(vec3(.06,.074,.135),vec3(.094,.132,.236),exp(-r.y*3.))*night*k;vec3 deep=vec3(.27,.25,.17)*(day*k*.85+.02);
     vec3 o=mix(deep,mix(sk,b.rgb,clamp(b.a,0.,1.)*.86),clamp(fr*1.15+.12+.2*night,0.,1.));o+=S*pow(max(dot(r,L),0.),900.)*2.*k;gl_FragColor=vec4(mix(o,fc,1.-exp(-d*fk)),1.);}` });
   const wg = new THREE.CircleGeometry(2400, 64); wg.rotateX(-Math.PI / 2); wg.translate(0, WATER, 0); const river = add(new THREE.Mesh(wg, wm), false);
   /* ----- cập nhật ----- */

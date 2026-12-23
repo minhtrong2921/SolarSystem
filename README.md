@@ -120,7 +120,9 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 - Mẫu đá: [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0
 - Bản đồ TP. Hồ Chí Minh và nhà ở Bolonia: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
+- Ảnh Mặt Trời, các hành tinh và Mặt Trăng: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ và chỉnh màu
 - Danh mục sao: Hipparcos, qua d3-celestial
+- Dải Ngân Hà: [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851), NASA/Goddard Space Flight Center Scientific Visualization Studio, dữ liệu Gaia DR2: ESA/Gaia/DPAC
 - Thư viện: [Three.js](https://threejs.org), [astronomy-engine](https://github.com/cosinekitty/astronomy)
 
 Đây là dự án cá nhân, không thuộc và không được NASA hay ESA bảo trợ.

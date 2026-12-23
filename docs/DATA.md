@@ -8,7 +8,8 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 - Hành tinh, Mặt Trăng, vệ tinh Galileo: thư viện astronomy-engine
 - Hành tinh lùn, tiểu hành tinh, sao chổi, tàu vũ trụ: NASA/JPL Horizons
 - Vành đai Kuiper và vành đai tiểu hành tinh: NASA/JPL Small-Body Database
-- Sao: danh mục Hipparcos, qua gói d3-celestial
+- Sao: danh mục Hipparcos, qua gói d3-celestial. Sao mờ tới cấp 8 nằm trong `textures/stars.bin`. Màu xanh thẫm của trời đêm Trái Đất, độ nhấp nháy và cỡ chấm sao là mô phỏng, chỉnh cho giống ảnh chụp đêm; ngoài đời mắt thường chỉ thấy tới khoảng cấp 6
+- Dải Ngân Hà (`textures/milkyway.jpg`): Deep Star Maps 2020, NASA/Goddard Space Flight Center Scientific Visualization Studio, dựng từ Gaia DR2, Hipparcos-2 và Tycho-2, https://svs.gsfc.nasa.gov/4851. Đã chuyển sang JPG, làm mịn nhẹ; độ sáng và độ tương phản trong trang được chỉnh cho dễ nhìn
 
 ## Sự kiện thiên văn
 
@@ -24,8 +25,9 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 ## Ảnh thiên thể
 
-- Ảnh Sao Thủy: USGS, tàu MESSENGER; ảnh radar Sao Kim: NASA 3D Resources
-- Ảnh bề mặt: NASA 3D Resources; Trái Đất và Mặt Trăng lấy từ ví dụ của Three.js
+- Mặt Trời, Sao Thủy, Sao Kim (mặt đất và mây), Trái Đất (mặt đất, mây, đèn đêm), Mặt Trăng, Sao Hỏa, Sao Mộc, Sao Thổ và vành đai, Sao Hải Vương: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), dựng từ dữ liệu NASA. Đã thu nhỏ còn 1024 x 512 và 4096 x 2048 (`*-4k.jpg`, chỉ tải khi nhìn gần), chỉnh màu trong trang. Theo tác giả, những chỗ chưa có ảnh chụp được vẽ thêm
+- Mây Trái Đất là ảnh tĩnh, không phải thời tiết lúc đang xem. Quầng khí quyển, ánh nắng trên biển và rìa sẫm là mô phỏng; quầng trên bản đồ dày hơn thật
+- Các vệ tinh khác, Sao Diêm Vương: NASA 3D Resources
 
 ## Nhiệt độ và trọng lực
 
