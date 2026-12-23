@@ -23,7 +23,7 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 - **Sự kiện thiên văn:** bấm một nút để tới đúng nơi, đúng lúc có nhật thực toàn phần, nhật thực hình khuyên, trăng máu, bóng Mặt Trăng quét trên Trái Đất, tiểu hành tinh Apophis bay sát Trái Đất, mưa sao băng Geminids, sao chổi Halley trở lại và nhiều cảnh khác. Khi nhìn bằng mắt thường, một ô phóng to tự hiện để thấy Mặt Trời hoặc Mặt Trăng bị che tới đâu.
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
 - **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
-- **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, tiểu hành tinh có hình dạng thật, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm vào thiên thể để bay tới.
+- **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, tiểu hành tinh có hình dạng thật, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm hoặc lăn chuột vào vành đai để bay vào giữa các tảng đá. Khoảng cách và kích thước đúng tỉ lệ, riêng kích thước được phóng to 43 lần cho dễ thấy. Bấm vào thiên thể để bay tới.
 - **Nhiệt độ tại chỗ:** số đo thật ở Sao Hỏa và TP. Hồ Chí Minh, ước tính ở những nơi khác.
 
 ## Bắt đầu
@@ -86,7 +86,7 @@ Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cầ
 | Titania | Vách hố Gertrude và hẻm Messina theo ảnh Voyager 2 (2,9 km mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mọi chi tiết dưới 3 km, hố nhỏ, đá |
 | Các hành tinh khí | – | Mây và màu trời |
 
-Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, tiểu hành tinh, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước được co lại cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
+Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, tiểu hành tinh, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước đúng tỉ lệ, riêng kích thước được phóng to 43 lần và vệ tinh được kéo lại gần hành tinh cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
 
 ## Cấu trúc
 
@@ -98,6 +98,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `app.js` | Dựng hình, shader, địa hình, điều khiển |
 | `ephem.js` | Vị trí thiên thể và hướng nhìn của người quan sát |
 | `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, tiểu hành tinh, sao chổi; đường bay tàu vũ trụ |
+| `belt.js` | Xem gần vành đai: đá 3D đặt đúng vị trí các tiểu hành tinh thật |
 | `trail.js` | Vệt chuyển động của các hành tinh trên bản đồ |
 | `meteors.js` | Sao băng (mô phỏng) theo mùa mưa sao băng thật |
 | `events.js` | Danh sách sự kiện thiên văn: nơi, giờ, hướng nhìn |
@@ -113,6 +114,8 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `textures/bridge.*` | Cầu Ba Son, dựng bằng Blender |
 | `quay.js`, `textures/quay.*` | Bờ kè đá, bậc xuống nước và lối đi lát gạch ven sông Sài Gòn, dựng bằng Blender |
 | `traffic.js`, `textures/street*` | Xe cộ chạy trên cầu Ba Son và các đường ven sông, bồn hoa, dựng bằng Blender |
+| `pho.js`, `textures/props.*` | Trạm xe buýt, biển báo, xe bánh mì, xe nước mía, thùng rác và đèn quanh hồ, dựng bằng Blender |
+| `pond.js`, `textures/pond.*` | Hồ cá koi có bờ đá, lá súng và thủy trúc ở TP.HCM, dựng bằng Blender |
 | `people.js` | Người đi bộ, chạy bộ, ngồi ghế và câu cá ở TP.HCM, dựng bằng Blender |
 | `road.js` | Vạch kẻ đường, vỉa hè, đi bộ lên cầu, chặn không đi xuyên xe, lan can, trụ cầu và ghế |
 | `models/suit*` | Bộ đồ phi hành gia, làm thêm chi tiết bằng Blender |

@@ -85,7 +85,7 @@ export async function dressAsteroid(THREE, b, id) {
   g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()), c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.scale(...Array(3).fill(2 / Math.cbrt(s.x * s.y * s.z)));
   const map = q.material.map, nm = q.material.normalMap; map.colorSpace = THREE.NoColorSpace; map.anisotropy = 8; map.needsUpdate = true; const u = b.material.uniforms;
   b.geometry = g; b.material = new THREE.ShaderMaterial({ uniforms: { map: { value: map }, nm: { value: nm }, L: u.L, amb: u.amb, gain: { value: { vesta: 1.5, eros: 1.45, bennu: 1.6, itokawa: 2.3 }[id] } }, defines: nm ? { NM: 1 } : {},
-    vertexShader: 'varying vec2 u;varying vec3 n,w;void main(){u=uv;n=mat3(modelMatrix)*normal;vec4 p=modelMatrix*vec4(position,1.);w=mat3(modelMatrix)*position;gl_Position=projectionMatrix*viewMatrix*p;}',
+    vertexShader: 'varying vec2 u;varying vec3 n,w;void main(){u=uv;n=mat3(modelMatrix)*normal;vec4 p=modelMatrix*vec4(position,1.);w=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform sampler2D map,nm;uniform vec3 L;uniform float amb,gain;varying vec2 u;varying vec3 n,w;
     void main(){vec3 N=normalize(n);
     #ifdef NM
