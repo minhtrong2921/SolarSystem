@@ -109,6 +109,10 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `textures/saigon-towers.bin`, `textures/night-rooms.jpg` | 10 tòa nhà có mẫu riêng và cửa sổ sáng đèn ban đêm, dựng bằng Blender |
 | `textures/saigon-houses.*` | 137 tòa nhà quanh sông Sài Gòn, dựng bằng Blender |
 | `textures/bridge.*` | Cầu Ba Son, dựng bằng Blender |
+| `quay.js`, `textures/quay.*` | Bờ kè đá, bậc xuống nước và lối đi lát gạch ven sông Sài Gòn, dựng bằng Blender |
+| `traffic.js`, `textures/street*` | Xe cộ chạy trên cầu Ba Son và các đường ven sông, bồn hoa, dựng bằng Blender |
+| `road.js` | Vạch kẻ đường, đi bộ lên cầu, chặn không đi xuyên xe, lan can, trụ cầu và ghế |
+| `models/suit*` | Bộ đồ phi hành gia, làm thêm chi tiết bằng Blender |
 | `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
 | `data.js` | Danh mục sao và ảnh thiên thể |

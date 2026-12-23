@@ -23,15 +23,33 @@ export function planRiver(water, solid) {
   P.pontoon = [at(-215)[1] + 13.5, -215, Math.PI / 2 + sl(-215)]; P.cruise = [at(-72)[1] + 10, -72, Math.PI / 2 + sl(-72)];
   return P;
 }
+/* Vật liệu chung cho tàu, đèn, xe. Cờ: 1 kính, 2 đèn, 3-6 cửa sổ sáng ban đêm, 7 sơn xe theo màu riêng, 8 vải theo màu riêng, 9 lá hoa */
+export function partMat(patch, SK) {
+  const mat = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), [['#include <color_fragment>', `if(wp.y<${(WATER - .02).toFixed(2)})discard;
+    float fl=floor(vc.a*255.+.5);diffuseColor.rgb=pow(vc.rgb,vec3(2.2));
+    #ifdef USE_COLOR
+    if(fl>6.5&&fl<8.5)diffuseColor.rgb*=vColor;
+    #endif
+    vec3 glow=vec3(0.),vd=normalize(wp-pc);`],
+    ['#include <emissivemap_fragment>', `if(fl>.5&&fl<7.5){if(fl>1.5&&fl<2.5)glow=diffuseColor.rgb*(.12+2.2*night);
+    else{vec3 wn=inverseTransformDirection(normal,viewMatrix),rf=reflect(vd,wn);vec3 sr=pow(max(mix(Z,H,exp(-max(rf.y,0.)*4.))*day,0.),vec3(2.2));glow=sr*(.1+.75*pow(1.-abs(dot(vd,wn)),4.));if(fl>6.5)glow*=.45;else if(fl>2.5)glow+=vec3(1.,.68,.34)*night*1.1*(.65+.35*sin(wp.x*2.1+wp.z*1.7));}}
+    totalEmissiveRadiance+=glow;`], ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.55+.45*va;reflectedLight.indirectDiffuse*=va;reflectedLight.indirectDiffuse+=diffuseColor.rgb*cityLamp(wp)*va*.6;']], 'vc=cc;va=ao;', 'varying vec4 vc;varying float va;');
+  { const f = mat.onBeforeCompile; mat.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, SK); s.vertexShader = 'attribute vec4 cc;attribute float ao;\n' + s.vertexShader; s.fragmentShader = 'uniform vec3 Z,H;uniform float day;\n' + s.fragmentShader; }; }
+  return mat;
+}
+/* Quầng sáng đèn: [x, y, z, cỡ, r, g, b] */
+export function haloPoints(halo, airU, U) {
+  const hg = new THREE.BufferGeometry(), hp = new Float32Array(halo.flatMap(h => h.slice(0, 3))), hu = { ...airU, ...U, px: { value: 400 } }; hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('hs', new THREE.BufferAttribute(new Float32Array(halo.map(h => h[3])), 1)); hg.setAttribute('hc', new THREE.BufferAttribute(new Float32Array(halo.flatMap(h => h.slice(4))), 3));
+  const hm = new THREE.Points(hg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: hu,
+    vertexShader: 'attribute float hs;attribute vec3 hc;varying vec3 c;uniform float px,night,fk;void main(){vec4 p=modelViewMatrix*vec4(position,1.);float d=length(p.xyz);p.xyz*=1.-min(.5,.4/d);gl_Position=projectionMatrix*p;float s=hs*px/d;gl_PointSize=clamp(s,3.,220.);c=hc*night*exp(-d*fk*.8)*min(1.,s/3.)*smoothstep(.5,5.,d);if(night<.01)gl_Position=vec4(2.,2.,2.,1.);}',
+    fragmentShader: 'varying vec3 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-r);a=a*a*a*.42+exp(-r*r*160.)*1.1;gl_FragColor=vec4(c*a,min(1.,a));}' }));
+  const sz = new THREE.Vector2(); hm.onBeforeRender = (gl, _, cam) => { const t = gl.getRenderTarget(), h = t ? t.height : gl.getDrawingBufferSize(sz).y; hu.px.value = h / 2 * cam.projectionMatrix.elements[5]; hm.material.uniformsNeedUpdate = true; };
+  return { m: hm, g: hg, p: hp };
+}
 /* C: bản đồ thành phố; patch: gắn sương, bóng nhà (city.js); U: đêm; SK: màu trời */
 export function makeRiver(R, P, C, airU, U, SK, patch, hsh, REF) {
   const g = new THREE.Group(), H = C.H, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(), S = new THREE.Vector3(), bin = [], add = (m, ref) => { m.frustumCulled = false; if (ref) m.layers.enable(REF); g.add(m); bin.push(m); return m; };
-  const mat = patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), [['#include <color_fragment>', `if(wp.y<${(WATER - .02).toFixed(2)})discard;
-    float fl=floor(vc.a*255.+.5);diffuseColor.rgb=pow(vc.rgb,vec3(2.2));vec3 glow=vec3(0.),vd=normalize(wp-pc);`],
-    ['#include <emissivemap_fragment>', `if(fl>.5){if(fl>1.5&&fl<2.5)glow=diffuseColor.rgb*(.12+2.2*night);
-    else{vec3 wn=inverseTransformDirection(normal,viewMatrix),rf=reflect(vd,wn);vec3 sr=pow(max(mix(Z,H,exp(-max(rf.y,0.)*4.))*day,0.),vec3(2.2));glow=sr*(.1+.75*pow(1.-abs(dot(vd,wn)),4.));if(fl>2.5)glow+=vec3(1.,.68,.34)*night*1.1*(.65+.35*sin(wp.x*2.1+wp.z*1.7));}}
-    totalEmissiveRadiance+=glow;`], ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.55+.45*va;reflectedLight.indirectDiffuse*=va;reflectedLight.indirectDiffuse+=diffuseColor.rgb*cityLamp(wp)*va*.6;']], 'vc=cc;va=ao;', 'varying vec4 vc;varying float va;');
-  { const f = mat.onBeforeCompile; mat.onBeforeCompile = s => { f(s); Object.assign(s.uniforms, SK); s.vertexShader = 'attribute vec4 cc;attribute float ao;\n' + s.vertexShader; s.fragmentShader = 'uniform vec3 Z,H;uniform float day;\n' + s.fragmentShader; }; }
+  const mat = partMat(patch, SK);
   const inst = (k, n, ref, cast) => { const m = add(new THREE.InstancedMesh(R[k].g, mat, n), ref); m.castShadow = !!cast; m.receiveShadow = !!cast; m.k = R[k].s; return m; }, set = (m, i, x, y, z, ry, rx = 0, rz = 0, s = 1, sz = 1) => m.setMatrixAt(i, M.compose(X.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(m.k * s, m.k * s, m.k * s * sz)));
   /* ----- bờ ----- */
   const halo = [], glob = (x, y, z, r, s, c) => halo.push([x, y, z, s, ...c]), WARM = [1, .72, .4];
@@ -61,11 +79,7 @@ export function makeRiver(R, P, C, airU, U, SK, patch, hsh, REF) {
     void main(){float a=abs(u.y),x=u.x,e=n(wp.xz*3.1+t*.6)*.6+n(wp.xz*7.3-t)*.4;float v=exp(-pow((a-.1-x*.82)*(16.-9.*x),2.)),c=smoothstep(.2,.3,x)*exp(-pow(a/(.1+.1*x),2.))*(1.-smoothstep(.3,1.,x));
     float o=(v*.55*smoothstep(0.,.05,x)*(1.-smoothstep(.35,1.,x))+c*.8)*smoothstep(.25,.75,e+.18)*(1.-smoothstep(.9,1.,a));vec3 k=(HC*.55+.35)*day+vec3(.05,.06,.09)*night;float d=length(wp-pc);gl_FragColor=vec4(mix(k,fc,1.-exp(-d*fk)),o*.75);}` }), mv.length), false);
   /* ----- quầng sáng đèn ----- */
-  const hg = new THREE.BufferGeometry(), hp = new Float32Array(halo.flatMap(h => h.slice(0, 3))), hu = { ...airU, ...U, px: { value: 400 } }; hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('hs', new THREE.BufferAttribute(new Float32Array(halo.map(h => h[3])), 1)); hg.setAttribute('hc', new THREE.BufferAttribute(new Float32Array(halo.flatMap(h => h.slice(4))), 3));
-  const hm = add(new THREE.Points(hg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: hu,
-    vertexShader: 'attribute float hs;attribute vec3 hc;varying vec3 c;uniform float px,night,fk;void main(){vec4 p=modelViewMatrix*vec4(position,1.);float d=length(p.xyz);p.xyz*=1.-min(.5,.4/d);gl_Position=projectionMatrix*p;float s=hs*px/d;gl_PointSize=clamp(s,3.,220.);c=hc*night*exp(-d*fk*.8)*min(1.,s/3.)*smoothstep(.5,5.,d);if(night<.01)gl_Position=vec4(2.,2.,2.,1.);}',
-    fragmentShader: 'varying vec3 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-r);a=a*a*a*.42+exp(-r*r*160.)*1.1;gl_FragColor=vec4(c*a,min(1.,a));}' })), true);
-  const sz = new THREE.Vector2(); hm.onBeforeRender = (gl, _, cam) => { const t = gl.getRenderTarget(), h = t ? t.height : gl.getDrawingBufferSize(sz).y; hu.px.value = h / 2 * cam.projectionMatrix.elements[5]; hm.material.uniformsNeedUpdate = true; };
+  const { m: hm, g: hg, p: hp } = haloPoints(halo, airU, U); add(hm, true);
   function step(t) {
     let w = 0; for (const b of B) {
       const p = b.p || b.t.at(b.s + b.v * t), q = b.i * 1.7 + b.len, big = b.len > 30 ? .3 : 1, y = WATER + .05 * big * Math.sin(t * .9 + q), rx = .022 * big * Math.sin(t * .75 + q * 2), rz = .008 * big * Math.sin(t * .6 + q) + (b.k === 'bus' ? .012 : 0), m = by[b.k].m; b.x = p[0]; b.z = p[1];

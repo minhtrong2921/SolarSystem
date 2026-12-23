@@ -33,5 +33,5 @@ export function makeAstronaut(THREE) {
     }
     hip.position.y = .93 + (Math.abs(Math.cos(ph)) - .5) * (low ? .1 : .045) * k * (1 - air) - .32 * sit; chest.rotation.x = -(.05 * k + .17 * run); chest.rotation.y = Math.sin(ph) * .07 * k; head.rotation.x = .1 * run; chest.scale.y = 1 + .006 * Math.sin(t * 1.7);
   };
-  pose(0, 0, 0, false); return { root, pose, eye: { value: 0 }, joints: { hip, chest, head, L, R } };      // eye 1: nhìn từ mắt, bỏ mũ để không che tầm nhìn
+  pose(0, 0, 0, false); return { root, pose, eye: { value: 0 }, vis: { Z: { value: new THREE.Color(0) }, H: { value: new THREE.Color(0) }, G: { value: new THREE.Color(0) } }, joints: { hip, chest, head, L, R } };      // eye 1: nhìn từ mắt, bỏ mũ để không che tầm nhìn
 }

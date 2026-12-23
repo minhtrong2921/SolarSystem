@@ -6,6 +6,9 @@ export const WATER = -1.6;                    // mặt nước thấp hơn bờ 
 // Bóng nhà: shm là độ cao mà dưới đó bị nhà khác che nắng, hm là độ cao mái nhà (chia 2)
 import { loadVeg, makeVeg } from './veg.js';
 import { loadRiver, planRiver, makeRiver } from './river.js';
+import { loadQuay, makeQuay } from './quay.js';
+import { loadStreet, makeStreet } from './traffic.js';
+import { makeWalk, makeMarks } from './road.js';
 // Kênh xanh của hm: vệt sáng đèn đường trên mặt đất
 export const SHADE = `uniform sampler2D shm,hm;uniform float shk,lk;
 float citySun(vec3 p){vec2 q=p.xz/4096.+.5;float m=max(abs(q.x-.5),abs(q.y-.5));return mix(1.,smoothstep(-2.5,2.5,p.y+1.8-texture2D(shm,q).r),step(m,.495)*shk);}
@@ -35,7 +38,8 @@ export async function loadCity(hsh) {
     for (let l = 0; l < 16; l++) { const s = q.getImageData(l % 4 * n, (l >> 2) * n, n, n).data; for (let y = 0; y < n; y++) d.set(s.subarray((n - 1 - y) * n * 4, (n - y) * n * 4), (l * n + y) * n * 4); }
     return Object.assign(new THREE.DataArrayTexture(d, n, n, 16), { colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true });
   };
-  const [j, tow, fac, fam, room, veg, boats, bridge, houses] = await Promise.all([get('saigon.json').then(r => r.json()), get('saigon-towers.bin').then(r => r.arrayBuffer()), layers('facade.jpg', true), layers('facade-mask.jpg'), layers('night-rooms.jpg', true), loadVeg('saigon').catch(e => (console.warn('Không tải được cây cỏ:', e), null)), loadRiver().catch(e => (console.warn('Không tải được tàu thuyền:', e), null)), loadRiver('bridge').catch(e => (console.warn('Không tải được cầu Ba Son:', e), null)), loadHouses().catch(e => (console.warn('Không tải được nhà dựng riêng:', e), null))]);
+  const [j, tow, fac, fam, room, veg, boats, bridge, houses, quay, street] = await Promise.all([get('saigon.json').then(r => r.json()), get('saigon-towers.bin').then(r => r.arrayBuffer()), layers('facade.jpg', true), layers('facade-mask.jpg'), layers('night-rooms.jpg', true), loadVeg('saigon').catch(e => (console.warn('Không tải được cây cỏ:', e), null)), loadRiver().catch(e => (console.warn('Không tải được tàu thuyền:', e), null)), loadRiver('bridge').catch(e => (console.warn('Không tải được cầu Ba Son:', e), null)), loadHouses().catch(e => (console.warn('Không tải được nhà dựng riêng:', e), null)), loadQuay().catch(e => (console.warn('Không tải được bờ kè:', e), null)), loadStreet().catch(e => (console.warn('Không tải được xe cộ:', e), null))]);
+  const bank = (g, w, c) => { g.lineWidth = w; g.strokeStyle = c; for (const p of quay?.line ?? []) { path(g, p); g.stroke(); } };      // dải dọc bờ kè
   const ring = (a, o = 0) => { const p = []; let x = 0, z = 0; for (let i = o; i < a.length; i += 2) p.push([(x += a[i]) / 2, (z += a[i + 1]) / 2]); return p; };
   const B = j.b.map(a => ({ h: a[0] / 10, m: a[1] / 10, p: ring(a, 3) })), W = j.w.map(a => ring(a)), own = houses?.own ?? {}, G = j.g.map(a => ring(a)), R = j.r.map(a => [a[0], ring(a, 1)]);
   for (const i in own) B[i].h = own[i];
@@ -45,19 +49,20 @@ export async function loadCity(hsh) {
   const paint = (g, w) => {
     g.fillStyle = '#86827a'; g.fillRect(-w, -w, 2 * w, 2 * w); g.fillStyle = '#5d6b34'; g.fillRect(-60, -1100, 4000, 4000);      // phía Thủ Thiêm phần lớn còn là đất cỏ
     poly(g, G, '#566a30'); for (const k of [2.5, 0]) for (const [t, p] of R) { path(g, p); g.lineWidth = t + k * 2; g.strokeStyle = k ? '#9b968c' : '#55555a'; g.stroke(); }
-    g.lineWidth = 9; g.strokeStyle = '#8f8a7e'; for (const p of W) { path(g, p); g.closePath(); g.stroke(); } poly(g, W, '#4a4636'); poly(g, B.map(b => b.p), '#6e6a64');
+    g.lineWidth = 9; g.strokeStyle = '#8f8a7e'; for (const p of W) { path(g, p); g.closePath(); g.stroke(); } bank(g, 15, '#8f8a7e'); poly(g, W, '#4a4636'); poly(g, B.map(b => b.p), '#6e6a64');
     g.lineWidth = 2.4; g.strokeStyle = '#a39c8d'; g.beginPath(); g.moveTo(3, -400); g.bezierCurveTo(9, -150, 4, -60, 5, 0); g.bezierCurveTo(6, 70, 12, 160, 6, 400); g.stroke();      // lối đi dạo (mô phỏng)
   };
   const tex = c => Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 8 }), cf = tex(canvas(4096, FAR, paint)), cn = tex(canvas(2048, NEAR, paint));
-  const mask = (n, w) => { const d = canvas(n, w, g => { g.globalCompositeOperation = 'lighter'; g.fillStyle = '#000'; g.fillRect(-w, -w, 2 * w, 2 * w); g.globalCompositeOperation = 'lighten'; poly(g, W, '#f00'); poly(g, B.filter(b => b.m < 3).map(b => b.p), '#0f0'); }).getContext('2d').getImageData(0, 0, n, n).data;
+  const mask = (n, w) => { const d = canvas(n, w, g => { g.globalCompositeOperation = 'lighter'; g.fillStyle = '#000'; g.fillRect(-w, -w, 2 * w, 2 * w); g.globalCompositeOperation = 'lighten'; poly(g, W, '#f00'); poly(g, B.filter(b => b.m < 3).map(b => b.p), '#0f0'); bank(g, 40, '#006'); bank(g, 14.6, '#00f'); }).getContext('2d').getImageData(0, 0, n, n).data;
     return (x, z, k) => { const u = (x / w + .5) * n - .5, v = (z / w + .5) * n - .5, a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b; if (a < 0 || b < 0 || a > n - 2 || b > n - 2) return 0; const i = (b * n + a) * 4 + k; return ((d[i] * (1 - p) + d[i + 4] * p) * (1 - q) + (d[i + n * 4] * (1 - p) + d[i + n * 4 + 4] * p) * q) / 255; }; };
-  const m0 = mask(1024, 512), m1 = mask(1900, FAR), at = (x, z, k) => Math.max(Math.abs(x), Math.abs(z)) < 254 ? m0(x, z, k) : m1(x, z, k), water = (x, z) => at(x, z, 0), solid = (x, z) => at(x, z, 1) > .5;
+  const m0 = mask(1024, 512), m1 = mask(1900, FAR), at = (x, z, k) => Math.max(Math.abs(x), Math.abs(z)) < 254 ? m0(x, z, k) : m1(x, z, k), water = (x, z) => at(x, z, 0), solid = (x, z) => at(x, z, 1) > .5, quayAt = quay ? (x, z) => at(x, z, 2) : () => 0;
   // Chỗ nào có cỏ: gần thì 2 điểm mỗi mét, xa tới 1 km thì 1 điểm mỗi mét
   const green = (n, w) => { const d = canvas(n, w, paint).getContext('2d').getImageData(0, 0, n, n).data, o = new Uint8Array(n * n); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 1] > d[i * 4] + 8 ? 1 : 0; return (x, z) => { const u = Math.round((x / w + .5) * n), v = Math.round((z / w + .5) * n); return u >= 0 && v >= 0 && u < n && v < n && o[v * n + u] === 1; }; }, g0 = green(1024, 512), g1 = green(2048, 2048), grassy = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 254 ? g0(x, z) : g1(x, z);
   const hn = matchMedia('(pointer:coarse)').matches ? 1024 : 2048, tops = B.filter((b, i) => !DROP.has(i)).map(b => [b.h, b.p]); { const f = new Float32Array(tow), n8 = new Uint8Array(tow); for (let k = 0; k < f.length; k += 21) if (n8[k * 4 + 21] > 245) tops.push([(f[k + 1] + f[k + 8] + f[k + 15]) / 3, [[f[k], f[k + 2]], [f[k + 7], f[k + 9]], [f[k + 14], f[k + 16]]]]); } tops.sort((a, b) => a[0] - b[0]);
   const plan = boats && planRiver(water, solid), hc = canvas(hn, FAR, (g, w) => { g.fillStyle = '#000'; g.fillRect(-w, -w, 2 * w, 2 * w); for (const [h, p] of tops) { const v = Math.min(255, Math.round(h / 2)); g.fillStyle = `rgb(${v},0,0)`; path(g, p); g.closePath(); g.fill(); }
-    if (plan) { g.globalCompositeOperation = 'lighter'; for (const [x, z] of [...plan.lamp, ...plan.far]) { const q = g.createRadialGradient(x, z, 0, x, z, 15); for (let k = 0; k <= 8; k++) { const r = k / 8 * 15; q.addColorStop(k / 8, `rgba(0,255,0,${(.62 * (1 / (1 + (r / 4.2) ** 2) - .0727) / .9273).toFixed(3)})`); } g.fillStyle = q; g.fillRect(x - 15, z - 15, 30, 30); } } }), hm = Object.assign(new THREE.CanvasTexture(hc), { flipY: false, colorSpace: THREE.NoColorSpace, minFilter: THREE.LinearMipmapLinearFilter });
-  return { SH: { shm: { value: null }, hm: { value: hm }, shk: { value: 0 }, lk: { value: 0 } }, boats, plan, fence: plan ? (x, z) => z > -334 && z < 304 && x > -80 && x < 90 && water(x - 1.7, z) > .3 : () => false, HL: Math.log2(hn / 1024), hn, veg, tow, fac, fam, room, B, W, G, trees: j.t, bridge, houses, cf, cn, water, solid, grassy, hsh };
+    g.globalCompositeOperation = 'lighter'; if (quay) { g.save(); g.beginPath(); for (const p of W) if (p.length > 250) { p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.closePath(); } g.fillStyle = '#00f'; g.fill(); g.restore(); bank(g, 13.7, '#00f'); }
+    if (plan) { for (const [x, z] of [...plan.lamp, ...plan.far]) { const q = g.createRadialGradient(x, z, 0, x, z, 15); for (let k = 0; k <= 8; k++) { const r = k / 8 * 15; q.addColorStop(k / 8, `rgba(0,255,0,${(.62 * (1 / (1 + (r / 4.2) ** 2) - .0727) / .9273).toFixed(3)})`); } g.fillStyle = q; g.fillRect(x - 15, z - 15, 30, 30); } } }), hm = Object.assign(new THREE.CanvasTexture(hc), { flipY: false, colorSpace: THREE.NoColorSpace, minFilter: THREE.LinearMipmapLinearFilter });
+  return { SH: { shm: { value: null }, hm: { value: hm }, shk: { value: 0 }, lk: { value: 0 } }, boats, plan, fence: plan ? (x, z) => z > -334 && z < 304 && x > -80 && x < 90 && water(x - 1.7, z) > .3 : () => false, block: (x, z) => { for (const p of quay && street ? quay.plant : []) { const dx = x - p[0], dz = z - p[1]; if (dx * dx + dz * dz > 9) continue; const c = Math.cos(p[2]), s = -Math.sin(p[2]); if (Math.abs(dx * c + dz * s) < 2.65 && Math.abs(-dx * s + dz * c) < .85) return true; } return false; }, HL: Math.log2(hn / 1024), hn, veg, tow, fac, fam, room, B, W, G, R, ba: ring(j.ba || []), trees: j.t, bridge, houses, quay, quayAt, street, cf, cn, water, solid, grassy, hsh };
 }
 
 const FOG = 'gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,1.-exp(-length(wp-pc)*fk));';
@@ -129,6 +134,7 @@ export function makeCity(C, airU) {
     for (const { g, s, det } of C.houses.g) { const m = new THREE.Mesh(g, hm); m.scale.setScalar(s); add(m, !det); g.computeBoundingSphere(); m.frustumCulled = true; }
   }
   }
+  if (C.quay) add(makeQuay(C.quay, patch, airU));
   /* ----- cầu Ba Son: dựng bằng Blender (textures/bridge.bin), tim cầu theo OpenStreetMap. Cờ: 2 đèn, 4 trụ, 5 dây, 6 mép thép. Đèn màu ban đêm là mô phỏng ----- */
   if (C.bridge) {
     const bm = patch(new THREE.MeshLambertMaterial(), [['#include <color_fragment>', 'float fl=floor(vc.a*255.+.5);diffuseColor.rgb=pow(vc.rgb,vec3(2.2));'],
@@ -138,7 +144,7 @@ export function makeCity(C, airU) {
       // dây văng: ở xa vẫn dày ít nhất gần 1 điểm ảnh để không bị đứt nét
       'vc=cc;va=ao;if(cc.a*255.>4.5&&cc.a*255.<5.5){float w=distance(wp,cameraPosition)*.00115/projectionMatrix[1][1];vec3 o=normal*max(0.,w-.09);wp+=o;transformed+=o/length(modelMatrix[0].xyz);}', 'varying vec4 vc;varying float va;'), f = bm.onBeforeCompile;
     bm.onBeforeCompile = s => { f(s); s.vertexShader = 'attribute vec4 cc;attribute float ao;\n' + s.vertexShader; };
-    for (const k of ['deck', 'pylon']) { const m = new THREE.Mesh(C.bridge[k].g, bm); m.scale.setScalar(C.bridge[k].s); m.position.set(C.bridge.at[0], 0, C.bridge.at[1]); add(m); }
+    for (const k of ['deck', 'pylon']) { const m = new THREE.Mesh(C.bridge[k].g, bm); m.scale.setScalar(C.bridge[k].s); m.position.set(C.bridge.at[0], 0, C.bridge.at[1]); add(m); m.receiveShadow = true; }
   }
   /* ----- cây: vị trí thật từ OpenStreetMap, cộng thêm cây trong công viên và ven sông ----- */
   const list = [], put = (x, z, h) => { if (C.water(x, z) < .02 && !C.solid(x, z) && Math.hypot(x, z) > 7) list.push({ x, z, h, a: hsh(list.length, 1, 58) * 6.28, p: hsh(list.length, 2, 58) < .16, k: .8 + .4 * hsh(list.length, 3, 58) }); };
@@ -168,6 +174,7 @@ export function makeCity(C, airU) {
     vec3 o=mix(deep,mix(sk,b.rgb,clamp(b.a,0.,1.)*.86),clamp(fr*1.15+.12+.2*night,0.,1.));o+=S*pow(max(dot(r,L),0.),900.)*2.*k*mix(.25,1.,citySun(wp));gl_FragColor=vec4(mix(o,fc,1.-exp(-d*fk)),1.);}` });
   const wg = new THREE.CircleGeometry(2400, 64); wg.rotateX(-Math.PI / 2); wg.translate(0, WATER, 0); const river = add(new THREE.Mesh(wg, wm), false);
   const boats = C.boats && makeRiver(C.boats, C.plan, C, airU, U, SK, patch, hsh, REF); if (boats) g.add(boats.g);
+  const cars = C.street && makeStreet(C.street, C.quay?.plant ?? [], C, airU, U, SK, patch, hsh, REF); if (cars) g.add(cars.g); const marks = makeMarks(C, patch), walk = makeWalk(C, cars); g.add(marks.g);
   const follow = (x, z) => veg?.follow(x, z);
   // Bóng nhà theo hướng nắng: nhân đôi quãng nhìn về phía Mặt Trời sau mỗi lượt, 9 lượt phủ hơn 1 km. Chỉ vẽ lại khi Mặt Trời đã dời thấy được
   const so = { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: false }, sr = [0, 1].map(() => new THREE.WebGLRenderTarget(C.hn, C.hn, so)), su = { a: { value: null }, d: { value: new THREE.Vector3() }, first: { value: 1 } }, sc = new THREE.Scene(), sq = new THREE.Camera(), last = new THREE.Vector3(0, -9, 0), now = new THREE.Vector3();
@@ -177,9 +184,9 @@ export function makeCity(C, airU) {
     for (let i = 0; i < 9; i++, s *= 2, k = 1 - k) { su.first.value = i ? 0 : 1; su.d.value.set(L[0] / l * s / FAR, L[2] / l * s / FAR, sl * s); gl.setRenderTarget(sr[k]); gl.render(sc, sq); su.a.value = sr[k].texture; } C.SH.shm.value = su.a.value; gl.setRenderTarget(c);
   }
   function reflect(gl, scene, cam) {
-    C.SH.lk.value = boats ? U.night.value : 0; boats?.step(airU.tm.value);
+    C.SH.lk.value = boats ? U.night.value : 0; boats?.step(airU.tm.value); cars?.step(airU.tm.value, airU.pc.value.x, airU.pc.value.z);
     const e = new THREE.Euler().setFromQuaternion(cam.quaternion, 'YXZ'); vc.fov = cam.fov; vc.aspect = cam.aspect; vc.near = 1; vc.far = 12000; vc.position.set(cam.position.x, 2 * WATER - cam.position.y, cam.position.z); vc.quaternion.setFromEuler(new THREE.Euler(-e.x, e.y, 0, 'YXZ')); vc.updateProjectionMatrix(); vc.updateMatrixWorld();
     const s = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false; gl.setRenderTarget(rt); gl.setClearColor(0x000000, 0); gl.clear(); gl.render(scene, vc); gl.setRenderTarget(null); gl.shadowMap.autoUpdate = s;
   }
-  return { g, U, boats, u: wm.uniforms, follow, reflect, shade, river, dispose() { for (const r of sr) r.dispose(); C.SH.shm.value = null; C.SH.shk.value = 0; veg?.dispose(); boats?.dispose(); for (const m of all) { m.geometry.dispose(); } rt.dispose(); } };
+  return { g, U, boats, cars, walk, u: wm.uniforms, follow, reflect, shade, river, dispose() { for (const r of sr) r.dispose(); C.SH.shm.value = null; C.SH.shk.value = 0; veg?.dispose(); boats?.dispose(); cars?.dispose(); marks.dispose(); for (const m of all) { m.geometry.dispose(); } rt.dispose(); } };
 }
