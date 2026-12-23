@@ -7,6 +7,7 @@ import { EVENTS } from './events.js';
 import { dressAstronaut, dressLander, dressVoyager, dressRover, dressAsteroid, loadRocks } from './models.js';
 import { loadCity, makeCity, SHADE } from './city.js';
 import { makeGlow } from './glow.js';
+import { makeTrail } from './trail.js';
 import { makeCoast } from './coast.js';
 import { loadVeg } from './veg.js';
 import { makeMeteors } from './meteors.js';
@@ -80,7 +81,7 @@ TEX.pluto = 'textures/pluto-globe.jpg';      // textures/pluto.jpg là ảnh m�
 
 /* ---------- Trạng thái ---------- */
 const MD0 = 16.5;                            // khoảng cách máy quay khi xem toàn hệ
-const S = { view: 'land', at: 'mars', time: Date.now(), play: false, sel: 'sun', lock: false, az: 180, alt: 10, fov: 60, tag: true, orbit: true, belt: true, dwarf: true, ast: true, comet: true, craft: true, air: true, cld: true, man: true, mAz: -50, mEl: 50, mD: MD0, mSel: 'earth', mAt: null, mZ: null };
+const S = { view: 'land', at: 'mars', time: Date.now(), play: false, sel: 'sun', lock: false, az: 180, alt: 10, fov: 60, tag: true, orbit: true, trail: true, belt: true, dwarf: true, ast: true, comet: true, craft: true, air: true, cld: true, man: true, mAz: -50, mEl: 50, mD: MD0, mSel: 'earth', mAt: null, mZ: null };
 
 /* ---------- Dựng hình ---------- */
 const cv = $('gl'), gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
@@ -1242,6 +1243,7 @@ function buildMap() {
     else if (BODY[id].minor) for (const p of Eph.minorOrbit(id, E.t.tt + 2451545).path(480)) pts.push(toMap(p));
     else for (let i = 0; i <= n; i++) { const v = A.HelioVector(BODY[id].eng, A.MakeTime(new Date(S.time + (i / n - .5) * PER[id] * 864e5))); pts.push(toMap([v.x * AU, v.y * AU, v.z * AU])); }
     map.add(b.path = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: BODY[id].col, transparent: true, opacity: .42 })));
+    if (PER[id]) b.trail = makeTrail(THREE, map, id, BODY[id].col, (i, t) => { const v = A.HelioVector(BODY[i].eng, A.MakeTime(new Date(t))); return toMap([v.x * AU, v.y * AU, v.z * AU]); }, PER[id] < 1000 ? 64 : 12);
   }
   const circle = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 181 }, (_, i) => new THREE.Vector3(Math.cos(i * 2 * D), 0, Math.sin(i * 2 * D))));
   for (const par in MOONS) for (const id of MOONS[par]) {
@@ -1263,7 +1265,7 @@ function drawMap() {
   if (!mapReady) buildMap(); const now = performance.now(), dt = Math.min(.1, (now - mapT) / 1000); mapT = now;
   for (const id of PL) {
     const b = mb[id]; b.position.copy(toMap(E.pos[id])); if (id === 'sun') continue;
-    b.material.uniforms.L.value.copy(b.position).negate().normalize(); b.material.uniforms.amb.value = BODY[id].craft ? 3 : BODY[id].comet && V.len(E.pos[id]) / AU < 5 ? .8 : .13; b.visible = shown(id); b.path.visible = b.visible && S.orbit; b.path.material.opacity = S.mAt ? (id === S.mAt ? .45 : .12) : id === S.mSel ? .95 : BODY[id].comet ? .16 : BODY[id].craft ? .4 : BODY[id].minor ? .24 : .5; if (b.tail) drawTail(id, b); if (BODY[id].ast && S.mZ === id && id !== 'apophis' && !b.ask) { b.ask = true; dressAsteroid(THREE, b, id); } if (b.glow) { drawGlow(b); drawCraft(id, b); const jd = E.t.tt + 2451545, i = b.times.findIndex(t => t > jd); b.path.geometry.setDrawRange(0, i < 0 ? Infinity : i); }
+    b.material.uniforms.L.value.copy(b.position).negate().normalize(); b.material.uniforms.amb.value = BODY[id].craft ? 3 : BODY[id].comet && V.len(E.pos[id]) / AU < 5 ? .8 : .13; b.visible = shown(id); b.path.visible = b.visible && S.orbit; b.path.material.opacity = S.mAt ? (id === S.mAt ? .45 : .12) : id === S.mSel ? .95 : BODY[id].comet ? .16 : BODY[id].craft ? .4 : BODY[id].minor ? .24 : S.trail ? .26 : .5; if (b.trail) b.trail(b.position, S.time, b.visible && S.trail, S.mAt ? (id === S.mAt ? .6 : .2) : 1); if (b.tail) drawTail(id, b); if (BODY[id].ast && S.mZ === id && id !== 'apophis' && !b.ask) { b.ask = true; dressAsteroid(THREE, b, id); } if (b.glow) { drawGlow(b); drawCraft(id, b); const jd = E.t.tt + 2451545, i = b.times.findIndex(t => t > jd); b.path.geometry.setDrawRange(0, i < 0 ? Infinity : i); }
     turn(b, id, dt, S.time - spinT);
   }
   spinT = S.time; drawMoons(dt); moveCam(dt);      // vệ tinh phải có vị trí mới trước khi máy quay bám theo
@@ -1295,7 +1297,7 @@ function discAt(x, y) {
 let footH = 190; const tags = {}; for (const id of IDS) { const b = document.createElement('button'); b.textContent = tagName(id); if (BODY[id].comet) b.style.color = '#a9e3ea'; else if (BODY[id].minor) b.style.color = '#c3cad6'; b.onclick = e => pick(e.detail && S.view === 'map' && discAt(e.clientX, e.clientY) || id, true); b.tabIndex = -1; $('tags').append(b); tags[id] = b; }
 function drawTags() {
   const W = innerWidth, H = innerHeight, mp = S.view === 'map', used = !mp && LZ.id ? [0, 24, 48, 72, 96, 120, 144, 168, 192].filter(y => y < LZ.d + 40).map(y => [LZ.x + LZ.d / 2, LZ.y + y, LZ.d]) : [], ids = mp ? [...inMap()].sort((a, b) => (b === S.mSel) - (a === S.mSel) || own(b) - own(a) || (S.mAt ? BODY[b].R - BODY[a].R : 0)) : Object.keys(L).sort((a, b) => (b === S.sel) - (a === S.sel) || L[b].ang - L[a].ang), v = new THREE.Vector3();
-  for (const id of IDS) tags[id].hidden = true; for (const id in BELTS) if (BELTS[id].tag) BELTS[id].tag.hidden = true; if (!S.tag && !mp) return;
+  for (const id of IDS) tags[id].hidden = true; for (const id in BELTS) if (BELTS[id].tag) BELTS[id].tag.hidden = true; if (!S.tag) return;
   for (const id of ids) {
     let off = 14; if (mp) { v.copy(mb[id].position); off += (mb[id].mr || (BODY[id].craft ? 13 * pxSize(v) : mb[id].scale.x)) / mcam.position.distanceTo(v) * H * 1.207; v.project(mcam); if (v.z > 1) continue; } else { const l = L[id]; const z = L[S.sel]; if (l.alt < -.3 || z && id !== S.sel && l.ang > .3 * z.ang && z.ang / S.fov * H > 30 && Math.acos(clamp(V.dot(l.u, z.u), -1, 1)) / D < .7 * (l.ang + z.ang) || BODY[id].minor && id !== S.sel && !(l.tail > .05)) continue; v.set(...l.u).applyMatrix4(cam.matrixWorldInverse.clone().setPosition(0, 0, 0)); if (v.z > 0) continue; v.applyMatrix4(cam.projectionMatrix); off += (l.g || 1) * l.ang / S.fov * H / 2; }
     const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (x < 0 || x > W || y < 0 || y > H) continue; const ty = mp ? y + off : Math.min(y + off, Math.max(W < 641 ? H * .62 : H - footH - 34, y + 14));      // hình to quá thì nhãn dừng ngay trên thanh dưới
@@ -1365,7 +1367,7 @@ $('zIn').onclick = () => { const l = L[S.sel]; if (hid(S.sel)) return; S.lock = 
 $('zOut').onclick = () => { S.lock = false; const l = L[S.sel]; glide(l.alt < 0 ? S.az : l.az, Math.max(clamp(l.alt * .6, 4, 40), l.alt - 13), 60); };      // vật đang chọn luôn nằm trong khung hình
 $('lens').onclick = () => { if (!LZ.id) return; S.sel = LZ.id; $('zIn').click(); };
 const toggle = (k, b) => { S[k] = !S[k]; $(b).setAttribute('aria-pressed', S[k]); };
-$('bTag').onclick = () => toggle('tag', 'bTag'); $('bMan').onclick = () => toggle('man', 'bMan'); $('bCld').onclick = () => toggle('cld', 'bCld'); $('bOrbit').onclick = () => toggle('orbit', 'bOrbit'); $('bBelt').onclick = () => toggle('belt', 'bBelt'); $('bDwarf').onclick = () => toggle('dwarf', 'bDwarf'); $('bAst').onclick = () => toggle('ast', 'bAst'); $('bCraft').onclick = () => toggle('craft', 'bCraft'); $('bComet').onclick = () => toggle('comet', 'bComet'); $('bAir').onclick = () => toggle('air', 'bAir');
+$('bTag').onclick = () => toggle('tag', 'bTag'); $('bMan').onclick = () => toggle('man', 'bMan'); $('bCld').onclick = () => toggle('cld', 'bCld'); $('bOrbit').onclick = () => toggle('orbit', 'bOrbit'); $('bTrail').onclick = () => toggle('trail', 'bTrail'); $('bBelt').onclick = () => toggle('belt', 'bBelt'); $('bDwarf').onclick = () => toggle('dwarf', 'bDwarf'); $('bAst').onclick = () => toggle('ast', 'bAst'); $('bCraft').onclick = () => toggle('craft', 'bCraft'); $('bComet').onclick = () => toggle('comet', 'bComet'); $('bAir').onclick = () => toggle('air', 'bAir');
 const ptr = new Map(); let pin = 0, moved = 0;
 cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; tw = null; };
 cv.onpointermove = e => {
@@ -1434,7 +1436,7 @@ async function go(id, first) { $('card').classList.remove('ev');
   chips = ''; await wait(60); fade.classList.add('off');
 }
 function ui() { const m = S.view === 'map'; for (const o of $('rate').options) if (+o.value > 86400) o.hidden = o.disabled = !m; if (!m && +$('rate').value > 86400) $('rate').value = '600';      // tốc độ rất nhanh chỉ dùng trên bản đồ
-  for (const i of ['list', 'bTag', 'bAir', 'dayrow', 'sunbtn']) $(i).hidden = m; { const n = !m && nextSpot(S.at); $('bSpot').hidden = !n; if (n) $('bSpot').textContent = n.to; } $('bCld').hidden = m || S.at !== 'earth'; $('bMan').hidden = $('joy').hidden = $('jump').hidden = m || !!SITE[S.at].cloud; for (const i of ['bOrbit', 'bBelt', 'bDwarf', 'bAst', 'bComet', 'bCraft']) $(i).hidden = !m || (i !== 'bBelt' && i !== 'bOrbit' && !!S.mAt); const gas = !!SITE[S.at].cloud; $('toMap').textContent = m ? (gas ? 'Về tầng mây' : 'Về mặt đất') : 'Bản đồ hệ'; document.querySelector('h1 label').textContent = gas ? 'Lơ lửng trên' : 'Đứng trên'; if (m) { $('note').style.color = ''; $('note').textContent = S.mAt && !MOONS[S.mAt] ? 'Đang xem gần ' + BODY[S.mAt].vi + (BODY[S.mAt].craft ? (S.mAt === 'newhorizons' ? ' (mô hình đơn giản, phóng to)' : ' (mô hình phóng to)') : '') + '. Bấm vào thiên thể khác để bay tới, kéo để xoay, nhấn Esc để về toàn hệ.' : S.mAt ? 'Chỉ vẽ các vệ tinh chính của ' + BODY[S.mAt].vi + '. Hướng và mặt phẳng quỹ đạo theo dữ liệu NASA, khoảng cách và kích thước đã co lại cho dễ nhìn.' : 'Khoảng cách và kích thước trên bản đồ đã được co lại cho dễ nhìn. Bấm vào một thiên thể để zoom vào.'; } }
+  for (const i of ['list', 'bAir', 'dayrow', 'sunbtn']) $(i).hidden = m; { const n = !m && nextSpot(S.at); $('bSpot').hidden = !n; if (n) $('bSpot').textContent = n.to; } $('bCld').hidden = m || S.at !== 'earth'; $('bMan').hidden = $('joy').hidden = $('jump').hidden = m || !!SITE[S.at].cloud; for (const i of ['bOrbit', 'bTrail', 'bBelt', 'bDwarf', 'bAst', 'bComet', 'bCraft']) $(i).hidden = !m || (i !== 'bBelt' && i !== 'bOrbit' && i !== 'bTrail' && !!S.mAt); const gas = !!SITE[S.at].cloud; $('toMap').textContent = m ? (gas ? 'Về tầng mây' : 'Về mặt đất') : 'Bản đồ hệ'; document.querySelector('h1 label').textContent = gas ? 'Lơ lửng trên' : 'Đứng trên'; if (m) { $('note').style.color = ''; $('note').textContent = S.mAt && !MOONS[S.mAt] ? 'Đang xem gần ' + BODY[S.mAt].vi + (BODY[S.mAt].craft ? (S.mAt === 'newhorizons' ? ' (mô hình đơn giản, phóng to)' : ' (mô hình phóng to)') : '') + '. Bấm vào thiên thể khác để bay tới, kéo để xoay, nhấn Esc để về toàn hệ.' : S.mAt ? 'Chỉ vẽ các vệ tinh chính của ' + BODY[S.mAt].vi + '. Hướng và mặt phẳng quỹ đạo theo dữ liệu NASA, khoảng cách và kích thước đã co lại cho dễ nhìn.' : 'Khoảng cách và kích thước trên bản đồ đã được co lại cho dễ nhìn. Bấm vào một thiên thể để zoom vào.'; } }
 $('bSpot').onclick = () => { const id = S.at, n = nextSpot(id); if (n) { SITE[id] = n; go(id); } };
 // Bảng sự kiện
 const evF = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }), evBox = $('evts'), evOpen = v => { evBox.hidden = !v; $('bEv').setAttribute('aria-pressed', v); $('card').classList.toggle('under', v); if (v) evList(); };

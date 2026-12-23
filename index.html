@@ -50,7 +50,7 @@ h1 select{font-size:15px;font-weight:600;min-width:150px}
 #list button{flex:none;min-height:32px;padding:0 11px;font-size:13px}
 #list button.low{color:var(--dim);border-color:transparent}
 #list button.on{border-color:var(--hot);color:var(--hot)}
-#opts{display:contents}#bMenu,#cM,#bWide svg,#jump{display:none}
+#opts{display:contents}#bMenu,#cM,#bWide span,#jump{display:none}#bWide{display:grid;place-items:center;width:var(--ctl);padding:0}header button{padding:0 10px}
 :is(#bMenu,#cM,#bWide) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sp{flex:1}
 #wx{position:fixed;right:12px;top:12px;z-index:4;transition:opacity .4s}
@@ -75,6 +75,7 @@ body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-ev
   <button id="bComet" aria-pressed="true" hidden>Sao chổi</button>
   <button id="bCraft" aria-pressed="true" hidden>Tàu vũ trụ</button>
   <button id="bBelt" aria-pressed="true" hidden>Vành đai</button><button id="bOrbit" aria-pressed="true" hidden>Quỹ đạo</button>
+  <button id="bTrail" aria-pressed="true" title="Đoạn đường mỗi hành tinh vừa đi trong 80 ngày qua" hidden>Vệt chuyển động</button>
   <button id="bAir" aria-pressed="true">Khí quyển</button>
   <button id="bCld" aria-pressed="true" hidden>Mây trời</button>
   <button id="bMan" aria-pressed="true" title="Góc nhìn thứ ba (phím V)">Phi hành gia</button>

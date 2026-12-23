@@ -96,6 +96,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `app.js` | Dựng hình, shader, địa hình, điều khiển |
 | `ephem.js` | Vị trí thiên thể và hướng nhìn của người quan sát |
 | `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, tiểu hành tinh, sao chổi; đường bay tàu vũ trụ |
+| `trail.js` | Vệt chuyển động của các hành tinh trên bản đồ |
 | `meteors.js` | Sao băng (mô phỏng) theo mùa mưa sao băng thật |
 | `events.js` | Danh sách sự kiện thiên văn: nơi, giờ, hướng nhìn |
 | `clouds.js` | Biển mây của các hành tinh khí |
