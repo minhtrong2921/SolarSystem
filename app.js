@@ -877,8 +877,9 @@ function seated(dt) {
 }
 function walk(dt) {
   if (!T) { man.root.visible = false; return; }
-  const on = canWalk(), g = GRAV[S.at] || 3, k = c => keys.has(c) ? 1 : 0; let f = on ? Math.max(k('KeyW'), k('ArrowUp')) - Math.max(k('KeyS'), k('ArrowDown')) - stick.y : 0, r = on ? Math.max(k('KeyD'), k('ArrowRight')) - Math.max(k('KeyA'), k('ArrowLeft')) + stick.x : 0; const len = Math.hypot(f, r); if (len > 1) { f /= len; r /= len; }
+  const on = canWalk(), g = GRAV[S.at] || 3, k = c => keys.has(c) ? 1 : 0; let f = on ? Math.max(k('KeyW'), k('ArrowUp')) - Math.max(k('KeyS'), k('ArrowDown')) - stick.y : 0, r = on ? k('KeyD') - k('KeyA') + stick.x : 0; const len = Math.hypot(f, r); if (len > 1) { f /= len; r /= len; }
   if (me.seat && (len > .2 || me.jump)) { if (me.seat.st === 1) me.seat.st = 2; else if (!me.seat.st) me.seat = null; me.jump = false; } if (me.seat) f = r = 0;
+  if (r && me.tp > .5 && !S.lock && !tw && !ptr.size && !mouseLook()) S.az = (S.az + r * 42 * (f < 0 ? .4 : 1) * sm(700, 1700, performance.now() - lookT) * (1 - sm(20, 40, S.alt)) * dt + 360) % 360;      // máy quay tự vòng ra sau lưng; vừa xoay tay hoặc đang ngắm trời thì thôi
   const a = S.az * D, run = k('ShiftLeft') || k('ShiftRight') || Math.hypot(stick.x, stick.y) > .95, v = run ? 11 : 3.2; let tx = (Math.sin(a) * f + Math.cos(a) * r) * v, tz = (-Math.cos(a) * f + Math.sin(a) * r) * v;
   const HF = (x, z) => city ? Math.max(T.H(x, z), city.walk.floor(x, z, me.y)) : T.H(x, z), h0 = HF(me.x, me.z), sp = Math.hypot(tx, tz); if (sp > .01) { const up = (HF(me.x + tx / sp, me.z + tz / sp) - h0), slow = clamp(1.15 - Math.max(0, up) * .9, .2, 1); tx *= slow; tz *= slow; }      // lên dốc thì chậm lại
   if (me.seat) seated(dt); else {
@@ -1062,7 +1063,7 @@ function drawLand() {
     return drawClouds(c, air, s, illum, vis, lowS);
   }
   // mặt đất
-  { const b0 = me.tp * 8.5, bm = city?.cars && b0 > 1 ? city.cars.clear(me.x, me.y + 1.7, me.z, -Math.sin(S.az * D), Math.cos(S.az * D), b0) : b0; me.cb = bm < (me.cb ?? b0) ? bm : Math.min(bm, (me.cb ?? b0) + .12); const b = me.cb, x = me.x - Math.sin(S.az * D) * b, z = me.z + Math.cos(S.az * D) * b, e = (.2 + .1 * sm(25, 75, -S.alt)) * me.sd * (1 - Math.min(1, me.tp * 5)); cam.position.set(x + Math.sin(me.yaw) * e, Math.max(me.y + 1.75 - .1 * me.tp - .45 * me.sd, me.tp > .05 ? T.H(x, z) + .7 : -1e9), z - Math.cos(me.yaw) * e); } cam.near = .25; cam.far = 120000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  { const b0 = me.tp * 8.5, bm = city?.cars && b0 > 1 ? city.cars.clear(me.x, me.y + 1.7, me.z, -Math.sin(S.az * D), Math.cos(S.az * D), b0) : b0; me.cb = bm < (me.cb ?? b0) ? bm : Math.min(bm, (me.cb ?? b0) + .12); const dn = Math.min(0, S.alt) * D, b = me.cb * Math.cos(dn), x = me.x - Math.sin(S.az * D) * b, z = me.z + Math.cos(S.az * D) * b, e = (.2 + .1 * sm(25, 75, -S.alt)) * me.sd * (1 - Math.min(1, me.tp * 5)); cam.position.set(x + Math.sin(me.yaw) * e, Math.max(me.y + 1.75 - .1 * me.tp - .45 * me.sd - me.cb * Math.sin(dn), me.tp > .05 ? T.H(x, z) + .7 : -1e9), z - Math.cos(me.yaw) * e); } cam.near = .25; cam.far = 120000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const lum = Math.pow(illum, .11); sunL.color.set(c.op ? '#ffffff' : '#fff6ea'); if (air) sunL.color.lerp(tmpC.set(c.air[3]), lowS * .45);
   sunL.intensity = (air ? 4.2 : 6.5) * (c.gain || 1) * (c.ice ? clamp(.36 / Math.max(.01, s.u[1]), .4, 1) : 1) * lum * vis * (thick > .99 ? .16 : thick > .9 ? .25 : 1); sunL.shadow.intensity = thick > .99 ? .7 : 1; sunL.shadow.radius = thick > .99 ? 9 : 1; sunL.position.set(...s.u.map(x => x * 400)); sunL.position.y = Math.max(sunL.position.y, 4); sunL.target.position.set(Math.round(me.x / 2) * 2, me.y, Math.round(me.z / 2) * 2); if (moonL > .002) { sunL.color.set('#a9bfee'); sunL.intensity = .62 * moonL; sunL.position.set(...L.moon.u.map(x => x * 400)); sunL.position.y = Math.max(sunL.position.y, 4); }      // đêm có trăng: nguồn sáng chính là Mặt Trăng, sáng hơn thật để mắt thấy được trên màn hình
   sunL.position.add(sunL.target.position);
@@ -1378,15 +1379,28 @@ $('lens').onclick = () => { if (!LZ.id) return; S.sel = LZ.id; $('zIn').click();
 const toggle = (k, b) => { S[k] = !S[k]; $(b).setAttribute('aria-pressed', S[k]); };
 $('bTag').onclick = () => toggle('tag', 'bTag'); $('bMan').onclick = () => toggle('man', 'bMan'); $('bCld').onclick = () => toggle('cld', 'bCld'); $('bOrbit').onclick = () => toggle('orbit', 'bOrbit'); $('bTrail').onclick = () => toggle('trail', 'bTrail'); $('bBelt').onclick = () => toggle('belt', 'bBelt'); $('bDwarf').onclick = () => toggle('dwarf', 'bDwarf'); $('bAst').onclick = () => toggle('ast', 'bAst'); $('bCraft').onclick = () => toggle('craft', 'bCraft'); $('bComet').onclick = () => toggle('comet', 'bComet'); $('bAir').onclick = () => toggle('air', 'bAir');
 const ptr = new Map(); let pin = 0, moved = 0;
-cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; tw = null; };
+// Xoay góc nhìn trên mặt đất. Chuột và phím chỉ cộng vào phần còn phải xoay (lookX, lookY, tính bằng độ), mỗi khung hình xoay dần một ít cho mượt
+let lookX = 0, lookY = 0, lookT = -1e9, turnV = 0; const mouseLook = () => document.pointerLockElement === cv;
+const turnBy = (x, y) => { tw = null; S.lock = false; lookX += x; lookY += y; lookT = performance.now(); };
+function look(dt) {
+  if (tw || S.lock) lookX = lookY = 0; if (mouseLook() && S.view !== 'land') document.exitPointerLock(); if (S.view !== 'land') { lookX = lookY = turnV = 0; return; }
+  const q = canWalk() ? (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0) : 0; turnV += (q * 110 * Math.min(1, S.fov / 60) - turnV) * (calm ? 1 : 1 - Math.exp(-10 * dt)); if (q) { S.lock = false; lookT = performance.now(); }
+  const k = calm ? 1 : 1 - Math.exp(-16 * dt), x = lookX * k, y = lookY * k; lookX -= x; lookY -= y; if (S.lock || tw) turnV = 0;
+  S.az = (S.az + x + turnV * dt + 720) % 360; S.alt = clamp(S.alt + y, -89, 89);
+}
+// Phím C: rê chuột là xoay, không cần giữ nút. Trình duyệt tự thoát khi bấm Esc
+const grabMouse = () => { if (mouseLook()) return document.exitPointerLock(); try { cv.requestPointerLock?.()?.catch?.(() => {}); } catch { } };
+document.addEventListener('pointerlockchange', () => { const on = mouseLook(); ptr.clear(); pin = 0; $('mlk').hidden = !on; });
+document.addEventListener('mousemove', e => { if (!mouseLook() || S.view !== 'land') return; const k = .11 * Math.min(1, S.fov / 60), m = v => clamp(v, -250, 250) * k; if (e.movementX || e.movementY) turnBy(m(e.movementX), -m(e.movementY)); });
+cv.onpointerdown = e => { if (mouseLook()) return; cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; tw = null; };
 cv.onpointermove = e => {
   const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pin) zoom(pin / d); pin = d; return; }
   if (moved < 4) return;
-  if (S.view === 'map') { if (mv) return; S.mAz -= dx * .3; S.mEl = clamp(S.mEl + dy * .3, 5, 89); } else { S.lock = false; const k = S.fov / innerHeight; S.az = (S.az - dx * k / Math.max(.15, Math.cos(S.alt * D)) + 360) % 360; S.alt = clamp(S.alt + dy * k, -89, 89); }
+  if (S.view === 'map') { if (mv) return; S.mAz -= dx * .3; S.mEl = clamp(S.mEl + dy * .3, 5, 89); } else { const k = S.fov / innerHeight * (1 + sm(30, 60, S.fov)); turnBy(-dx * k / Math.max(.15, Math.cos(S.alt * D)), dy * k); }      // nhìn rộng thì xoay nhanh gấp đôi, zoom vào thì hình đi đúng theo con trỏ
 };
 cv.onpointerup = cv.onpointercancel = e => {
-  ptr.delete(e.pointerId); pin = 0; if (moved > 5 || e.type !== 'pointerup') return;
+  if (!ptr.delete(e.pointerId)) return; pin = 0; if (moved > 5 || e.type !== 'pointerup') return;
   let best = null, bd = 34, bz = Infinity; const v = new THREE.Vector3(), mp = S.view === 'map';
   for (const id of mp ? inMap() : Object.keys(L)) { let rad = 0, z = 0; if (mp) { v.copy(mb[id].position); z = mcam.position.distanceTo(v); rad = (mb[id].mr || (BODY[id].craft ? 13 * pxSize(v) : mb[id].scale.x)) / z * innerHeight * 1.207; v.project(mcam); if (v.z > 1) continue; } else { if (L[id].alt < 0) continue; v.set(...L[id].u).applyMatrix4(cam.matrixWorldInverse.clone().setPosition(0, 0, 0)); if (v.z > 0) continue; v.applyMatrix4(cam.projectionMatrix); rad = L[id].ang / S.fov * innerHeight / 2; } const d = Math.max(0, Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) - rad); if (d < bd || d === bd && z < bz) { bd = d; bz = z; best = id; } }
   if (best) pick(best);
@@ -1429,7 +1443,7 @@ async function go(id, first) { $('card').classList.remove('ev');
   if (SITE[id].city && !cityD) cityD = await loadCity(hsh).catch(e => (console.warn('Không tải được bản đồ thành phố:', e), null));
   if (SITE[id].dem) await loadDem(SITE[id].dem).catch(e => console.warn('Không tải được địa hình thật, dùng địa hình mô phỏng:', e));
   if (!SITE[id].cloud && !SITE[id].city) scan = await loadRocks(THREE);
-  S.at = id; S.view = 'land'; S.lock = false; tw = null; $('place').value = id; ui(); const c = SITE[id]; $('note').style.color = ''; $('note').textContent = 'Đang ở ' + c.spot + '. ' + (c.note || 'Vị trí thiên thể theo dữ liệu NASA, mặt đất là địa hình mô phỏng.') + (c.cloud ? '' : ' Phím: ↑ ↓ ← → hoặc W A S D để đi, kéo chuột để xoay, Shift chạy, Space nhảy, V đổi góc nhìn, R về chỗ cũ.');
+  S.at = id; S.view = 'land'; S.lock = false; tw = null; $('place').value = id; ui(); const c = SITE[id]; $('note').style.color = ''; $('note').textContent = 'Đang ở ' + c.spot + '. ' + (c.note || 'Vị trí thiên thể theo dữ liệu NASA, mặt đất là địa hình mô phỏng.') + (c.cloud ? '' : ' Phím: W A S D để đi, ← → hoặc kéo chuột để xoay, C để xoay bằng cách rê chuột, Shift chạy, Space nhảy, V đổi góc nhìn, R về chỗ cũ.');
   if (!first?.keep) Object.assign(me, home()); build(id); calc(); S.sel = c.focus;
   if (!first?.keep) {
     S.time = Date.now(); calc();
@@ -1473,7 +1487,7 @@ $('place').innerHTML = Object.keys(SITE).map(i => `<option value="${i}">${BODY[i
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /SELECT|TEXTAREA/.test(e.target.tagName) || (e.target.tagName === 'INPUT' && e.code.startsWith('Arrow'))) return; if (e.code.startsWith('Arrow') && (S.view === 'map' || canWalk())) { e.preventDefault(); keys.add(e.code); if (S.view === 'land') tw = null; return; } if (S.view !== 'land') return; if (e.code === 'Space' && e.target.tagName === 'BUTTON') return;
-  if (/^(Key[WASD]|Shift(Left|Right))$/.test(e.code)) { keys.add(e.code); if (tw && e.code.startsWith('Key')) tw = null; return; } if (e.repeat || !canWalk()) return;
+  if (/^(Key[WASD]|Shift(Left|Right))$/.test(e.code)) { keys.add(e.code); if (tw && e.code.startsWith('Key')) tw = null; return; } if (e.code === 'KeyC' && !e.repeat) { grabMouse(); return; } if (e.repeat || !canWalk()) return;
   if (e.code === 'Space') { e.preventDefault(); me.jump = true; } else if (e.code === 'KeyE') sit(); else if (e.code === 'KeyV') toggle('man', 'bMan'); else if (e.code === 'KeyR') { Object.assign(me, home()); build(S.at); }
 });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -1522,7 +1536,7 @@ function frame(now) {
   if (S.play && !hold) S.time += dt * 1000 * +$('rate').value;
   if (tw) { tw.t = Math.min(1, tw.t + dt / 1.3); const k = tw.t * tw.t * (3 - 2 * tw.t); S.az = (tw.a + tw.da * k + 360) % 360; S.alt = clamp(tw.b + tw.db * k, -89, 89); S.fov = Math.exp(tw.f + tw.df * k); if (tw.t >= 1) { const d = tw.done; tw = null; d && d(); } }
   { const b = $('sit'), n = me.seat ? me.seat.st === 1 ? 'Đứng dậy' : me.seat.st ? '' : 'Dừng lại' : canWalk() && bench() ? 'Ngồi ghế' : '', h = !n || !canWalk(); if (b.hidden !== h) b.hidden = h; if (!h && b.dataset.n !== n) { b.dataset.n = n; b.firstChild.textContent = n; b.classList.toggle('in', !!me.seat); } }
-  if (S.view === 'land') for (let t = real; t > 1e-4; t -= .05) walk(Math.min(t, .05));      // chia bước nhỏ để máy chậm vẫn đúng thời gian thật
+  look(dt); if (S.view === 'land') for (let t = real; t > 1e-4; t -= .05) walk(Math.min(t, .05));      // chia bước nhỏ để máy chậm vẫn đúng thời gian thật
   else if (keys.size && !mv) { const k = c => keys.has(c) ? 1 : 0; const z = k('ArrowDown') - k('ArrowUp'); if (z) zoom(Math.exp(z * 1.1 * dt)); }      // bản đồ: lên xuống để phóng to thu nhỏ
   calc(); lensTick(now); if (S.view === 'map') drawMap(); else { drawLand(); glowLand(); lensPut(); } drawTags();
   if (now - ui0 > 120) { ui0 = now; drawCard(); if (S.view === 'land') { drawList(); if (!hold) $('sun').value = solar(); $('fov').textContent = 'Trường nhìn ' + angTxt(S.fov); } $('when').textContent = fmt.format(S.time); const t = S.view === 'land' && heat.here(S.at, { ...SITE[S.at], lat: O.lat ?? SITE[S.at].lat }, S.time, E); $('temp').hidden = !t; if (t) { $('temp').innerHTML = `<span class="w">${t.what} </span>${heat.deg(t.c)} °C`; $('temp').title = 'Nguồn: ' + t.src; } }
