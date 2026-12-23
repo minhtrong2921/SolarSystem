@@ -80,7 +80,7 @@ export function makeCity(C, airU) {
   const gg = new THREE.PlaneGeometry(.8, .3); gg.translate(0, .13, 0); { const n = gg.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); }
   const gm = patch(new THREE.MeshLambertMaterial({ map: bt, alphaTest: .35, side: THREE.DoubleSide }), [['#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;']], 'if(uv.y>.5)transformed.x+=.05*sin(t*1.7+wp.x*.8+wp.z*.6);'); const grass = add(new THREE.InstancedMesh(gg, gm, 9000), false); grass.receiveShadow = true; grass.count = 0;
   /* ----- mặt sông, soi bóng nhà bằng cách vẽ lại cảnh từ máy ảnh đối xứng ----- */
-  const rt = new THREE.WebGLRenderTarget(768, 432, { samples: 0 }), vc = new THREE.PerspectiveCamera(); vc.layers.set(REF);
+  const rt = new THREE.WebGLRenderTarget(...(matchMedia('(pointer:coarse)').matches ? [512, 288] : [768, 432]), { samples: 0 }), vc = new THREE.PerspectiveCamera(); vc.layers.set(REF);
   const wm = new THREE.ShaderMaterial({ uniforms: { ...airU, ...U, rf: { value: rt.texture }, Z: { value: new THREE.Vector3() }, H: { value: new THREE.Vector3() }, L: { value: new THREE.Vector3() }, S: { value: new THREE.Vector3() }, day: { value: 1 }, k: { value: 1 } },
     vertexShader: 'varying vec3 wp;varying vec4 c;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;c=gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
     fragmentShader: `varying vec3 wp;varying vec4 c;uniform sampler2D rf,gt;uniform vec3 fc,pc,Z,H,L,S;uniform float fk,t,day,night,k;

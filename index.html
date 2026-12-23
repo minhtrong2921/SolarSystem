@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SolarSystem</title>
 <meta name="claude:search" content="Mô phỏng 3D Hệ Mặt Trời: chọn một hành tinh hoặc vệ tinh, hạ cánh, đứng trên bề mặt và nhìn lên bầu trời. Người xem kéo để nhìn quanh, zoom vào Mặt Trời, hành tinh, vệ tinh, tua thời gian để ngắm hoàng hôn và so kích thước với Mặt Trời nhìn từ Trái Đất. Giao diện tối, toàn màn hình, giống planetarium hay SpaceEngine thu nhỏ.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
@@ -38,7 +38,13 @@ h1 select{font-size:18px;font-weight:600;min-height:44px}
 #list button{flex:none;min-height:36px;padding:0 12px;font-size:14px;border-radius:18px}
 #list button.low{color:var(--dim);border-style:dashed}
 #list button.on{border-color:var(--hot);color:var(--hot)}
+#opts{display:contents}#bMenu,#cM,#bWide svg,#jump{display:none}
+:is(#bMenu,#cM,#bWide) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sp{flex:1}
+#wx{position:fixed;right:12px;top:12px;z-index:4;transition:opacity .4s}
+body.wide :is(header,footer,#card,#tags,#lens,#evts){display:none!important}
+#joy,#jump{transition:opacity .4s}body.idle :is(#joy,#jump){opacity:0;pointer-events:none}
+body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-events:none}
 </style>
 <canvas id="gl" aria-label="Cảnh 3D: kéo để nhìn quanh, cuộn để zoom" tabindex="0"></canvas>
 <div id="tags"></div>
@@ -47,6 +53,7 @@ h1 select{font-size:18px;font-weight:600;min-height:44px}
 <header>
   <h1><label for="place">Đứng trên</label><select id="place"></select></h1>
   <button id="toMap">Bản đồ hệ</button>
+  <div id="opts">
   <button id="bSpot" hidden>Đổi chỗ đứng</button>
   <button id="bEv" aria-pressed="false" aria-controls="evts">Sự kiện</button>
   <span class="sp"></span>
@@ -57,8 +64,12 @@ h1 select{font-size:18px;font-weight:600;min-height:44px}
   <button id="bCraft" aria-pressed="true" hidden>Tàu vũ trụ</button>
   <button id="bBelt" aria-pressed="true" hidden>Vành đai</button><button id="bOrbit" aria-pressed="true" hidden>Quỹ đạo</button>
   <button id="bAir" aria-pressed="true">Khí quyển</button>
+  <button id="bCld" aria-pressed="true" hidden>Mây trời</button>
   <button id="bGnd" aria-pressed="true">Mặt đất</button>
   <button id="bMan" aria-pressed="true" title="Góc nhìn thứ ba (phím V)">Phi hành gia</button>
+  </div>
+  <button id="bWide" title="Ẩn hết nút và chú thích (phím F)" aria-label="Toàn màn hình"><span>Toàn màn hình</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+  <button id="bMenu" aria-label="Tùy chọn" aria-expanded="false" aria-controls="opts"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
   <div id="list"></div>
 </header>
 <style>
@@ -72,7 +83,7 @@ dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nu
 .two{display:grid;gap:8px;grid-template-columns:1fr 1fr}.two button{padding:0 6px;font-size:14px}
 </style>
 <section id="card" aria-live="off">
-  <h2 id="cN"></h2><p id="cT"></p>
+  <h2 id="cN"></h2><button id="cM" aria-label="Chi tiết" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button><p id="cT"></p>
   <svg id="cS" role="img" aria-label="So kích thước với Mặt Trời nhìn từ Trái Đất"></svg>
   <dl id="cD"></dl>
   <div class="two" id="cB"><button id="zIn">Zoom vào</button><button id="zOut">Mắt thường</button></div>
@@ -91,13 +102,34 @@ footer{position:fixed;left:12px;right:12px;bottom:12px;background:var(--pan);bor
 #sun{flex:1;min-width:140px;accent-color:var(--hot);height:28px}
 #note{color:var(--dim);font-size:13px}#note button{min-height:28px;padding:0 10px;font-size:13px;margin-left:4px}
 #fov{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-@media(max-width:640px){h1 label,.sp,#dayrow label{display:none}#note{font-size:0;line-height:0}#note:not(:has(button)){display:none}#note button{margin:0;min-height:36px}h1 select{font-size:16px;width:148px;padding:0 8px}header{gap:6px}header button{padding:0 9px;font-size:13px}
-#card{top:auto;bottom:calc(var(--fh,190px) + 20px);left:12px;right:12px;width:auto;padding:10px 14px}
-#card svg{position:absolute;right:12px;top:6px;width:140px;height:76px}#card h2{font-size:17px}#card p{margin:0 0 4px}#card dl{margin-bottom:8px;justify-content:start}#card dl .x{display:none}#card dd{text-align:left}#card.ev>:not(h2,p){display:none}#card.ev p{margin:0}
-footer{padding:8px 12px;gap:6px}.row{gap:6px}.row button,.row select{padding:0 6px;font-size:13px}#sunbtn{gap:4px}#rate{width:104px}#when{font-size:13px}#sunbtn{flex-wrap:nowrap}#fov{font-size:13px}}
-@media(max-height:620px) and (min-width:641px){#card svg{height:72px}#card{top:116px;padding:10px 14px}#note{display:none}}
-@media(max-width:640px){#lens{top:196px;width:116px;font-size:12px}}@media(max-height:520px) and (min-width:641px){#lens{top:138px;width:auto;grid-template-columns:62px auto;align-items:center;font-size:12px}}
-@media(max-height:520px){#evts{z-index:6;top:8px;bottom:8px}}
+@media(min-height:521px) and (max-height:620px) and (min-width:641px){#card svg{height:72px}#card{top:116px;padding:10px 14px}#note{display:none}}
+/* Điện thoại, dọc và ngang: nút phụ nằm trong menu, bảng thông tin thu gọn */
+@media(max-width:640px),(max-height:520px){
+body{--t:max(8px,env(safe-area-inset-top));--b:max(8px,env(safe-area-inset-bottom));--l0:max(10px,env(safe-area-inset-left));--r0:max(10px,env(safe-area-inset-right));overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1 label,.sp,#dayrow label,#fov,#bWide span,#wx span,#temp .w{display:none}#bWide svg{display:block}#bMenu,#cM{display:grid;place-items:center}
+header{top:var(--t);left:var(--l0);right:var(--r0);gap:6px;z-index:2}h1{flex:1}h1 select{width:100%;font-size:16px;padding:0 10px}header>button{padding:0 12px;font-size:14px}#bWide,#bMenu{width:44px;padding:0;place-items:center}#bWide{display:grid}
+#opts{display:none;position:absolute;z-index:1;top:50px;right:0;width:min(320px,100%);max-height:calc(100dvh - 70px);overflow-y:auto;padding:12px;gap:8px;flex-wrap:wrap;background:rgba(24,19,16,.96);border:1px solid var(--line);border-radius:14px}header.open #opts{display:flex}#opts button{flex:1 1 auto;font-size:14px;padding:0 12px}#bSpot{order:-1}#bSpot,#bEv{flex-basis:100%!important}
+#list button{min-height:40px}
+#card{top:auto;bottom:calc(var(--fh,136px) + var(--b) + 8px);left:var(--l0);right:var(--r0);width:auto;padding:8px 8px 8px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#card h2{flex:1 1 60px;margin:0;font-size:16px}#card :is(p,dl){margin:0}#card .two{display:flex;flex-wrap:wrap;gap:6px}#card .two button{flex:1 1 auto;min-height:40px;padding:0 8px;font-size:13px}#cM{width:34px;min-height:40px;padding:0;border:0;background:none;order:1}#cM svg{height:20px!important;width:20px!important;margin:0!important}
+#card:not(.open,.ev)>:is(p,#cS,dl){display:none}
+#card.open{display:grid;grid-template-columns:1fr 116px;max-height:calc(100dvh - var(--fh,136px) - var(--t) - var(--b) - 60px);overflow-y:auto;gap:4px 8px;padding:8px 8px 10px 14px}#card.open #cM{order:0;justify-self:end;transform:rotate(180deg)}#card.open :is(p,.two){grid-column:1/-1}#card.open p{font-size:13px}#card.open #cS{order:1;height:80px;margin:0}#card.open dl{justify-content:start;font-size:13px}#card.open dl .x{display:none}#card.open dd{text-align:left}#card.open .two{order:2}#card.open #cS[style*=none]~dl{grid-column:1/-1}
+#card.ev{display:block;padding:10px 14px}#card.ev>:not(h2,p){display:none}
+footer{left:var(--l0);right:var(--r0);bottom:var(--b);padding:8px 10px;gap:4px}.row{gap:6px}.row button,.row select{padding:0 8px;font-size:13px}#rate{width:94px;padding:0 4px}#when,#temp{font-size:13px}#when{flex:1;white-space:nowrap}#sunbtn{gap:6px;flex-wrap:nowrap}#sun{height:32px}
+#note{font-size:0;line-height:0}#note:not(:has(button)){display:none}#note button{margin:0;min-height:40px}
+#lens{left:var(--l0);top:calc(var(--t) + 100px);width:116px;font-size:12px}
+#evts{z-index:6;left:var(--l0);width:min(400px,calc(100% - var(--l0) - var(--r0)));top:var(--t);bottom:var(--b);background:rgba(24,19,16,.95)}
+#wx{right:var(--r0);top:var(--t)}#joy{left:calc(var(--l0) + 6px);top:auto;bottom:calc(var(--fh,136px) + var(--ch,58px) + var(--b) + 22px)}#jump{right:calc(var(--r0) + 6px);bottom:calc(var(--fh,136px) + var(--ch,58px) + var(--b) + 40px)}
+body.wide #joy{bottom:calc(var(--b) + 22px)}body.wide #jump{bottom:calc(var(--b) + 40px)}
+}
+@media(max-width:640px){#tl{justify-content:space-between}#sunbtn button,#now{padding:0 7px}}
+@media(max-width:389px){.row button,.row select,#when,#temp{font-size:12px}.row button,#sunbtn button,#now{padding:0 5px}.row{gap:5px}#sunbtn{gap:4px}#rate{width:80px}}
+@media(max-height:520px) and (min-width:641px){
+h1{flex:0 0 150px}#list{flex:1 1 0;order:0}#bWide,#bMenu{order:1}#card{left:auto;width:max-content;max-width:60%}#card h2{flex:1 0 auto;margin-right:8px}#card.open{width:340px}#card.open~#jump{display:none!important}#card.open #cS{height:70px}
+#joy{bottom:calc(var(--fh,84px) + var(--b) + 14px);width:100px;height:100px}#jump{bottom:calc(var(--fh,84px) + var(--ch,58px) + var(--b) + 18px)}#when{flex:none}#tl{flex-wrap:nowrap}#sunbtn{margin-left:auto}#sun{height:24px}
+#lens{top:calc(var(--t) + 54px);width:auto;grid-template-columns:62px auto;align-items:center}}
+#jump{position:fixed;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:rgba(11,9,8,.35);font-size:14px;touch-action:none}
+@media(pointer:coarse){#jump:not([hidden]){display:block}#card,footer,#evts{backdrop-filter:none}}
 </style>
 <section id="evts" aria-label="Sự kiện thiên văn" hidden><h2>Sự kiện thiên văn</h2><p>Bấm để tới đúng nơi, đúng lúc. Ngày giờ theo Việt Nam.</p><button id="evx" aria-label="Đóng">✕</button><div id="evl"></div></section>
 <footer>
@@ -111,6 +143,8 @@ footer{padding:8px 12px;gap:6px}.row{gap:6px}.row button,.row select{padding:0 6
   <div class="row" id="dayrow"><label for="sun">Giờ trong ngày</label><input id="sun" type="range" min="0" max="1" step="0.0005"><span id="fov"></span></div>
   <div id="note"></div>
 </footer>
+<button id="wx" hidden>Thoát<span> (Esc)</span></button>
+<button id="jump" hidden>Nhảy</button>
 <div id="fade">Đang tải bầu trời…</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>

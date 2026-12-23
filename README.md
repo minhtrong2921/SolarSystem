@@ -53,6 +53,7 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | `V` | Đổi góc nhìn thứ nhất / thứ ba |
 | `R` | Về chỗ hạ cánh |
 | Kéo chuột / cuộn chuột | Nhìn quanh / zoom |
+| `F` | Toàn màn hình, ẩn hết nút và chú thích; `F` hoặc `Esc` để thoát |
 
 | Trên bản đồ | |
 |---|---|
@@ -60,6 +61,9 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | Kéo chuột | Xoay bản đồ |
 | Cuộn chuột hoặc `↑` `↓` | Phóng to, thu nhỏ |
 | `Esc` | Về toàn hệ |
+| `F` | Toàn màn hình, ẩn hết nút và chú thích |
+
+Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cần tròn bên trái để đi, nút **Nhảy** bên phải. Các nút bật tắt nằm trong menu ☰. Máy cảm ứng tự dùng ảnh nhẹ hơn và giảm độ nét khi khung hình chậm.
 
 ## Thật tới đâu
 
@@ -94,6 +98,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `meteors.js` | Sao băng (mô phỏng) theo mùa mưa sao băng thật |
 | `events.js` | Danh sách sự kiện thiên văn: nơi, giờ, hướng nhìn |
 | `clouds.js` | Biển mây của các hành tinh khí |
+| `sky.js` | Bầu trời Trái Đất: màu trời, hoàng hôn và mây |
 | `city.js`, `coast.js` | Bờ sông Sài Gòn; rừng thông và làng ở Bolonia, Tây Ban Nha |
 | `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh; mẫu đá của Poly Haven |
 | `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
@@ -112,6 +117,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | Xem gần trên bản đồ, vệ tinh | `focus`, `moveCam`, `drawMoons` trong `app.js` |
 | Bán kính, quỹ đạo vệ tinh | `BODY`, `EL` trong `ephem.js` |
 | Mây hành tinh khí | `shape`, `dens` trong `clouds.js` |
+| Màu trời, mây Trái Đất | `solve`, `MARCH` trong `sky.js`; độ dày mây: `cover`, `cirrus` trong `app.js` |
 
 ## Ghi công
 
@@ -121,6 +127,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 - Bản đồ TP. Hồ Chí Minh và nhà ở Bolonia: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
 - Ảnh Mặt Trời, các hành tinh và Mặt Trăng: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ và chỉnh màu
+- Ảnh các vệ tinh và Sao Diêm Vương: USGS Astrogeology, NASA/JPL (Voyager, Galileo, Cassini, New Horizons)
 - Danh mục sao: Hipparcos, qua d3-celestial
 - Dải Ngân Hà: [Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851), NASA/Goddard Space Flight Center Scientific Visualization Studio, dữ liệu Gaia DR2: ESA/Gaia/DPAC
 - Thư viện: [Three.js](https://threejs.org), [astronomy-engine](https://github.com/cosinekitty/astronomy)

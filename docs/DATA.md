@@ -27,7 +27,11 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 - Mặt Trời, Sao Thủy, Sao Kim (mặt đất và mây), Trái Đất (mặt đất, mây, đèn đêm), Mặt Trăng, Sao Hỏa, Sao Mộc, Sao Thổ và vành đai, Sao Hải Vương: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), dựng từ dữ liệu NASA. Đã thu nhỏ còn 1024 x 512 và 4096 x 2048 (`*-4k.jpg`, chỉ tải khi nhìn gần), chỉnh màu trong trang. Theo tác giả, những chỗ chưa có ảnh chụp được vẽ thêm
 - Mây Trái Đất là ảnh tĩnh, không phải thời tiết lúc đang xem. Quầng khí quyển, ánh nắng trên biển và rìa sẫm là mô phỏng; quầng trên bản đồ dày hơn thật
-- Các vệ tinh khác, Sao Diêm Vương: NASA 3D Resources
+- Io, Europa, Ganymede, Callisto (Voyager, Galileo), Enceladus, Tethys, Dione, Rhea, Iapetus (Cassini, Voyager), Triton (Voyager 2), Sao Diêm Vương và Charon (New Horizons): ảnh ghép toàn cầu của [USGS Astrogeology](https://astrogeology.usgs.gov), tải từ planetarymaps.usgs.gov/mosaic. Kinh độ gốc đọc từ đầu file GeoTIFF. Đã thu nhỏ còn 1024 x 512 và 4096 x 2048
+- Miranda, Ariel, Umbriel, Titania, Oberon: ảnh ghép Voyager 2, [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources); chỉ khoảng 35–40% bề mặt có ảnh rõ, gần như toàn bộ ở nửa nam
+- Phần chưa tàu nào chụp được lấp bằng địa hình mô phỏng cùng tông: khoảng 60–65% ở các vệ tinh Sao Thiên Vương, 39% Triton, 34% Charon, 32% Sao Diêm Vương, 3–5% Europa, Ganymede, Callisto. Mặt sau của Charon chụp từ xa nên được làm dịu và thêm hố mô phỏng
+- Chỉ Io, Ganymede và Triton có màu đo từ ảnh (đã giảm độ đậm); các vệ tinh còn lại và Sao Diêm Vương là ảnh xám, màu nhuộm theo độ sáng cho gần màu đã biết
+- Mimas: ảnh ghép 1024 x 512 có từ trước. Phobos, Deimos: NASA 3D Resources. Titan, Proteus và các thiên thể nhỏ khác không có ảnh, bề mặt là mô phỏng
 
 ## Nhiệt độ và trọng lực
 
@@ -47,6 +51,8 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 ## Trái Đất
 
+- Màu trời ban ngày và hoàng hôn (`sky.js`): tính từ sự tán xạ ánh sáng của không khí, bụi và ozone; phần ánh sáng tán xạ nhiều lần là ước lượng
+- Mây trên trời là mô phỏng, mỗi ngày một kiểu, không phải thời tiết thật. Mây được ẩn vào ban đêm, khi xem sự kiện, lúc nhật thực và khi zoom gần. Nút "Mây trời" để bật tắt
 - Bờ sông Sài Gòn (`textures/saigon.json`): © những người đóng góp OpenStreetMap, giấy phép ODbL, tải ngày 22/12/2026. Nhà không ghi chiều cao thì ước theo diện tích; cửa sổ, đèn, màu tường, một phần cây, cỏ, lối đi dạo, độ cao mặt cầu và số dây văng là mô phỏng. Trụ cầu Ba Son cao 113 m nghiêng về phía Thủ Thiêm theo báo Tuổi Trẻ
 
 ### Bolonia, Tây Ban Nha

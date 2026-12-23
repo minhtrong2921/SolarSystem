@@ -4,7 +4,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 const N = 64;
 // Nhiễu 3D lặp được. R: khối mây lớn, G: cụm bông tròn (Worley đảo)
-function noiseTexture() {
+export function noiseTexture() {
   const hash = (x, y, z, s) => { let h = (x * 374761393 + y * 668265263 + z * 1440662683 + s * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
   const lattice = (p, s) => { const a = new Float32Array(p ** 3); for (let i = 0; i < a.length; i++) a[i] = hash(i % p, (i / p | 0) % p, i / p / p | 0, s); return a; };
   const value = [[4, .55], [8, .29], [16, .16]].map(([p, w]) => [p, w, lattice(p, p)]);
