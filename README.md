@@ -50,6 +50,7 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | `↑` `↓` `←` `→` hoặc `W` `A` `S` `D` | Đi |
 | `Shift` | Chạy |
 | `Space` | Nhảy |
+| `E` hoặc nút "Ngồi ghế" | Ngồi ghế đá ven sông Sài Gòn khi ở gần ghế; bấm lại hoặc bấm phím đi để đứng dậy |
 | `V` | Đổi góc nhìn thứ nhất / thứ ba |
 | `R` | Về chỗ hạ cánh |
 | Kéo chuột / cuộn chuột | Nhìn quanh / zoom |
@@ -71,7 +72,7 @@ Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cầ
 |---|---|---|
 | Sao Thủy | Độ cao và ảnh tàu MESSENGER | Đá, hố nhỏ; độ sâu hốc trũng là ước tính |
 | Sao Kim | Phỏng theo ảnh các tàu Venera | Hình dạng cụ thể của nền đá |
-| Trái Đất | Bản đồ OpenStreetMap | Cửa sổ, cây cỏ, chiều cao phần lớn nhà thấp |
+| Trái Đất | Bản đồ OpenStreetMap; Bitexco, Landmark 81 và 8 tòa khác có mẫu 3D riêng | Mặt tiền nhà, cây cỏ, tàu thuyền, đèn đường, chiều cao phần lớn nhà thấp |
 | Mặt Trăng | Độ cao và ảnh tàu LRO | Vị trí từng viên đá |
 | Sao Hỏa | Độ cao và ảnh vệ tinh hố Gale, hẻm Valles Marineris | Vị trí từng viên đá |
 | Titan | Ảnh tàu Huygens | Độ cao, vị trí đá, cồn cát |
@@ -101,6 +102,12 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `sky.js` | Bầu trời Trái Đất: màu trời, hoàng hôn và mây |
 | `city.js`, `coast.js` | Bờ sông Sài Gòn; rừng thông và làng ở Bolonia, Tây Ban Nha |
 | `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh; mẫu đá của Poly Haven |
+| `veg.js`, `textures/veg*` | Cây và cỏ ở TP. Hồ Chí Minh, Bolonia và Mũi Né, dựng bằng Blender |
+| `glow.js` | Quầng sáng quanh Mặt Trời và đèn |
+| `river.js`, `textures/river.*` | Tàu thuyền, đèn đường, ghế đá và lan can ven sông Sài Gòn, dựng bằng Blender |
+| `textures/saigon-towers.bin`, `textures/night-rooms.jpg` | 10 tòa nhà có mẫu riêng và cửa sổ sáng đèn ban đêm, dựng bằng Blender |
+| `textures/saigon-houses.*` | 137 tòa nhà quanh sông Sài Gòn, dựng bằng Blender |
+| `textures/bridge.*` | Cầu Ba Son, dựng bằng Blender |
 | `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mô hình Venera 13, Huygens, xe tự hành; mẫu dự phòng khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
 | `data.js` | Danh mục sao và ảnh thiên thể |
@@ -123,7 +130,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 
 - Ảnh và dữ liệu hành tinh: NASA, JPL, USGS Astrogeology, ESA, Đại học Arizona, Đại học Bang Arizona
 - Địa hình và ảnh Bolonia: © [Instituto Geográfico Nacional](https://www.ign.es) (Tây Ban Nha), giấy phép CC BY 4.0
-- Mẫu đá: [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0
+- Mẫu đá, cây và cỏ: [Poly Haven](https://polyhaven.com/models), giấy phép CC0
 - Bản đồ TP. Hồ Chí Minh và nhà ở Bolonia: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
 - Ảnh Mặt Trời, các hành tinh và Mặt Trăng: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ và chỉnh màu

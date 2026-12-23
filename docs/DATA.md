@@ -6,6 +6,7 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 - Quỹ đạo Phobos, Deimos, Charon và các vệ tinh của Sao Thổ, Sao Thiên Vương, Sao Hải Vương: NASA/JPL Horizons, khớp cho giai đoạn 2000–2100 (ngoài khoảng này sẽ kém chính xác dần)
 - Hành tinh, Mặt Trăng, vệ tinh Galileo: thư viện astronomy-engine
+- Góc tự quay trên Bản đồ hệ: trục và kinh tuyến gốc của hành tinh theo astronomy-engine, vệ tinh luôn quay một mặt về hành tinh mẹ. Tua quá nhanh thì vẽ quay chậm lại cho đỡ nhấp nháy, dừng thì về đúng góc thật. Không theo góc thật: tiểu hành tinh, hành tinh lùn (trừ Sao Diêm Vương), Triton và các vệ tinh Sao Thiên Vương. Mây Sao Mộc trôi, nên vị trí Vết Đỏ Lớn không theo ngày
 - Hành tinh lùn, tiểu hành tinh, sao chổi, tàu vũ trụ: NASA/JPL Horizons
 - Vành đai Kuiper và vành đai tiểu hành tinh: NASA/JPL Small-Body Database
 - Sao: danh mục Hipparcos, qua gói d3-celestial. Sao mờ tới cấp 8 nằm trong `textures/stars.bin`. Màu xanh thẫm của trời đêm Trái Đất, độ nhấp nháy và cỡ chấm sao là mô phỏng, chỉnh cho giống ảnh chụp đêm; ngoài đời mắt thường chỉ thấy tới khoảng cấp 6
@@ -53,7 +54,15 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 - Màu trời ban ngày và hoàng hôn (`sky.js`): tính từ sự tán xạ ánh sáng của không khí, bụi và ozone; phần ánh sáng tán xạ nhiều lần là ước lượng
 - Mây trên trời là mô phỏng, mỗi ngày một kiểu, không phải thời tiết thật. Mây được ẩn vào ban đêm, khi xem sự kiện, lúc nhật thực và khi zoom gần. Nút "Mây trời" để bật tắt
-- Bờ sông Sài Gòn (`textures/saigon.json`): © những người đóng góp OpenStreetMap, giấy phép ODbL, tải ngày 22/12/2026. Nhà không ghi chiều cao thì ước theo diện tích; cửa sổ, đèn, màu tường, một phần cây, cỏ, lối đi dạo, độ cao mặt cầu và số dây văng là mô phỏng. Trụ cầu Ba Son cao 113 m nghiêng về phía Thủ Thiêm theo báo Tuổi Trẻ
+- Mẫu riêng của Bitexco, Landmark 81, IFC One Saigon, Vietcombank, Saigon Centre, Times Square, Hilton, Me Linh Point, Renaissance Riverside và Marina Central (`textures/saigon-towers.bin`): dựng bằng Blender 4.5 từ nền nhà và chiều cao trên OpenStreetMap. Dáng và màu phỏng theo ảnh chụp, riêng Marina Central chỉ gần đúng. Chi tiết nhỏ là ước chừng. Một số số liệu lấy từ nguồn khác: Vietcombank mái 186 m, cột nhọn thêm 20 m ([Wikipedia](https://en.wikipedia.org/wiki/Vietcombank_Tower)); Hilton gồm tháp trên khối đế 10 tầng ([Gensler](https://www.gensler.com/projects/hilton-saigon)); mặt vảy rồng của IFC One ([BM Windows](https://bmwindows.vn/en/dragon-scale-facade-ifc-one-saigon)). Me Linh Point trên bản đồ ghi 60 m, mẫu cao khoảng 80 m theo ảnh
+- 137 tòa nhà dễ thấy nhất khác (`textures/saigon-houses.bin`, `saigon-houses.json`): dựng bằng Blender 4.5 từ nền nhà, chiều cao và tên trên OpenStreetMap. Nhà thờ Thủ Thiêm, khách sạn Majestic, Grand Hotel và Bến Nhà Rồng phỏng theo ảnh trên Wikimedia Commons; các tòa còn lại (kiểu cửa, ban công, mái, màu) chỉ là gần đúng. Chiều cao tháp chuông và dãy nhà cạnh nhà thờ, nhà nguyện, Grand Hotel, Majestic, Nhà Rồng và vài nhà thấp được chỉnh theo ảnh hoặc ước chừng. Những nhà còn lại trong thành phố là khối tự động theo bản đồ.
+- Cây và cỏ ở TP. Hồ Chí Minh, Bolonia và Mũi Né (`veg.js`, `textures/veg*`, `textures/bark.webp`): mẫu của [Poly Haven](https://polyhaven.com), giấy phép CC0, gồm tree_small_02, jacaranda_tree, island_tree_02, searsia_burchellii, searsia_lucida, grass_medium_01, grass_medium_02, grass_bermuda_01 và ảnh vỏ cây bark_brown_02. Thông tán dù, phi lao và dừa tự dựng bằng Blender. Vài chục cây gần nhất là lưới 3D, xa hơn là ảnh chụp từ 8 hướng của chính cây đó. Mẫu chỉ có dáng gần giống cây địa phương, không đúng loài; loại cây, chiều cao và chỗ mọc của cỏ là mô phỏng
+- Ven sông Sài Gòn (`river.js`, `textures/river.bin`, `textures/river.json`): tàu buýt sông, tàu nhà hàng, sà lan, ghe, bến nổi, đèn, ghế đá, lan can và lục bình tự dựng bằng Blender 4.5. Tàu nhà hàng đầu cá phỏng theo ảnh chụp năm 2012 trên Wikimedia Commons (SAIGON RIVER SAIGON VIETNAM JAN 2012); màu và cỡ tàu buýt sông là ước chừng. Số lượng, chỗ đặt, đường chạy và tốc độ đều là mô phỏng, không theo lịch chạy thật
+- Bóng nhà: tính từ độ cao mái và hướng Mặt Trời lúc đang xem. Ô lưới 2 m (4 m trên điện thoại) nên mép bóng hơi mềm
+- Mặt tiền nhà (`textures/facade.jpg`, `facade-mask.jpg`): 16 kiểu tự dựng và chụp bằng Blender. Kiểu nào gắn vào nhà nào là chọn ngẫu nhiên, không phải mặt tiền thật
+- Đèn đêm của nhà (`textures/night-rooms.jpg`): 16 căn phòng sáng đèn tự dựng và chụp bằng Blender. Màu và kiểu đèn của 10 tòa trên, chữ trên nóc, đèn viền tầng và đèn hắt mặt tiền phỏng theo ảnh chụp ban đêm; phòng nào sáng là mô phỏng, không theo giờ. Dãy nhà thấp ven sông được cho đèn hắt vàng, không đúng từng nhà
+- Cầu Ba Son (`textures/bridge.bin`, `bridge.json`): tự dựng bằng Blender 4.5, tim cầu theo OpenStreetMap. Nhịp chính 200 m, nhịp sau 115 m, rộng 28 m theo [WSP](https://www.wsp.com/fi-fi/projects/thu-thiem-2-vinokoysisilta); trụ cao 113 m ([Wikipedia](https://en.wikipedia.org/wiki/Ba_Son_Bridge)); 56 dây văng ([Tuổi Trẻ](https://tuoitre.vn/cau-thu-thiem-2-chua-lap-du-day-vang-vi-cho-giai-toa-nha-may-ba-son-20200914120119629.htm)). Dáng trụ, cách chia dây, trụ đỡ, đèn đường phỏng theo ảnh chụp; chỗ đặt trụ và độ cao mặt cầu là ước chừng. Đèn màu ban đêm là mô phỏng, không theo lịch chiếu thật
+- Bờ sông Sài Gòn (`textures/saigon.json`): © những người đóng góp OpenStreetMap, giấy phép ODbL, tải ngày 22/12/2026. Nhà không ghi chiều cao thì ước theo diện tích; cửa sổ, đèn, màu tường, một phần cây, cỏ và lối đi dạo là mô phỏng
 
 ### Bolonia, Tây Ban Nha
 
@@ -61,14 +70,14 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 - Độ cao (`textures/bolonia.bin`): mô hình độ cao 5 m và 25 m; ảnh mặt đất (`bolonia-*.jpg`): ảnh máy bay PNOA. Cả hai của Instituto Geográfico Nacional, Tây Ban Nha, giấy phép CC BY 4.0, đã nắn về hướng bắc thật
 - Ngoài 12 km, gồm bờ Morocco: độ cao từ [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) trên AWS (dữ liệu SRTM và các nguồn khác), màu đất là ước chừng
 - `textures/bolonia.json`: khoảng 41.000 cây dò từ chỗ sẫm trong ảnh, nên có thể lẫn bụi rậm; 353 nền nhà theo OpenStreetMap
-- Dáng và chiều cao cây, tường và mái nhà, sóng, màu nước, gợn cát là mô phỏng; khi không có dữ liệu thời tiết, nhiệt độ là trung bình từng tháng ở Tarifa gần đó (AEMET, 1981–2010, theo bảng trên Wikipedia)
+- Loại cây (chủ yếu là thông tán dù) và chiều cao cây, tường và mái nhà, sóng, màu nước, gợn cát là mô phỏng; khi không có dữ liệu thời tiết, nhiệt độ là trung bình từng tháng ở Tarifa gần đó (AEMET, 1981–2010, theo bảng trên Wikipedia)
 
 ## Đồi cát Mũi Né
 
 - Chỗ đứng: đồi cát bay, 10,9481° B, 108,2945° Đ, cao khoảng 51 m
 - Độ cao: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), khoảng 30 m mỗi điểm, đã làm mượt; bờ biển dò từ màu ảnh
 - Ảnh mặt đất: [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), 10 m mỗi điểm, đã giảm độ sáng và độ đậm màu
-- Cây đặt ở những chỗ xanh sẫm trong ảnh. Từng cây, gợn cát, sóng biển là mô phỏng; chưa có nhà. Cảnh là của năm 2016, không phải năm 1995
+- Cây đặt ở những chỗ xanh sẫm trong ảnh. Loại cây (phi lao, dừa ở chỗ thấp gần biển, bụi rậm), cỏ, gợn cát, sóng biển là mô phỏng; chưa có nhà. Cảnh là của năm 2016, không phải năm 1995
 
 ## Mặt Trăng
 

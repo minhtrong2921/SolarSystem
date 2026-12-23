@@ -29,7 +29,10 @@ export async function dressAstronaut(THREE, man) {
       const e = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 4), S = e.reduce((t, a) => t + a[1], 0); e.forEach(([b, v], j) => { si[i * 4 + j] = names.indexOf(b); sw[i * 4 + j] = v / S; });
     }
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    const m = o.material.clone(); m.color.set('#a3a29e'); m.roughness = .8; m.metalness = 0; const q = new THREE.SkinnedMesh(g, m); q.bind(skel, new THREE.Matrix4()); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; rig.add(q);
+    const m = o.material.clone(); m.color.set('#a3a29e'); m.roughness = .8; m.metalness = 0;
+    // Nhìn từ mắt (eye = 1): ép mũ và hộp trước ngực dẹp xuống để cúi nhìn thấy chân. Bóng đổ dùng vật liệu riêng nên vẫn đủ hình
+    m.onBeforeCompile = s => { s.uniforms.eye = man.eye; s.vertexShader = 'uniform float eye;varying float ct;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nbool mid=eye>.5&&abs(position.x)<.26,cut=mid&&position.y>1.45,box=mid&&position.y>.9&&position.z<-.24;if(cut)objectNormal=vec3(0.,1.,0.);else if(box)objectNormal=vec3(0.,.3,-.95);').replace('#include <begin_vertex>', '#include <begin_vertex>\nct=cut?1.:0.;if(cut)transformed.y=1.45;if(box)transformed.z=-.24;'); s.fragmentShader = 'varying float ct;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(ct>.001)diffuseColor.rgb=vec3(.16,.158,.15);'); };
+    const q = new THREE.SkinnedMesh(g, m); q.bind(skel, new THREE.Matrix4()); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; rig.add(q);
   });
   const X = new THREE.Vector3(1, 0, 0), Zv = new THREE.Vector3(0, 0, 1), a = new THREE.Quaternion(), b = new THREE.Quaternion(), old = man.pose, y0 = .93;
   man.pose = (...v) => {

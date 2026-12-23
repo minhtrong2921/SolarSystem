@@ -1,8 +1,10 @@
 // Rừng thông và làng quanh cồn cát Bolonia (textures/bolonia.json). x: đông, z: nam, tính bằng mét từ chỗ đứng.
-// Vị trí cây dò từ ảnh máy bay, nền nhà theo OpenStreetMap; dáng cây, chiều cao cây và nhà là mô phỏng.
+// Vị trí cây dò từ ảnh máy bay, nền nhà theo OpenStreetMap; loại cây, chiều cao cây và nhà là mô phỏng. Cây cỏ vẽ trong veg.js.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 
-export function makeCoast(C, H, airU, hsh) {
+import { makeVeg } from './veg.js';
+
+export function makeCoast(C, H, airU, hsh, V, name, sea) {
   const g = new THREE.Group(), all = [];
   const lit = extra => {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -22,23 +24,19 @@ export function makeCoast(C, H, airU, hsh) {
     }; m.customProgramCacheKey = () => extra; return m;
   };
   const add = m => { g.add(m); all.push(m); return m; };
-  /* ----- cây thông: tán dẹt và rộng, càng xa càng ít mặt ----- */
-  const crown = (det, trunk) => {
-    const a = new THREE.IcosahedronGeometry(1, det), p = a.attributes.position, P = [], N = [], K = [];
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = .86 + .3 * hsh(Math.round(x * 40), Math.round(z * 40 + y * 90), 5), k = .42 + .58 * Math.max(0, y * .5 + .5);
-      P.push(x * r, .62 + (y > 0 ? .38 : .3) * y * r, z * r); const l = Math.hypot(x, y + .25, z); N.push(x / l, (y + .25) / l, z / l); K.push(k, k, k);
+  /* ----- cây: vị trí thật, loại cây chọn theo cỡ tán và độ cao so với biển ----- */
+  let veg = null; if (V) {
+    const mui = name === 'muine', t = C.t, list = [], vn = (x, z, s) => { const a = Math.floor(x), b = Math.floor(z), u = x - a, v = z - b, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v); return (hsh(a, b, s) * (1 - p) + hsh(a + 1, b, s) * p) * (1 - q) + (hsh(a, b + 1, s) * (1 - p) + hsh(a + 1, b + 1, s) * p) * q; };
+    for (let i = 0; i < t.length; i += 3) {
+      const x = t[i] / 10, z = t[i + 1] / 10, wide = t[i + 2], a = hsh(i, 1, 21), b = hsh(i, 2, 21); let k, h;
+      if (mui) { k = b < .3 && H(x, z) < sea + 9 ? 2 : a < (wide ? .42 : .3) ? 0 : a < (wide ? .8 : .55) ? 1 : 3; h = k === 2 ? 7 + 4 * b : k === 3 ? 1.6 + 1.5 * b : 5 + 4.5 * b; }
+      else { k = wide ? (a < .72 ? 0 : 1) : a < .4 ? 1 : a < .62 ? 0 : a < .78 ? 2 : 3; h = k === 0 ? (wide ? 5.4 : 4.2) + 1.8 * b : k === 1 ? (wide ? 6 : 4.4) + 1.8 * b : k === 2 ? 3 + 1.4 * b : 1.7 + 1.1 * b; }
+      list.push({ x, z, h, k });
     }
-    if (trunk) for (let i = 0; i < 5; i++) { const w = i / 5 * 6.283, v = w + 1.2566, q = (a, y, r) => { P.push(Math.cos(a) * r, y, Math.sin(a) * r); N.push(Math.cos(a), 0, Math.sin(a)); K.push(.9, .55, .4); }; q(w, -.05, .07); q(w, .6, .05); q(v, .6, .05); q(w, -.05, .07); q(v, .6, .05); q(v, -.05, .07); }
-    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); return o;
-  };
-  const leaf = lit('if(dd<500.){float a=n3(wp*2.3),b=n3(wp*7.),c=dd<120.?n3(wp*19.):.5;bool tr=lp.y<.6&&length(lp.xz)<.09;if(dd<220.&&!tr){float e=abs(dot(normalize(vNormal),normalize(vViewPosition))),k=1.-smoothstep(120.,220.,dd);if(e<k*(.62*c*b+.3*c+.12*b))discard;}diffuseColor.rgb*=mix(.35+.5*a+.75*b*b+.95*(c-.45),1.,smoothstep(250.,500.,dd));}');
-  const sets = {}, t = C.t; for (let i = 0; i < t.length; i += 3) { const x = t[i] / 10, z = t[i + 1] / 10, d = Math.hypot(x, z), lod = d < 130 ? 0 : d < 350 ? 1 : 2, k = lod + ':' + Math.floor((Math.atan2(z, x) / Math.PI + 1) * (lod ? 5 : 2)); (sets[k] ||= []).push([x, z, t[i + 2]]); }
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color(), geo = [crown(2, 1), crown(1, 0), crown(0, 0)];
-  for (const k in sets) {
-    const lod = +k[0], l = sets[k], m = add(new THREE.InstancedMesh(geo[lod], leaf, l.length));
-    l.forEach(([x, z, wide], i) => { const a = hsh(i, lod, 21), b = hsh(i, lod, 22), h = 3.2 + 2.6 * a, r = (wide ? 3.6 : 2) + .7 * b; M.compose(new THREE.Vector3(x, H(x, z) - .15, z), Q.setFromAxisAngle(Y, a * 40), new THREE.Vector3(r, h, r)); m.setMatrixAt(i, M); m.setColorAt(i, c.setRGB(.085 + .045 * b, .135 + .035 * a, .05 + .02 * b)); });
-    m.castShadow = m.receiveShadow = !lod; m.computeBoundingSphere();
+    // Cỏ cát mọc thành đám, thưa ở đỉnh cồn
+    const at = (x, z, i, j) => { const m = vn(x / 17, z / 17, 81) * .65 + vn(x / 5, z / 5, 82) * .35; if (hsh(i, j, 83) > Math.min(.5, Math.max(0, m - (mui ? .55 : .52)) * 2.6) || H(x, z) < sea + 2.5) return null; return { s: .75 + .5 * hsh(i, j, 84), w: .85 + .95 * hsh(i, j, 85) ** 2, k: 1, l: mui ? 1 : 1.05, t: mui ? .03 : .05 }; };
+    veg = makeVeg(V, list, H, airU, hsh, { curve: 1, near: 30, R: 60, tint: mui ? [[1.5, .03], [1.5, .03], [1.4, .04], [1.35, .05]] : [[1.75, .03], [1.75, .03], [1.5, .02], [1.45, .02]], bark: mui ? [[.36, .3, .25], [.36, .3, .25], [.4, .35, .28], [.32, .26, .2]] : [[.36, .23, .16], [.36, .23, .16], [.32, .29, .25], [.28, .23, .18]], grass: { n: 4200, R: 46, step: .5, far: [[1, 1.3, 40, [26, 44, 95, 115]], [2, 1.9, 80, [92, 114, 220, 260]]], gain: [1.4, 1.35, 1.25], at } });
+    g.add(veg.g);
   }
   /* ----- nhà trong làng: tường trắng, mái bằng hoặc ngói ----- */
   const P = [], N = [], K = [], put = (p, n, k) => { P.push(...p); N.push(...n); K.push(k.r, k.g, k.b); };
@@ -49,5 +47,5 @@ export function makeCoast(C, H, airU, hsh) {
     for (const f of THREE.ShapeUtils.triangulateShape(p.map(a => new THREE.Vector2(...a)), [])) { const [a, q, r] = f.map(k => p[k]), up = (q[0] - a[0]) * (r[1] - a[1]) - (q[1] - a[1]) * (r[0] - a[0]) < 0; for (const e of up ? [a, q, r] : [a, r, q]) put([e[0], top, e[1]], [0, 1, 0], roof); }
   });
   const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); hg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); add(new THREE.Mesh(hg, lit('')));
-  return { g, dispose() { for (const m of all) { m.geometry.dispose(); m.material.dispose(); m.dispose?.(); } } };
+  return { g, follow: (x, z) => veg?.follow(x, z), dispose() { veg?.dispose(); for (const m of all) { m.geometry.dispose(); m.material.dispose(); m.dispose?.(); } } };
 }

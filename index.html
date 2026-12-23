@@ -28,6 +28,7 @@ option{background:#1b1512}
 #joy{display:none;position:fixed;left:16px;top:42%;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:rgba(11,9,8,.35);touch-action:none;place-items:center}
 #joy i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.5)}
 @media(pointer:coarse){#joy:not([hidden]){display:grid}}
+#sit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--fh,140px) + 28px);padding:0 18px;transition:opacity .4s}body.wide #sit{bottom:28px}@media(pointer:coarse){#sit span{display:none}}
 #fade{position:fixed;inset:0;background:#0b0908;display:grid;place-items:center;font-size:clamp(20px,4vw,32px);font-weight:600;text-align:center;padding:24px;transition:opacity .5s;z-index:9}
 #fade.off{opacity:0;pointer-events:none}
 header{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
@@ -43,7 +44,7 @@ h1 select{font-size:18px;font-weight:600;min-height:44px}
 .sp{flex:1}
 #wx{position:fixed;right:12px;top:12px;z-index:4;transition:opacity .4s}
 body.wide :is(header,footer,#card,#tags,#lens,#evts){display:none!important}
-#joy,#jump{transition:opacity .4s}body.idle :is(#joy,#jump){opacity:0;pointer-events:none}
+#joy,#jump{transition:opacity .4s}body.idle :is(#joy,#jump,#sit.in:not(:focus-visible)){opacity:0;pointer-events:none}
 body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-events:none}
 </style>
 <canvas id="gl" aria-label="Cảnh 3D: kéo để nhìn quanh, cuộn để zoom" tabindex="0"></canvas>
@@ -65,7 +66,6 @@ body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-ev
   <button id="bBelt" aria-pressed="true" hidden>Vành đai</button><button id="bOrbit" aria-pressed="true" hidden>Quỹ đạo</button>
   <button id="bAir" aria-pressed="true">Khí quyển</button>
   <button id="bCld" aria-pressed="true" hidden>Mây trời</button>
-  <button id="bGnd" aria-pressed="true">Mặt đất</button>
   <button id="bMan" aria-pressed="true" title="Góc nhìn thứ ba (phím V)">Phi hành gia</button>
   </div>
   <button id="bWide" title="Ẩn hết nút và chú thích (phím F)" aria-label="Toàn màn hình"><span>Toàn màn hình</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
@@ -80,6 +80,7 @@ body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-ev
 #card svg text{fill:var(--dim);font-size:13px}
 dl{margin:0 0 12px;display:grid;grid-template-columns:auto auto;gap:3px 10px;font-size:14px}
 dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+button:disabled{opacity:.45;cursor:default}
 .two{display:grid;gap:8px;grid-template-columns:1fr 1fr}.two button{padding:0 6px;font-size:14px}
 </style>
 <section id="card" aria-live="off">
@@ -120,13 +121,13 @@ footer{left:var(--l0);right:var(--r0);bottom:var(--b);padding:8px 10px;gap:4px}.
 #lens{left:var(--l0);top:calc(var(--t) + 100px);width:116px;font-size:12px}
 #evts{z-index:6;left:var(--l0);width:min(400px,calc(100% - var(--l0) - var(--r0)));top:var(--t);bottom:var(--b);background:rgba(24,19,16,.95)}
 #wx{right:var(--r0);top:var(--t)}#joy{left:calc(var(--l0) + 6px);top:auto;bottom:calc(var(--fh,136px) + var(--ch,58px) + var(--b) + 22px)}#jump{right:calc(var(--r0) + 6px);bottom:calc(var(--fh,136px) + var(--ch,58px) + var(--b) + 40px)}
-body.wide #joy{bottom:calc(var(--b) + 22px)}body.wide #jump{bottom:calc(var(--b) + 40px)}
+body.wide #joy{bottom:calc(var(--b) + 22px)}body.wide #jump{bottom:calc(var(--b) + 40px)}#sit{bottom:calc(var(--fh,136px) + var(--ch,58px) + var(--b) + 50px)}body.wide #sit{bottom:calc(var(--b) + 50px)}
 }
 @media(max-width:640px){#tl{justify-content:space-between}#sunbtn button,#now{padding:0 7px}}
 @media(max-width:389px){.row button,.row select,#when,#temp{font-size:12px}.row button,#sunbtn button,#now{padding:0 5px}.row{gap:5px}#sunbtn{gap:4px}#rate{width:80px}}
 @media(max-height:520px) and (min-width:641px){
 h1{flex:0 0 150px}#list{flex:1 1 0;order:0}#bWide,#bMenu{order:1}#card{left:auto;width:max-content;max-width:60%}#card h2{flex:1 0 auto;margin-right:8px}#card.open{width:340px}#card.open~#jump{display:none!important}#card.open #cS{height:70px}
-#joy{bottom:calc(var(--fh,84px) + var(--b) + 14px);width:100px;height:100px}#jump{bottom:calc(var(--fh,84px) + var(--ch,58px) + var(--b) + 18px)}#when{flex:none}#tl{flex-wrap:nowrap}#sunbtn{margin-left:auto}#sun{height:24px}
+#joy{bottom:calc(var(--fh,84px) + var(--b) + 14px);width:100px;height:100px}#jump{bottom:calc(var(--fh,84px) + var(--ch,58px) + var(--b) + 18px)}#sit{left:36%;bottom:calc(var(--fh,84px) + var(--b) + 26px)}body.wide #sit{left:50%}#when{flex:none}#tl{flex-wrap:nowrap}#sunbtn{margin-left:auto}#sun{height:24px}
 #lens{top:calc(var(--t) + 54px);width:auto;grid-template-columns:62px auto;align-items:center}}
 #jump{position:fixed;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:rgba(11,9,8,.35);font-size:14px;touch-action:none}
 @media(pointer:coarse){#jump:not([hidden]){display:block}#card,footer,#evts{backdrop-filter:none}}
@@ -145,6 +146,7 @@ h1{flex:0 0 150px}#list{flex:1 1 0;order:0}#bWide,#bMenu{order:1}#card{left:auto
 </footer>
 <button id="wx" hidden>Thoát<span> (Esc)</span></button>
 <button id="jump" hidden>Nhảy</button>
+<button id="sit" hidden>Ngồi ghế<span> (E)</span></button>
 <div id="fade">Đang tải bầu trời…</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>

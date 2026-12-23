@@ -95,7 +95,7 @@ export function makeSky(scene, lite) {      // lite: máy yếu, ảnh mây nh�
     if (!lin) { const l = .3 * out.x + .59 * out.y + .11 * out.z, g = x => Math.max(0, Math.min(1, l + (x - l) * 1.28)); out.set(g(out.x), g(out.y), g(out.z)); } return out;
   };
   return {
-    sk, probe, low,
+    sk, probe, low, pano: () => ({ t: rt[a].texture, k: mesh.visible ? u.k.value : 0 }),
     // Màu trời: gọi mỗi khung hình, chỉ tính lại khi Mặt Trời đổi độ cao đủ thấy
     air(L, dim) {
       if (Math.abs(L[1] - sun) > (Math.abs(L[1]) < .15 ? .0004 : .002) * fine) { sun = L[1]; solve(sun); }

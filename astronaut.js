@@ -21,16 +21,17 @@ export function makeAstronaut(THREE) {
     add(shin, ball(.094), grey, 0, 0, -.01); add(shin, cap(.092, .2), suit, 0, -.19); add(shin, cyl(.1, .09), grey, 0, -.37); add(shin, box(.16, .1, .3), dark, 0, -.44, -.045); return { arm, fore, leg, shin, s };
   }, L = limb(-1), R = limb(1);
   let ph = 0, k = 0, air = 0, t = 0;
-  // v: tốc độ (m/s), up: đang ở trên không, low: trọng lực yếu nên bước nhún cao hơn
-  const pose = (dt, v, up, low) => {
+  // sit: 0 đứng, 1 ngồi. v: tốc độ (m/s), up: đang ở trên không, low: trọng lực yếu nên bước nhún cao hơn
+  const pose = (dt, v, up, low, sit = 0) => {
     t += dt; const m = Math.min(1, dt * 9), run = Math.min(1, v / 9); k += (Math.min(1, v / 2.2) - k) * m; air += (up - air) * m; ph += dt * (low ? 3.6 : 5.2) * Math.min(1, v / 2) * (1 + run * 1.1);
     const A = (.5 + .35 * run) * k * (1 - air);
     for (const q of [L, R]) {
       const c = Math.sin(ph + (q.s > 0 ? Math.PI : 0)), d = Math.cos(ph + (q.s > 0 ? Math.PI : 0));
       q.leg.rotation.x = c * A + air * (q.s > 0 ? .55 : .1); q.shin.rotation.x = -(.12 * k + Math.max(0, d) * (.75 + .5 * run) * k) * (1 - air) - air * .75;
       q.arm.rotation.x = -c * A * .8 - air * .5; q.arm.rotation.z = q.s * (.16 + .03 * Math.sin(t * 1.4) + air * .45); q.fore.rotation.x = .22 + .5 * run * k + .3 * air;
+      if (sit > .001) { const e = (o, a) => o.rotation.x += (a - o.rotation.x) * sit; e(q.leg, 1.4); e(q.shin, -1.4); e(q.arm, .4); e(q.fore, .22); }
     }
-    hip.position.y = .93 + (Math.abs(Math.cos(ph)) - .5) * (low ? .1 : .045) * k * (1 - air); chest.rotation.x = -(.05 * k + .17 * run); chest.rotation.y = Math.sin(ph) * .07 * k; head.rotation.x = .1 * run; chest.scale.y = 1 + .006 * Math.sin(t * 1.7);
+    hip.position.y = .93 + (Math.abs(Math.cos(ph)) - .5) * (low ? .1 : .045) * k * (1 - air) - .32 * sit; chest.rotation.x = -(.05 * k + .17 * run); chest.rotation.y = Math.sin(ph) * .07 * k; head.rotation.x = .1 * run; chest.scale.y = 1 + .006 * Math.sin(t * 1.7);
   };
-  pose(0, 0, 0, false); return { root, pose, joints: { hip, chest, L, R } };
+  pose(0, 0, 0, false); return { root, pose, eye: { value: 0 }, joints: { hip, chest, head, L, R } };      // eye 1: nhìn từ mắt, bỏ mũ để không che tầm nhìn
 }
