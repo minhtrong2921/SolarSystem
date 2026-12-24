@@ -19,8 +19,8 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 
 ## Tính năng
 
-- **Trang mở đầu:** chọn một trong 16 nơi đáp ngay trên cảnh 3D đang chạy, kéo chuột (trái hoặc phải) để xoay, xem vài số liệu của nơi đó lúc này rồi hạ cánh. Mục Toàn hệ cho thấy các hành tinh chạy trên quỹ đạo, bấm vào hành tinh nào là bay tới đó. Nút `‹` ở góc trái hoặc nút Quay lại của trình duyệt đưa về trang này.
-- **Bầu trời theo thời gian:** tua nhanh, hoặc nhảy tới bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
+- **Trang mở đầu:** chọn một trong 16 nơi đáp ngay trên cảnh 3D đang chạy, kéo chuột trái để xoay hành tinh theo hướng kéo, kéo chuột phải (hoặc hai ngón) để bay vòng quanh, xem vài số liệu của nơi đó lúc này rồi hạ cánh. Mục Toàn hệ cho thấy các hành tinh chạy trên quỹ đạo, bấm vào hành tinh nào là bay tới đó. Nút `‹` ở góc trái hoặc nút Quay lại của trình duyệt đưa về trang này.
+- **Bầu trời theo thời gian:** tua nhanh, kéo thanh giờ, hoặc chọn "Nhảy tới" bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
 - **Sự kiện thiên văn:** bấm một nút để tới đúng nơi, đúng lúc có nhật thực toàn phần, nhật thực hình khuyên, trăng máu, bóng Mặt Trăng quét trên Trái Đất, tiểu hành tinh Apophis bay sát Trái Đất, mưa sao băng Geminids, sao chổi Halley trở lại và nhiều cảnh khác. Khi nhìn bằng mắt thường, một ô phóng to tự hiện để thấy Mặt Trời hoặc Mặt Trăng bị che tới đâu.
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
 - **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
@@ -59,6 +59,9 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | `V` | Đổi góc nhìn thứ nhất / thứ ba |
 | `R` | Về chỗ hạ cánh |
 | `F` | Toàn màn hình, ẩn hết nút và chú thích; `F` hoặc `Esc` để thoát |
+| `M` `K` `T` `H` `I` | Mở nhanh: bản đồ, sự kiện, chọn thiên thể, hiển thị, thông tin |
+| `Z` | Zoom vào thiên thể đang chọn, bấm lại để về mắt thường |
+| `P`, `,` và `.` | Dừng hoặc chạy thời gian, giảm và tăng tốc độ |
 
 | Trên bản đồ | |
 |---|---|
@@ -67,8 +70,9 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | Cuộn chuột hoặc `↑` `↓` | Phóng to, thu nhỏ |
 | `Esc` | Về toàn hệ |
 | `F` | Toàn màn hình, ẩn hết nút và chú thích |
+| `M` `K` `H` `I` `P` `,` `.` | Như trên mặt đất; `M` để về mặt đất |
 
-Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cần tròn bên trái để đi, nút **Nhảy** bên phải. Các nút bật tắt nằm trong menu ☰. Máy cảm ứng tự dùng ảnh nhẹ hơn và giảm độ nét khi khung hình chậm.
+Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cần tròn bên trái để đi, nút **Nhảy** bên phải. Các lớp hiển thị, thông tin và nút ẩn giao diện nằm trong nút Hiển thị ở góc phải trên. Máy cảm ứng tự dùng ảnh nhẹ hơn và giảm độ nét khi khung hình chậm.
 
 ## Thật tới đâu
 

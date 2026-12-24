@@ -21,7 +21,7 @@ const GLOBES = 'mercury venus earth moon mars jupiter io europa saturn enceladus
 const big = s => s[0].toUpperCase() + s.slice(1);
 const dayMonth = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 
-// places: các nơi đáp theo thứ tự từ Mặt Trời ra. 'all' là toàn hệ. show(id): đưa máy quay tới. hot(id): làm sáng quỹ đạo. hit(x, y): hành tinh dưới con trỏ. drag(dx, dy, lúc nào): xoay. warm(id): tải trước ảnh nét. facts(id): số liệu lúc này. leave(): trả lại trạng thái cho app. home(): app đưa cảnh về đây rồi gọi enter()
+// places: các nơi đáp theo thứ tự từ Mặt Trời ra. 'all' là toàn hệ. show(id): đưa máy quay tới. hot(id): làm sáng quỹ đạo. hit(x, y): hành tinh dưới con trỏ. drag(dx, dy, lúc nào, x, y, bay vòng quanh): xoay. warm(id): tải trước ảnh nét. facts(id): số liệu lúc này. leave(): trả lại trạng thái cho app. home(): app đưa cảnh về đây rồi gọi enter()
 export function makeHome({ SITE, BODY, events, first, show, warm, hot, hit, drag, facts, leave, home, land, map, event }) {
   let at = first, ready = false, busy = false, turn = 0, last = null; const list = $('lP'), ids = ['all', ...Object.keys(SITE)], who = id => id === 'all' ? ALL : BODY[id], pickers = {};
   // Tên cỡ lớn, tách từng chữ để cho trồi lên lần lượt. Tên ba tiếng thì xuống dòng sau chữ "Sao"
@@ -63,11 +63,11 @@ export function makeHome({ SITE, BODY, events, first, show, warm, hot, hit, drag
     l.onpointerenter = () => { if (ready) { warm(id); hot(id); } }; l.onpointerleave = () => hot(null);
     l.append(r, dot, n); list.append(l);
   }
-  // Kéo để xoay: chuột phải ở đâu cũng được, chuột trái ở chỗ trống (trên chữ thì để bôi đen), ngón tay ở đâu cũng được. Chuột phải bấm mà không kéo thì vẫn hiện menu của trình duyệt
-  let from = null, moved = 0;
+  // Chuột trái hoặc một ngón: xoay hành tinh. Chuột phải hoặc hai ngón: bay vòng quanh. Chuột trái trên chữ thì để bôi đen, chuột phải bấm mà không kéo thì vẫn hiện menu của trình duyệt
   box.addEventListener('contextmenu', e => { if (moved > 4) e.preventDefault(); });
-  box.addEventListener('pointerdown', e => { moved = 0; if (!ready || from || e.button === 1 || e.target.closest('button,label') || e.pointerType === 'mouse' && !e.button && e.target.closest('h1,h2,p,dl')) return; from = [e.pointerId, e.clientX, e.clientY]; box.setPointerCapture(e.pointerId); drag(0, 0, 'down'); });
-  box.addEventListener('pointermove', e => { if (from?.[0] !== e.pointerId) return; const dx = e.clientX - from[1], dy = e.clientY - from[2]; from[1] = e.clientX; from[2] = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (moved > 4) { box.classList.add('drag'); drag(dx, dy, 'move'); } });
+  let from = null, moved = 0, orbit = false;
+  box.addEventListener('pointerdown', e => { if (from && e.pointerType === 'touch') { orbit = true; return; } moved = 0; if (!ready || from || e.button === 1 || e.target.closest('button,label') || e.pointerType === 'mouse' && !e.button && e.target.closest('h1,h2,p,dl')) return; from = [e.pointerId, e.clientX, e.clientY]; orbit = e.button === 2; box.setPointerCapture(e.pointerId); drag(0, 0, 'down'); });
+  box.addEventListener('pointermove', e => { if (from?.[0] !== e.pointerId) return; const dx = e.clientX - from[1], dy = e.clientY - from[2]; from[1] = e.clientX; from[2] = e.clientY; moved += Math.abs(dx) + Math.abs(dy); if (moved > 4) { box.classList.add('drag'); drag(dx, dy, 'move', e.clientX, e.clientY, orbit); } });
   for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, e => { if (from?.[0] !== e.pointerId) return; from = null; box.classList.remove('drag'); drag(0, 0, 'up'); });
   // Toàn hệ: bấm thẳng vào hành tinh để bay tới
   const over = e => ready && at === 'all' && !e.target.closest('button,label') ? hit(e.clientX, e.clientY) : null;
