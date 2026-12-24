@@ -118,7 +118,9 @@ function sharpen(id, onMap) {
   }
 }
 // Nạp cả ảnh 4K lên card đồ họa một lúc mất 50 đến 200 mili giây, làm giữa lúc máy quay bay là khựng. Nên giải mã ở luồng khác, đợi máy quay tới nơi rồi mới nạp, mỗi khung hình một dải. Đủ các dải mới thay ảnh cũ
-const fineQ = [], ROWS = 16, flying = () => S.view === 'map' && !!(trip || mv && !mv.out); let decode = Promise.resolve();
+// three.js hỏi lại card đồ họa vài thông số trước mỗi lần chép, lần nào cũng phải đứng đợi. Các thông số đó luôn là 0 nên trả lời thay luôn
+const quick = f => { const x = gl.getContext(); x.getParameter = () => 0; try { f(); } finally { delete x.getParameter; } };
+const fineQ = [], ROWS = 16, flying = () => S.view === 'land' ? !!tw : !!(trip || mv && !mv.out); let decode = Promise.resolve();
 async function loadFine(k) {
   try {
     const r = await fetch(TEX[k].replace('.jpg', BODY[k]?.par === 'uranus' ? '-2k.jpg' : '-4k.jpg')); if (!r.ok) throw Error(r.status); const file = await r.blob(), turn = decode; let next; decode = new Promise(f => next = f);      // giải mã từng ảnh một, cũng chỉ khi máy quay đứng yên
@@ -126,7 +128,7 @@ async function loadFine(k) {
     const raw = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, pic = await createImageBitmap(file, { imageOrientation: 'flipY', ...raw, ...LITE && { resizeWidth: 2048, resizeHeight: 1024, resizeQuality: 'high' } }), { width, height } = pic, h = height / ROWS;
     const rows = await Promise.all(Array.from({ length: ROWS }, (_, i) => createImageBitmap(pic, 0, i * h, width, h, raw))); pic.close(); await texture(k).base;
     const nt = Object.assign(new THREE.Texture({ width, height }), { wrapS: THREE.RepeatWrapping, anisotropy: 8, flipY: false, base: Promise.resolve() }); nt.source.dataReady = false; nt.needsUpdate = true;
-    fineQ.push(() => { gl.initTexture(nt); nt.generateMipmaps = false; }, ...rows.map((b, i) => () => { nt.generateMipmaps = i === ROWS - 1; gl.copyTextureToTexture(new THREE.Texture(b), nt, null, new THREE.Vector2(0, i * h)); b.close(); }), () => {
+    fineQ.push(() => { gl.initTexture(nt); nt.generateMipmaps = false; }, ...rows.map((b, i) => () => { nt.generateMipmaps = i === ROWS - 1; quick(() => gl.copyTextureToTexture(new THREE.Texture(b), nt, null, new THREE.Vector2(0, i * h))); b.close(); }), () => {
       const old = tex[k]; tex[k] = nt; for (const s of [map, sky, land]) s.traverse(o => { const u = o.material?.uniforms; for (const n in u) if (u[n].value === old) u[n].value = nt; }); old.dispose();
     });
     } finally { next(); }
@@ -1606,7 +1608,14 @@ function drawCard() {
 
 /* ---------- Điều khiển ---------- */
 let tw = null; const FMIN = .002, FMAX = 95, wrap = x => ((x + 540) % 360 + 360) % 360 - 180;
-function glide(az, alt, fov, done) { tw = { t: 0, a: S.az, da: wrap(az - S.az), b: S.alt, db: alt - S.alt, f: Math.log(S.fov), df: Math.log(fov) - Math.log(S.fov), done }; if (calm) tw.t = .999; }
+// id: thiên thể cần nhắm tới, để bám theo nó khi thời gian đang chạy. Zoom càng sâu thì đi càng lâu
+function glide(az, alt, fov, done, id) { const df = Math.log(fov / S.fov); tw = { t: 0, d: 1.2 + .13 * Math.abs(df), a: S.az, da: wrap(az - S.az), b: S.alt, db: alt - S.alt, f: S.fov, g: fov, df, id, done }; if (calm) tw.t = .999; }
+function glideStep(dt) {
+  tw.t = Math.min(1, tw.t + dt / tw.d); const t = tw.t, k = t * t * t * (t * (6 * t - 15) + 10); S.fov = tw.f * Math.exp(tw.df * k);
+  // Zoom nhiều thì hướng nhìn phải đi theo độ phóng, để đích tiến thẳng vào giữa chứ không văng khỏi khung hình
+  const m = Math.min(1, Math.abs(tw.df) / .7), p = k + (Math.abs(tw.df) > .01 ? (S.fov - tw.f) / (tw.g - tw.f) - k : 0) * m, l = tw.id && L[tw.id]; if (l) { tw.da = wrap(l.az - tw.a); tw.db = l.alt - tw.b; }
+  S.az = (tw.a + tw.da * p + 360) % 360; S.alt = clamp(tw.b + tw.db * p, -89, 89); if (t >= 1) { const d = tw.done; tw = null; d && d(); }
+}
 // noCard: thiên thể đang được đóng thẻ. Bấm vào thiên thể nào đó thì thẻ hiện lại
 function pick(id, turn) {
   noCard = null;
@@ -1614,7 +1623,7 @@ function pick(id, turn) {
   if (!L[id]) return; S.sel = id; const l = L[id]; if (turn) { S.lock = false; glide(l.az, clamp(l.alt, 3, 88), clamp(S.fov, 25, 60), () => S.lock = false); }
 }
 const hid = id => L[id].alt < Math.max(0, skyline(L[id].u));      // đang ở dưới chân trời hoặc sau núi thì không zoom được
-$('zIn').onclick = () => { const l = L[S.sel]; if (hid(S.sel)) return; S.lock = false; glide(l.az, l.alt, BODY[S.sel].comet ? clamp(tailDeg(l) * 1.1, 2, 60) : clamp(l.ang * (S.sel === 'saturn' ? 5 : 2.6), FMIN, 90), () => S.lock = true); };
+$('zIn').onclick = () => { const l = L[S.sel]; if (hid(S.sel)) return; S.lock = false; glide(l.az, l.alt, BODY[S.sel].comet ? clamp(tailDeg(l) * 1.1, 2, 60) : clamp(l.ang * (S.sel === 'saturn' ? 5 : 2.6), FMIN, 90), () => S.lock = true, S.sel); };
 $('zOut').onclick = () => { S.lock = false; if (S.dist < 1.5) S.dist = 8.5; const l = L[S.sel]; glide(l.alt < 0 ? S.az : l.az, Math.max(clamp(l.alt * .6, 4, 40), l.alt - 13), 60); };      // vật đang chọn luôn nằm trong khung hình
 $('lens').onclick = () => { if (!LZ.id) return; S.sel = LZ.id; $('zIn').click(); };
 const toggle = (k, b) => { S[k] = !S[k]; $(b).setAttribute('aria-pressed', S[k]); };
@@ -1751,6 +1760,8 @@ async function land1(id, first, covered) {
     if (c.look) { [S.az, S.alt] = c.look; S.fov = 75; } else if (c.cloud) S.alt = Math.min(S.alt, WIND[id] ? -4 : 5);
     if (!c.cloud) { me.yaw = S.az * D; if (S.man) S.alt = c.look ? Math.min(S.alt, c.hi || (c.plume ? 13 : 5)) : Math.max(Math.min(S.alt, 7), g.alt - S.fov * .33); }
   }
+  // Dịch sẵn chương trình vẽ cho cả những thiên thể chưa hiện, không thì lần zoom đầu tiên phải dừng lại đợi
+  const ready = gl.compileAsync(sky, cam).catch(() => {}); if (!first) await Promise.race([ready, new Promise(r => setTimeout(r, 4000))]);
   chips = ''; await wait(60); if (!first) await uncover(4500); fade.classList.add('off'); if (!first) { const t = matchMedia('(pointer:coarse)').matches; if (SITE[id].cloud) hint('air', 'Nhìn quanh.', t ? 'Kéo để nhìn quanh, chụm hai ngón để phóng to.' : 'Kéo chuột để nhìn quanh, cuộn để phóng to.'); else hint('land', 'Đi dạo.', t ? 'Cần tròn bên trái để đi, kéo để nhìn quanh.' : 'W A S D để đi, giữ chuột phải để xoay, cuộn để lại gần. Phím I xem thêm.'); }
 }
 function ui() { const m = S.view === 'map'; for (const o of $('rate').options) if (+o.value > 86400) o.hidden = o.disabled = !m; if (!m && +$('rate').value > 86400) $('rate').value = '600';      // tốc độ rất nhanh chỉ dùng trên bản đồ
@@ -1851,11 +1862,11 @@ const fmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit',
 function frame(now) {
   requestAnimationFrame(frame); if (sizeAt && now > sizeAt) { sizeAt = 0; size(); } const real = Math.min(.5, (now - last) / 1000), dt = Math.min(.1, real); pace(now - last); last = now;
   if (S.play && !hold) S.time += dt * 1000 * (S.home ? 600 + 863400 * spin : +$('rate').value);
-  if (tw) { tw.t = Math.min(1, tw.t + dt / 1.3); const k = tw.t * tw.t * (3 - 2 * tw.t); S.az = (tw.a + tw.da * k + 360) % 360; S.alt = clamp(tw.b + tw.db * k, -89, 89); S.fov = Math.exp(tw.f + tw.df * k); if (tw.t >= 1) { const d = tw.done; tw = null; d && d(); } }
   { const b = $('sit'), n = me.seat ? me.seat.st === 1 ? 'Đứng dậy' : me.seat.st ? '' : 'Dừng lại' : canWalk() && bench() ? 'Ngồi ghế' : '', h = !n || !canWalk(); if (b.hidden !== h) b.hidden = h; if (!h && b.dataset.n !== n) { b.dataset.n = n; b.firstChild.textContent = n; b.classList.toggle('in', !!me.seat); } }
   look(dt); if (S.view === 'land') for (let t = real; t > 1e-4; t -= .05) walk(Math.min(t, .05));      // chia bước nhỏ để máy chậm vẫn đúng thời gian thật
   else if (keys.size && !mv) { const k = c => keys.has(c) ? 1 : 0; const z = k('ArrowDown') - k('ArrowUp'); if (z) zoom(Math.exp(z * 1.1 * dt)); }      // bản đồ: lên xuống để phóng to thu nhỏ
-  upload(); calc(); lensTick(now); if (S.view === 'map') drawMap(); else { drawLand(); glowLand(); lensPut(); } drawTags();
+  // glideStep phải đứng sau calc: lúc đó mới có vị trí của thiên thể ở đúng khung hình này
+  upload(); calc(); if (tw) glideStep(dt); lensTick(now); if (S.view === 'map') drawMap(); else { drawLand(); glowLand(); lensPut(); } drawTags();
   if (now - ui0 > 120) { ui0 = now; drawCard(); if (S.view === 'land') { drawList(); const f = solar(); if (!hold) $('sun').value = f; } clockTxt(); }
 }
 // Đồng hồ: dòng trên là giờ ở nơi đang đứng, dòng dưới là ngày (hoặc giờ Trái Đất) và nhiệt độ
