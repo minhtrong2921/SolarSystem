@@ -100,10 +100,11 @@ export async function dressAsteroid(THREE, b, id) {
     gl_FragColor=vec4(texture2D(map,u).rgb*(amb+gain*pow(max(dot(N,L),0.),.72)),1.);}` }); b.real = true;
 }
 // Mẫu đá có sẵn (Poly Haven, CC0): 8 viên, mỗi viên 3 mức chi tiết. rocks.bin: bảng [số đỉnh, số chỉ số] rồi tới vị trí, pháp tuyến, uv, chỉ số
-let rockP = null;
-export function loadRocks(THREE) {
-  return rockP ||= (async () => {
-    const tx = new THREE.TextureLoader(), [b, map, nor] = await Promise.all([fetch('models/rocks.bin').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), tx.loadAsync('models/rocks-map.jpg'), tx.loadAsync('models/rocks-nor.jpg')]);
+let rockP = null, bouldP = null;
+export const loadRocks = THREE => rockP ||= loadStones(THREE, 'rocks', 'jpg'), loadBoulders = THREE => bouldP ||= loadStones(THREE, 'boulders', 'webp');
+function loadStones(THREE, name, ext) {      // 8 mẫu đá, mỗi mẫu 3 mức chi tiết, dùng chung một ảnh
+  return (async () => {
+    const tx = new THREE.TextureLoader(), [b, map, nor] = await Promise.all([fetch('models/' + name + '.bin').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }), tx.loadAsync('models/' + name + '-map.' + ext), tx.loadAsync('models/' + name + '-nor.' + ext)]);
     for (const q of [map, nor]) { q.flipY = false; q.anisotropy = 4; }
     const n = 24, head = new Uint32Array(b, 0, n * 2), geos = []; let o = n * 8; const at = (K, len) => { const a = new K(b, o, len); o += len * 2; return a; };
     for (let i = 0; i < n; i++) {
