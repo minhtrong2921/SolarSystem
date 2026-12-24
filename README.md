@@ -19,6 +19,7 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 
 ## Tính năng
 
+- **Trang mở đầu:** chọn một trong 16 nơi đáp ngay trên cảnh 3D đang chạy, kéo chuột (trái hoặc phải) để xoay, xem vài số liệu của nơi đó lúc này rồi hạ cánh. Mục Toàn hệ cho thấy các hành tinh chạy trên quỹ đạo, bấm vào hành tinh nào là bay tới đó. Nút `‹` ở góc trái hoặc nút Quay lại của trình duyệt đưa về trang này.
 - **Bầu trời theo thời gian:** tua nhanh, hoặc nhảy tới bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
 - **Sự kiện thiên văn:** bấm một nút để tới đúng nơi, đúng lúc có nhật thực toàn phần, nhật thực hình khuyên, trăng máu, bóng Mặt Trăng quét trên Trái Đất, tiểu hành tinh Apophis bay sát Trái Đất, mưa sao băng Geminids, sao chổi Halley trở lại và nhiều cảnh khác. Khi nhìn bằng mắt thường, một ô phóng to tự hiện để thấy Mặt Trời hoặc Mặt Trăng bị che tới đâu.
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
@@ -47,15 +48,16 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 
 | Trên mặt đất | |
 |---|---|
-| `W` `A` `S` `D` hoặc `↑` `↓` | Đi; máy quay tự vòng theo sau nhân vật |
-| `←` `→` | Xoay góc nhìn |
-| `C` | Rê chuột để xoay, không cần giữ nút; `Esc` hoặc `C` để thoát |
-| `Shift` | Chạy |
+| `W` `A` `S` `D` hoặc `↑` `←` `↓` `→` | Đi; khi đi tới, máy quay từ từ về sau lưng |
+| Giữ chuột phải rồi rê | Xoay góc nhìn |
+| Cuộn chuột | Ngước lên trời: phóng to, thu nhỏ bầu trời. Nhìn ngang hoặc xuống: kéo máy quay lại gần, ra xa; cuộn sát vào thì sang góc nhìn thứ nhất, cuộn tiếp thì phóng to |
+| Bấm chuột trái vào thiên thể | Chọn thiên thể |
+| `Shift` | Khóa chuột: rê là xoay, không cần giữ nút; `Shift` hoặc `Esc` để thoát |
+| `C` hoặc gõ đúp `W` | Chạy; `C` bật tắt, đứng yên thì tự tắt |
 | `Space` | Nhảy |
 | `E` hoặc nút "Ngồi ghế" | Ngồi ghế đá ven sông Sài Gòn khi ở gần ghế; bấm lại hoặc bấm phím đi để đứng dậy |
 | `V` | Đổi góc nhìn thứ nhất / thứ ba |
 | `R` | Về chỗ hạ cánh |
-| Kéo chuột / cuộn chuột | Nhìn quanh / zoom |
 | `F` | Toàn màn hình, ẩn hết nút và chú thích; `F` hoặc `Esc` để thoát |
 
 | Trên bản đồ | |
@@ -96,6 +98,8 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 |---|---|
 | `index.html` | Giao diện và CSS |
 | `app.js` | Dựng hình, shader, địa hình, điều khiển |
+| `home.js` | Trang mở đầu: dải nơi đáp, tên và số liệu, sự kiện sắp tới |
+| `quotes.js` | Câu trích trên màn chờ |
 | `ephem.js` | Vị trí thiên thể và hướng nhìn của người quan sát |
 | `minor.js`, `craft.js` | Quỹ đạo hành tinh lùn, tiểu hành tinh, sao chổi; đường bay tàu vũ trụ |
 | `trail.js` | Vệt chuyển động của các hành tinh trên bản đồ |
