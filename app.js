@@ -45,7 +45,7 @@ const SITE = {
   triton: { spot: 'cách cột phun Mahilani khoảng 15 km, gần cực nam', lat: -51.088, lon: 359.878, focus: 'neptune', look: [350, 17], hi: 17, sunLo: 14, dem: 'mahilani', nit: 1, smoke: [-5600, -13900, 8000, 262], op: 1, grit: .35, gain: 1.6, air: [.02, '#0c1420', '#20324a', '#4a5c78'], g: ['#b8a8a0', '#dccfc7'], stone: ['#cfc4bd', '#e4dcd6', '#a3928a'], pow: [4e-4, 2.2], amp: 7, mt: 160, cr: .15, rock: 200, note: 'Tàu Voyager 2 thấy cột phun này năm 1989: cao 8 km, khói tối bị gió thổi về phía tây hơn 100 km. Nay có còn phun không thì chưa ai biết. Mảng sáng tối trên mặt đất theo ảnh Voyager 2 (600 m mỗi điểm), độ cao và chi tiết nhỏ là mô phỏng.' },
   pluto: { spot: 'đồng bằng Sputnik, cạnh dãy núi băng Zheng He', lat: 18.6, lon: 161.85, focus: 'sun', look: [274, 9], rise: 1, lead: -.08, dem: 'pluto', crag: 1, ice: '#4a3020', gain: 3.9, grit: .4, dark: '#8d6f52', gravel: '#a3927c', kp: .9, note: 'Núi, đồng bằng và màu theo ảnh tàu New Horizons của NASA (300 m mỗi điểm), gợn băng và chi tiết nhỏ hơn là mô phỏng. Chỗ này ở mặt không bao giờ thấy Charon.', air: [.06, '#0c1a33', '#3d679c', '#8fb7e6'], g: ['#c5baaa', '#d5cbbd'], stone: ['#d2c8b8', '#e6e0d4', '#958774'], pow: [6e-5, 2.5], amp: 9, mt: 2200, cr: .3, rock: 320 }
 };
-// Nơi có nhiều chỗ đứng: bấm nút #bSpot để đổi. to: chữ trên nút khi đang ở chỗ kia
+// Nơi có nhiều chỗ đứng: các chỗ khác nằm trong ô chọn nơi. to: tên chỗ đó trong ô chọn (bỏ chữ Sang, Về, Xuống ở đầu)
 SITE.pluto.to = 'Về núi băng Zheng He';
 const SPOTS = { pluto: [SITE.pluto, { to: 'Sang chỗ thấy Charon', spot: 'bán cầu luôn thấy Charon', lat: 20, lon: 58, focus: 'charon', note: 'Ở đây Charon luôn đứng yên trên trời. Mặt đất chỗ này là địa hình mô phỏng.', air: SITE.pluto.air, gain: 2.2, g: ['#7a6650', '#d8ccb8'], amp: 9, mt: 2200, cr: .3, rock: 320 }] };
 SITE.titan.to = 'Về chỗ tàu Huygens';
@@ -61,7 +61,6 @@ SPOTS.titania = [SITE.titania, { ...SITE.titania, to: 'Sang hẻm Messina', spot
 SITE.titania.to = 'Về hố Gertrude';
 SPOTS.mars = [SITE.mars, { to: 'Sang hẻm Valles Marineris', spot: 'sống núi trên vách hẻm Coprates, một nhánh của Valles Marineris', lat: -13.70057, lon: 293.61196, focus: 'sun', start: [24, -912], look: [72, -8], lead: .1, dem: 'coprates', canyon: 1, dark: '#4a3c2e', air: [.68, '#8a6f4b', '#a7926b', '#a4bdd9'], g: ['#77492b', '#8c6a4c'], stone: ['#4c463a', '#7d5c40', '#a08a6c'], cfa: .035, gravel: '#4e4739', kp: .75, amp: 9, mt: 1500, cr: .35, rock: 900, note: 'Đáy vực thấp hơn chỗ đứng khoảng 8 km. Địa hình (20 m) và vệt đất (5 m) theo ảnh vệ tinh NASA/USGS, đá và chi tiết nhỏ hơn là mô phỏng.' }];
 const home = () => { const [x, z] = SITE[S.at].start || [0, 0]; return { x, z, vx: 0, vz: 0 }; };      // start: chỗ đứng lúc đầu, tính từ tâm bản đồ địa hình (m)
-const nextSpot = id => { const a = SPOTS[id] && SPOTS[id].slice().sort((p, q) => (p.nth || 0) - (q.nth || 0)); return a && a[(a.indexOf(SITE[id]) + 1) % a.length]; };
 const FACT = {
   mercury: 'Gần Mặt Trời nhất. Một ngày ở đây dài 176 ngày Trái Đất.', venus: 'Nóng khoảng 465 °C, mây axit che kín quanh năm. Ảnh trên bản đồ là ảnh radar nhìn xuyên mây.', earth: 'Nhà của chúng ta.', mars: 'Hoàng hôn màu xanh, có hai vệ tinh nhỏ là Phobos và Deimos.',
   jupiter: 'Hành tinh khí, không có mặt đất. Lơ lửng trong tầng mây, hoặc ngắm nó từ Io và Europa.', saturn: 'Hành tinh khí. Vào tầng mây để thấy vành đai vắt ngang trời, hoặc xuống Enceladus, Titan.', uranus: 'Hành tinh băng khổng lồ, trục nghiêng 98°. Vào tầng mây, hoặc ngắm từ Titania.', neptune: 'Hành tinh xa Mặt Trời nhất. Vào tầng mây, hoặc ngắm từ Triton.', pluto: 'Hành tinh lùn. Charon luôn treo một chỗ trên trời.',
@@ -88,7 +87,7 @@ TEX.pluto = 'textures/pluto-globe.jpg';      // textures/pluto.jpg là ảnh m�
 
 /* ---------- Trạng thái ---------- */
 const MD0 = 136;                            // khoảng cách máy quay khi xem toàn hệ
-const S = { view: 'land', at: 'mars', time: Date.now(), play: false, sel: 'sun', lock: false, az: 180, alt: 10, fov: 60, tag: true, orbit: true, trail: true, belt: true, dwarf: true, ast: true, comet: true, craft: true, air: true, cld: true, man: true, dist: 8.5, mAz: -50, mEl: 50, mD: MD0, mSel: 'earth', mAt: null, mZ: null };
+const S = { view: 'land', at: 'mars', time: Date.now(), play: false, sel: 'sun', lock: false, az: 180, alt: 10, fov: 60, tag: true, orbit: true, trail: true, belt: true, dwarf: true, ast: true, comet: true, craft: true, air: true, cld: true, man: true, info: true, dist: 8.5, mAz: -50, mEl: 50, mD: MD0, mSel: 'earth', mAt: null, mZ: null };
 
 /* ---------- Dựng hình ---------- */
 const cv = $('gl'), gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
@@ -1211,7 +1210,7 @@ function addBelts() {
       g.setAttribute('o1', new THREE.InterleavedBufferAttribute(d, 3, 0)); g.setAttribute('o2', new THREE.InterleavedBufferAttribute(d, 3, 3)); g.setDrawRange(0, d.count);
       map.add(Object.assign(new THREE.Points(g, m), { frustumCulled: false }));
     }).catch(e => console.warn('Không tải được vành đai', id, e));
-    const b = B.tag = document.createElement('button'); b.textContent = B.vi; b.tabIndex = -1; b.hidden = true; b.onclick = () => pick(id); $('tags').append(b);
+    const b = B.tag = document.createElement('button'); b.textContent = B.vi; b.tabIndex = -1; b.className = 'off'; b.onclick = () => pick(id); $('tags').append(b);
     BODY[id] = { vi: B.vi, col: B.col, belt: true, R: 0 }; mb[id] = new THREE.Object3D(); mb[id].scale.setScalar(.013 * B.z);      // thêm sau khi các danh sách thiên thể đã lập xong, nên chỉ Bản đồ hệ biết
   }
 }
@@ -1305,7 +1304,7 @@ function homeSize(id, b) {
 let trip = null, shiftY = 0, skyA = 0; const TRIP = { out: .4, in: 1, y: 1.2, az: 10, far: .2 };      // giây, giây, chiều cao màn hình, độ, lùi xa (log)
 // Vừa vào trang mở đầu: đưa các hành tinh về bố cục co lại ngay, trước khi đặt máy quay
 function homePlace() { warp = 1; for (const id of PL) warpV(mb[id].position.copy(toMap(E.pos[id]))); }
-function homeCut(id) { focus(id); mv = null; for (const p in MOONS) near[p] = +(p === S.mAt); drawMoons(0); }
+function homeCut(id) { spinReset(); focus(id); mv = null; for (const p in MOONS) near[p] = +(p === S.mAt); drawMoons(0); }
 function homeShow(id, now) {
   if (!mapReady) drawMap(); homeDive = false; homeWarm(id); hotId = null; const all = id === 'all';
   if (trip && !now && (trip.zoom || all)) { trip.next = id; return; }      // đang bay dở: tới nơi rồi đi tiếp ngay
@@ -1323,7 +1322,7 @@ function homeShow(id, now) {
 // Lùi từ một nơi ra toàn hệ, hoặc từ toàn hệ bay vào một nơi. Tâm nhìn dời theo đúng tỉ lệ zoom nên nơi đó không trượt khỏi khung hình
 function zoomTrip(id) {
   const all = id === 'all'; if (all && !S.mZ) return; if (!all) { homeCut(id); for (const p of PL) mb[p].visible = homeSee(p); }
-  mv = null; pushX = pushY = 0; trip = { zoom: 1, all, t: 0, from: target.clone(), p0: mb[S.mZ].position.clone(), a: Math.log(S.mD), az: S.mAz, az1: all ? S.mAz + wrap(wideAz() - S.mAz) : S.mAz + wrap(homeAim(id)[0] - S.mAz), el: S.mEl, ro: roll, k: allK };
+  camNorm(); mv = null; push = [0, 0]; trip = { zoom: 1, all, t: 0, from: target.clone(), p0: mb[S.mZ].position.clone(), a: Math.log(S.mD), az: S.mAz, az1: all ? S.mAz + wrap(wideAz() - S.mAz) : S.mAz + wrap(homeAim(id)[0] - S.mAz), el: S.mEl, ro: roll, k: allK };
 }
 function zoomCam() {
   const q = trip, p = mb[S.mZ].position, k = q.t < .5 ? 4 * q.t ** 3 : 1 - (2 - 2 * q.t) ** 3 / 2, D0 = Math.exp(q.a), D1 = q.all ? homeWide() : homeFit(S.mZ); S.mD = Math.exp(q.a + (Math.log(D1) - q.a) * k);
@@ -1334,13 +1333,47 @@ function zoomCam() {
 }
 // Góc nhìn toàn hệ: đứng đối diện nhóm hành tinh khổng lồ qua Mặt Trời, để chúng ở xa và quay mặt sáng về phía mình
 const wideAz = () => { const m = new THREE.Vector3(); for (const id of ['jupiter', 'saturn', 'uranus', 'neptune']) m.add(mb[id].position.clone().normalize()); return Math.atan2(-m.x, -m.z) / D - 20; };
-// Kéo để xoay nơi đang xem, thả ra thì trôi thêm một chút
-let pushX = 0, pushY = 0, holding = false;
-function homeDrag(dx, dy, state) {
-  holding = state !== 'up'; if (state === 'down') { pushX = pushY = 0; return; } if (state === 'up') return;
-  const k = 150 / Math.min(innerWidth, innerHeight); homeTurn(-dx * k, dy * k); pushX = pushX * .6 - dx * k * 60 * .4; pushY = pushY * .6 + dy * k * 60 * .4;
+// Kéo để xoay nơi đang xem, kiểu Google Earth: chỗ dưới con trỏ đi theo tay. Kéo ngang thì quay quanh trục (spinX, độ), kéo dọc thì ngả cực lại gần hay ra xa (tipQ), nên hướng bắc trên màn hình không lệch.
+// Tới gần cực thì chuyển dần sang lăn tự do theo tay, nên kéo qua cực rồi đi tiếp được. Hành tinh tự xoay còn máy quay và nắng đứng yên, xoay kiểu gì mặt đang xem cũng sáng.
+// Chuột phải hoặc hai ngón (round) thì máy quay bay vòng quanh, xem được mọi phía kể cả mặt đêm; Toàn hệ thì kéo kiểu nào cũng là bay vòng quanh. push: tốc độ còn trôi sau khi thả tay, điểm ảnh mỗi giây, at: chỗ thả tay
+let push = [0, 0], at = [0, 0], round = false, holding = false, spinX = 0, spinId = null, dragT = 0; const tipQ = new THREE.Quaternion();
+function homeDrag(dx, dy, state, x, y, orbit) {
+  const now = performance.now(); holding = state !== 'up';
+  if (state === 'down') { push = [0, 0]; dragT = now; return; }
+  if (state === 'up') { if (now - dragT > 70) push = [0, 0]; return; }      // dừng tay rồi mới thả thì không trôi
+  if (round !== !!orbit) { round = !!orbit; push = [0, 0]; }
+  const dt = clamp((now - dragT) / 1000, .004, .05); dragT = now; at = [x, y]; homeTurn(dx, dy); push = push.map((p, i) => p + (clamp([dx, dy][i] / dt, -2500, 2500) - p) * .4);
 }
-function homeTurn(a, e) { if (trip || homeDive) return; if (mv) { mv.az += a; mv.el = clamp(mv.el + e, -80 - Math.min(0, mv.del), 80 - Math.max(0, mv.del)); } else { S.mAz += a; S.mEl = clamp(S.mEl + e, S.mZ ? -80 : 6, 80); } }
+function homeTurn(dx, dy) {
+  const id = S.mZ; if (id && !round) { spinId = id; const [spin, q] = roll3(id, mcam.quaternion, dx, dy, ...at); spinX += spin; tipQ.premultiply(q); return; }
+  if (trip || homeDive) return; if (mv) { S.mAz = mv.az + mv.daz; S.mEl = mv.el + mv.del; mv = null; }
+  const k = (innerWidth < 700 ? 300 : 500) / innerWidth; if (!id) { S.mAz -= dx * k * (Math.cos(S.mEl * D) < 0 ? -1 : 1); S.mEl = wrap(S.mEl + dy * k); return; }
+  // Bay vòng quanh: tính xem hành tinh phải quay thế nào để đi theo tay, rồi cho máy quay đi ngược lại đúng như thế. Nhân nhanh lên để một lần kéo ngang màn hình là hơn một vòng
+  const cam = camQ(), g = k * D * discR(id), [spin, q] = roll3(id, cam, dx * g, dy * g), axis = new THREE.Vector3(0, 1, 0).applyQuaternion(mb[id].quaternion); camSet(cam.premultiply(q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis, spin * D)).invert()));
+}
+const discR = id => mb[id].s0.x * 1.207 * innerHeight / S.mD / (innerWidth < 700 ? 1.35 : 1);      // bán kính trên màn hình, điểm ảnh
+// Hướng máy quay viết bằng góc mAz, mEl, roll, và ngược lại
+function camQ() { const a = S.mAz * D, e = S.mEl * D, x = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)), z = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, z.clone().cross(x), z)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll * D)); }
+function camSet(q) {
+  const z = new THREE.Vector3(0, 0, 1).applyQuaternion(q), y = new THREE.Vector3(0, 1, 0).applyQuaternion(q), a = Math.atan2(z.x, z.z), x = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+  S.mAz += wrap(a / D - S.mAz); S.mEl = Math.asin(clamp(z.y, -1, 1)) / D; roll = Math.atan2(-y.dot(x), y.dot(z.clone().cross(x))) / D;
+}
+// Hành tinh phải quay thế nào để điểm (x, y) trên mặt nó đi theo (dx, dy): [độ quay quanh trục, phép lăn thêm]. Không cho x, y thì lấy điểm giữa. n: trục nhìn từ máy quay cam (x sang phải, y lên, z về phía người xem), up: hướng của trục trên màn hình
+function roll3(id, cam, dx, dy, x, y) {
+  const b = mb[id], r = discR(id), n = new THREE.Vector3(0, 1, 0).applyQuaternion(b.quaternion).applyQuaternion(cam.clone().invert()), h = Math.hypot(n.x, n.y), up = h > .001 ? [n.x / h, n.y / h] : [0, 1]; let px = 0, py = 0;
+  if (x != null) { const c = tmpS.copy(b.position).project(mcam); px = (x - (c.x + 1) / 2 * innerWidth) / r; py = ((1 - c.y) / 2 * innerHeight - y) / r; const l = Math.hypot(px, py); if (l > .85) { px *= .85 / l; py *= .85 / l; } } const pz = Math.sqrt(1 - px * px - py * py);
+  const ux = dx / r, uy = -dy / r, along = ux * up[0] + uy * up[1], cross = ux * up[1] - uy * up[0], sx = ux - along * up[0], sy = uy - along * up[1], vx = n.y * pz - n.z * py, vy = n.z * px - n.x * pz, own = smooth(.2, .5, h);      // own: 1 là quay quanh trục thật, 0 là lăn tự do
+  const free = (1 - own) * cross, wx = -up[1] * along + up[0] * free, wy = up[0] * along + up[1] * free, w = Math.hypot(wx, wy), q = new THREE.Quaternion(); if (w > 1e-7) q.setFromAxisAngle(new THREE.Vector3(wx / w, wy / w, 0).applyQuaternion(cam), w / pz);
+  return [own * (sx * vx + sy * vy) / Math.max(vx * vx + vy * vy, .3) / D, q];
+}
+// Đang nhìn từ phía bên kia cực thì ghi lại cùng góc nhìn đó theo cách thường, để các chuyển cảnh khác hiểu được
+function camNorm() { S.mEl = wrap(S.mEl); if (Math.abs(S.mEl) > 90) { S.mAz += 180; S.mEl = Math.sign(S.mEl) * 180 - S.mEl; roll = wrap(roll + 180); } }
+function spinBody(dt) {
+  if (!spinId) return; const q = mb[spinId].quaternion;
+  if (!S.home) { const k = Math.exp(-3 * dt); spinX = wrap(spinX) * k; tipQ.slerp(tmpQ.identity(), 1 - k); if (Math.abs(spinX) < .05 && tipQ.w > .99999) { spinReset(); return; } }
+  q.multiply(tmpQ.setFromAxisAngle(YUP, spinX * D)).premultiply(tipQ);
+}
+const spinReset = () => { spinX = 0; spinId = null; tipQ.identity(); };
 // Hành tinh nằm dưới con trỏ khi xem toàn hệ
 function homeHit(x, y) {
   if (!S.home || S.mZ || trip) return null; let best = null, bd = 1e9; const v = new THREE.Vector3();
@@ -1349,13 +1382,13 @@ function homeHit(x, y) {
 }
 function tripStep(dt) {
   const wide = S.home && (trip?.zoom ? trip.all : !S.mZ); spin = calm ? 0 : spin + ((wide && !trip ? 1 : 0) - spin) * Math.min(1, dt * (wide ? 1.6 : 7)); if (!S.home) roll = calm || Math.abs(roll) < .01 ? 0 : roll * Math.exp(-3 * dt); if (!S.home) allK = calm ? 0 : allK < .002 ? 0 : allK * Math.exp(-2.5 * dt);
-  if (S.home && !holding && (pushX || pushY)) { homeTurn(pushX * dt, pushY * dt); const f = Math.exp(-6 * dt); pushX *= f; pushY *= f; if (Math.abs(pushX) + Math.abs(pushY) < .3) pushX = pushY = 0; }
+  if (S.home && !holding && push.some(p => p)) { homeTurn(push[0] * dt, push[1] * dt); const f = Math.exp(-3.5 * dt); push = push.map(p => p * f); if (push.every(p => Math.abs(p) < 3)) push = [0, 0]; }
   if (S.home && !S.mZ && !trip && !mv && !calm && !holding) S.mAz += dt * .7;      // toàn hệ xoay rất chậm
   if (trip?.zoom) { const q = trip; q.t = Math.min(1, q.t + dt * (q.next ? 2.2 : 1) / ZOOM); allK = q.k + ((q.all ? 1 : 0) - q.k) * (q.all ? smooth(.4, .95, q.t) : smooth(.05, .6, q.t)); return; }
   if (!trip) return; const q = trip; q.t = Math.min(1, q.t + dt / (q.out ? TRIP.out : TRIP.in));
   if (q.out) {
     const k = q.t * q.t; shiftY = q.y + (q.dir * TRIP.y - q.y) * k; S.mAz = q.az - TRIP.az * k; S.mD = Math.exp(q.d + TRIP.far * k); if (q.t < 1) return;
-    const a = S.mAz; homeCut(q.id); [q.az, q.el2] = homeAim(q.id); q.out = false; q.t = 0; skyA += wrap(q.az + TRIP.az - a) * D;
+    const a = S.mAz; homeCut(q.id); [q.az, q.el2] = homeAim(q.id); q.el = q.el2 + clamp(wrap(q.el - q.el2), -25, 25); q.ro = homeRoll(q.id) + clamp(wrap(q.ro - homeRoll(q.id)), -35, 35); q.out = false; q.t = 0; skyA += wrap(q.az + TRIP.az - a) * D;
   }
   const r = (1 - q.t) ** 3; shiftY = -q.dir * TRIP.y * r; S.mAz = q.az + TRIP.az * r; S.mEl = q.el2 + (q.el - q.el2) * r; roll = homeRoll(q.id) + (q.ro - homeRoll(q.id)) * r; S.mD = homeFit(q.id) * Math.exp(TRIP.far * r); if (q.t >= 1) { trip = null; if (q.next) homeShow(q.next); }
 }
@@ -1365,7 +1398,7 @@ function homeWarm(id) { if (id === 'all') return; sharpen(id, true); if (BODY[id
 // Bấm hạ cánh: máy quay lao thẳng xuống, màn "Đang hạ cánh" phủ lên giữa chừng
 function dive(id) { homeDive = true; mv = { t: 0, d: 1.5, from: target.clone(), a: Math.log(S.mD), b: Math.log(mb[id].scale.x * 1.12), az: S.mAz, daz: 14, el: S.mEl, del: 0 }; }
 let homeOff = 0, homeDive = false, tiltX = 0, tiltY = 0; const tilt = { x: 0, y: 0 };      // homeOff: 1 là hành tinh lệch sang bên, 0 là ở giữa; tilt: rê chuột thì góc nhìn nghiêng nhẹ theo
-if (!calm) addEventListener('pointermove', e => { if (S.home && e.pointerType === 'mouse') { tilt.x = e.clientX / innerWidth * 2 - 1; tilt.y = e.clientY / innerHeight * 2 - 1; } });
+if (!calm) addEventListener('pointermove', e => { if (S.home && !holding && e.pointerType === 'mouse') { tilt.x = e.clientX / innerWidth * 2 - 1; tilt.y = e.clientY / innerHeight * 2 - 1; } });
 // Đẩy nơi đang xem lên hoặc xuống shiftY lần chiều cao màn hình. Hành tinh mẹ ở xa hơn nên phải đẩy thêm, không thì nó hiện ra đột ngột lúc đổi cảnh
 function shiftCam(e, a, dist) {
   const c = Math.cos(roll * D), s = Math.sin(roll * D), up = tmpS.set(-Math.sin(e) * Math.sin(a) * c - Math.cos(a) * s, Math.cos(e) * c, -Math.sin(e) * Math.cos(a) * c + Math.sin(a) * s), k = shiftY * 2 * Math.tan(mcam.fov * D / 2), par = BODY[S.mZ]?.par;
@@ -1451,21 +1484,21 @@ function buildMap() {
 }
 let mapT = 0;
 function drawMap() {
-  if (!mapReady) buildMap(); const now = performance.now(), dt = Math.min(.1, (now - mapT) / 1000) || 0; mapT = now; tripStep(dt); { const s = S.home && S.mZ === 'saturn' ? 1 : 0; side = calm ? s : side + (s - side) * Math.min(1, dt * 4); } mb.sun.visible = mb.glow.visible = !trip || !!trip.zoom; { const k = trip?.zoom ? Math.max(.001, smooth(1.2, 5, mcam.position.length())) : 1; if (S.home) { mb.sun.scale.setScalar(mapR.sun * k); mb.glow.scale.setScalar(1.5 * k); } }      // lướt sát Mặt Trời thì thu nó nhỏ lại, không thì thành quả cầu méo che hết chữ
+  if (!mapReady) buildMap(); const now = performance.now(), dt = Math.min(.1, (now - mapT) / 1000) || 0; mapT = now; tripStep(dt); { const s = S.home && S.mZ === 'saturn' ? 1 : 0; side = calm ? s : side + (s - side) * Math.min(1, dt * 4); } mb.sun.visible = mb.glow.visible = !trip || !!trip.zoom; { const k = (trip?.zoom ? Math.max(.001, smooth(1.2, 5, mcam.position.length())) : 1) * (.35 + .65 * allK); if (S.home) { mb.sun.scale.setScalar(mapR.sun * k); mb.glow.scale.setScalar(1.5 * k); } }      // lướt sát Mặt Trời thì thu nó nhỏ lại, không thì thành quả cầu méo che hết chữ
   warp = S.home ? 1 : calm || warp < .002 ? 0 : warp * Math.exp(-2.5 * dt); if (!S.home && skyA) { skyA = wrap(skyA / D) * D * Math.exp(-3 * dt); if (Math.abs(skyA) < 1e-4) skyA = 0; }      // rời trang mở đầu thì nền sao xoay về đúng chỗ
   for (const id of PL) {
     const b = mb[id]; const real = toMap(E.pos[id]); warpV(b.position.copy(real)); homeSize(id, b); if (id === 'sun') { if (!S.home) mb.glow.scale.setScalar(5 * b.scale.x); continue; }
     b.material.uniforms.L.value.copy(b.position).negate().normalize(); b.material.uniforms.amb.value = BODY[id].craft ? 3 : BODY[id].comet && V.len(E.pos[id]) / AU < 5 ? .8 : .13; b.visible = shown(id) && homeSee(id); b.path.visible = b.visible && S.orbit; b.path.material.opacity = S.mAt ? (id === S.mAt ? .45 : .12) : id === S.mSel ? .95 : BODY[id].comet ? .16 : BODY[id].craft ? .4 : BODY[id].minor ? .24 : S.trail ? .26 : .5; if (warp) b.path.material.opacity *= 1 - warp; if (b.trail) b.trail(real, S.time, b.visible && S.trail && warp < 1, (S.mAt ? (id === S.mAt ? .6 : .2) : 1) * (1 - warp)); if (b.hpath) { b.hpath.visible = allK > 0; b.hpath.material.opacity = allK * (id === hotId ? .95 : .34); b.htrail(warpV(real.clone(), 1), S.time, allK > 0, allK); } if (b.tail) drawTail(id, b); if (BODY[id].ast && S.mZ === id && id !== 'apophis' && !b.ask) { b.ask = true; dressAsteroid(THREE, b, id); } if (b.glow) { drawGlow(b); drawCraft(id, b); const jd = E.t.tt + 2451545, i = b.times.findIndex(t => t > jd); b.path.geometry.setDrawRange(0, i < 0 ? Infinity : i); }
     turn(b, id, dt, S.time - spinT); if (id === 'earth') faceVN(b, dt);
   }
-  spinT = S.time; drawMoons(dt); drawBelt(); moveCam(dt);      // vệ tinh phải có vị trí mới trước khi máy quay bám theo
+  spinT = S.time; drawMoons(dt); spinBody(dt); drawBelt(); moveCam(dt);      // vệ tinh phải có vị trí mới trước khi máy quay bám theo
   for (const id in BELTS) { const u = BELTS[id].mat.uniforms; u.t.value = E.t.tt + 2451545 - 2461396.5; u.px.value = gl.getPixelRatio(); u.warp.value = warp; u.s.value = id === 'asteroids' && BSEE[S.mAt] && !S.home ? 3.4 : 2.2; u.k.value = S.home ? allK * .3 : !S.belt ? 0 : S.mZ === id ? .5 : S.mAt ? (id !== 'asteroids' ? .2 : BSEE[S.mAt] ? 1 : .45) : id === 'kuiper' ? .42 : clamp(4 / S.mD, .035, .6);      // nhìn xa thì các chấm chồng lên nhau, phải giảm sáng
   }
   const port = innerWidth < 700 ? 1.35 : 1, W = innerWidth, H = innerHeight, mix = (a, b) => a + (b - a) * homeOff; homeOff = calm ? +!!S.home : homeOff + ((S.home && !homeDive ? 1 : 0) - homeOff) * Math.min(1, dt * 3.5); if (homeOff < .001) homeOff = 0; tiltX += (tilt.x - tiltX) * Math.min(1, dt * 3); tiltY += (tilt.y - tiltY) * Math.min(1, dt * 3);
-  const e = (S.mEl + tiltY * 5 * homeOff) * D, a = (S.mAz - tiltX * 7 * homeOff) * D; mcam.near = Math.min(S.mD * .004, .3); mcam.far = 12000; mcam.aspect = innerWidth / innerHeight; if (shiftY) shiftCam(e, a, S.mD * port); mcam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(S.mD * port).add(target); mcam.lookAt(target); if (roll) mcam.rotateZ(roll * D); mcam.setViewOffset(innerWidth, innerHeight, mix(S.wide || port > 1 ? 0 : 60, port > 1 ? 0 : -W * (.25 + .055 * side)), mix(S.wide ? 0 : port > 1 ? H * .09 : 20, port > 1 ? H * .15 : H * .03), innerWidth, innerHeight); mcam.updateProjectionMatrix(); mcam.updateMatrixWorld(); mb.glow.quaternion.copy(mcam.quaternion);
+  const e = (S.mEl + tiltY * 5 * homeOff) * D, a = (S.mAz - tiltX * 7 * homeOff) * D; mcam.near = Math.min(S.mD * .004, .3); mcam.far = 12000; mcam.aspect = innerWidth / innerHeight; if (shiftY) shiftCam(e, a, S.mD * port); mcam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(S.mD * port).add(target); mcam.up.set(-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)); mcam.lookAt(target); if (roll) mcam.rotateZ(roll * D); mcam.setViewOffset(innerWidth, innerHeight, mix(S.wide || port > 1 ? 0 : 60, port > 1 ? 0 : -W * (.25 + .055 * side)), mix(S.wide ? 0 : port > 1 ? H * .09 : 20, port > 1 ? H * .15 : H * .03), innerWidth, innerHeight); mcam.updateProjectionMatrix(); mcam.updateMatrixWorld(); mb.glow.quaternion.copy(mcam.quaternion);
   mb.stars.matrix.makeBasis(ecl([1, 0, 0]), ecl([0, 1, 0]), ecl([0, 0, 1])).scale(beltV.setScalar(50)).premultiply(tmpM.makeRotationY(skyA)).setPosition(mcam.position); mb.stars.matrixWorldNeedsUpdate = true; mb.smat.uniforms.px.value = gl.getPixelRatio(); mb.smat.uniforms.t.value = calm ? 0 : now / 1000 % 3600;
-  for (const id in THIN) { const b = mb[id], g = b.thin, u = g.material.uniforms; g.visible = homeSee(id); g.position.copy(b.position); g.scale.copy(b.scale); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame(id, E).n)); u.C.value.copy(b.position); u.r.value = b.scale.x; u.L.value.copy(b.material.uniforms.L.value); }
-  const r = mb.ring, s = mb.saturn; r.visible = homeSee('saturn'); r.position.copy(s.position); r.scale.copy(s.scale); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame('saturn', E).n)); Object.assign(r.material.uniforms.r, { value: s.scale.x }); r.material.uniforms.C.value.copy(s.position); r.material.uniforms.eye.value.copy(mcam.position); r.material.uniforms.L.value.copy(s.material.uniforms.L.value);
+  for (const id in THIN) { const b = mb[id], g = b.thin, u = g.material.uniforms; g.visible = homeSee(id); g.position.copy(b.position); g.scale.copy(b.scale); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame(id, E).n)); if (id === spinId) g.quaternion.premultiply(tipQ); u.C.value.copy(b.position); u.r.value = b.scale.x; u.L.value.copy(b.material.uniforms.L.value); }
+  const r = mb.ring, s = mb.saturn; r.visible = homeSee('saturn'); r.position.copy(s.position); r.scale.copy(s.scale); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame('saturn', E).n)); if (spinId === 'saturn') r.quaternion.premultiply(tipQ); Object.assign(r.material.uniforms.r, { value: s.scale.x }); r.material.uniforms.C.value.copy(s.position); r.material.uniforms.eye.value.copy(mcam.position); r.material.uniforms.L.value.copy(s.material.uniforms.L.value);
   gl.setClearColor(0x080605, 1); gl.clear(); gl.render(map, mcam);
   { const d = mb.sun.position.distanceTo(mcam.position), R = mb.sun.scale.x / d / Math.tan(mcam.fov * D / 2) / 2; glV.copy(mb.sun.position).project(mcam);
     // Hành tinh đang xem che Mặt Trời tới đâu thì ánh lóa giảm tới đó
@@ -1488,35 +1521,40 @@ function discAt(x, y) {
     if (v.z < 1 && z < bz && Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y) < R) { best = id; bz = z; }
   } return best;
 }
-let footH = 190; const tags = {}; for (const id of IDS) { const b = document.createElement('button'); b.textContent = tagName(id); if (BODY[id].comet) b.style.color = '#a9e3ea'; else if (BODY[id].minor) b.style.color = '#c3cad6'; b.onclick = e => pick(e.detail && S.view === 'map' && discAt(e.clientX, e.clientY) || id, true); b.tabIndex = -1; $('tags').append(b); tags[id] = b; }
+let footH = 190; const tags = {}; for (const id of IDS) { const b = document.createElement('button'); b.textContent = tagName(id); if (BODY[id].comet) b.style.color = '#a9e3ea'; else if (BODY[id].minor) b.style.color = '#c3cad6'; b.onclick = e => pick(e.detail && S.view === 'map' && discAt(e.clientX, e.clientY) || id, true); b.tabIndex = -1; b.className = 'off'; $('tags').append(b); tags[id] = b; }
+// Nhãn tên trôi theo từng phần nhỏ của điểm ảnh khi thiên thể đang chạy, dừng thời gian và đứng yên hẳn mới chỉnh về đúng điểm ảnh cho chữ nét. Ẩn hiện thì mờ dần
+const tagW = b => b.w ||= b.offsetWidth; document.fonts?.ready.then(() => { for (const b of $('tags').children) b.w = 0; });
+const tagOff = b => { if (b.show) { b.show = false; b.classList.add('off'); } };
+function tagPut(b, x, y) {
+  b.still = !S.play && Math.hypot(x - b.x, y - b.y) < .002 ? (b.still || 0) + 1 : 0; b.x = x; b.y = y; const sharp = b.still > 15, t = `translate(${sharp ? Math.round(x) : x.toFixed(2)}px,${sharp ? Math.round(y) : y.toFixed(2)}px)`;
+  if (t !== b.t) b.style.transform = b.t = t; if (!b.show) { b.show = true; b.classList.remove('off'); }
+}
 function drawTags() {
-  const W = innerWidth, H = innerHeight, mp = S.view === 'map', used = !mp && LZ.id ? [0, 24, 48, 72, 96, 120, 144, 168, 192].filter(y => y < LZ.d + 40).map(y => [LZ.x + LZ.d / 2, LZ.y + y, LZ.d]) : [], ids = mp ? [...inMap()].sort((a, b) => (b === S.mSel) - (a === S.mSel) || own(b) - own(a) || (S.mAt ? BODY[b].R - BODY[a].R : 0)) : Object.keys(L).sort((a, b) => (b === S.sel) - (a === S.sel) || L[b].ang - L[a].ang), v = new THREE.Vector3();
-  for (const id of IDS) tags[id].hidden = true; for (const id in BELTS) if (BELTS[id].tag) BELTS[id].tag.hidden = true; if (!S.tag) return;
+  const W = innerWidth, H = innerHeight, mp = S.view === 'map', used = !mp && LZ.id ? [0, 24, 48, 72, 96, 120, 144, 168, 192].filter(y => y < LZ.d + 40).map(y => [LZ.x + LZ.d / 2, LZ.y + y, LZ.d]) : [], ids = mp ? [...inMap()].sort((a, b) => (b === S.mSel) - (a === S.mSel) || own(b) - own(a) || !!tags[b].show - !!tags[a].show || (S.mAt ? BODY[b].R - BODY[a].R : 0)) : Object.keys(L).sort((a, b) => (b === S.sel) - (a === S.sel) || L[b].ang - L[a].ang), v = new THREE.Vector3();
+  const seen = new Set(), gone = () => { for (const b of $('tags').children) if (!seen.has(b)) tagOff(b); }; if (!S.tag) return gone();
   for (const id of ids) {
     let off = 14; if (mp) { v.copy(mb[id].position); off += (mb[id].mr || (BODY[id].craft ? 13 * pxSize(v) : mb[id].scale.x)) / mcam.position.distanceTo(v) * H * 1.207; v.project(mcam); if (v.z > 1) continue; } else { const l = L[id]; const z = L[S.sel]; if (l.alt < -.3 || z && id !== S.sel && l.ang > .3 * z.ang && z.ang / S.fov * H > 30 && Math.acos(clamp(V.dot(l.u, z.u), -1, 1)) / D < .7 * (l.ang + z.ang) || BODY[id].minor && id !== S.sel && !(l.tail > .05)) continue; v.set(...l.u).applyMatrix4(cam.matrixWorldInverse.clone().setPosition(0, 0, 0)); if (v.z > 0) continue; v.applyMatrix4(cam.projectionMatrix); off += (l.g || 1) * l.ang / S.fov * H / 2; }
     const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; if (x < 0 || x > W || y < 0 || y > H) continue; const ty = mp ? y + off : Math.min(y + off, Math.max(W < 641 ? H * .62 : H - footH - 34, y + 14));      // hình to quá thì nhãn dừng ngay trên thanh dưới
-    const w = tagName(id).length * 8 + 16; if (used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - ty) < 24)) continue; used.push([x, ty, w]); if (!mp && L[id].g > 1) used.push([x, y - 8, 50]);      // không để nhãn khác đè lên chỗ đang bị che
-    tags[id].hidden = false; tags[id].style.opacity = mp && !own(id) ? .65 : ''; tags[id].className = id === (mp ? S.mSel : S.sel) ? 'on' : ''; tags[id].style.transform = `translate(${Math.round(x - .25)}px,${Math.round(ty - .25)}px) translate(-50%,0)`;
+    // Nhãn đang hiện thì cho chạm nhẹ, đang ẩn thì phải thoáng hẳn mới hiện lại, để khỏi chớp tắt ở ranh giới
+    const b = tags[id], w = tagW(b), g = b.show ? -5 : 9; if (used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + g && Math.abs(u[1] - ty) < 24 + g / 2)) continue; used.push([x, ty, w]); if (!mp && L[id].g > 1) used.push([x, y - 8, 50]);      // không để nhãn khác đè lên chỗ đang bị che
+    seen.add(b); b.classList.toggle('on', id === (mp ? S.mSel : S.sel)); b.classList.toggle('low', mp && !own(id)); tagPut(b, x - w / 2, ty);
   }
   if (mp && S.belt) for (const id in BELTS) {                  // tên vành đai: thử phía gần máy quay trước, vướng nhãn khác thì dời dọc theo vành đai
-    if (S.mAt && (id !== 'asteroids' || !BSEE[S.mAt])) continue; const B = BELTS[id]; if (B.r * MAU / S.mD < .06) continue; const w = B.vi.length * 8 + 16, free = o => { beltSpot(id, v, o).project(mcam); x = (v.x + 1) / 2 * W; y = (1 - v.y) / 2 * H; return v.z < 1 && x > w / 2 && x < W - w / 2 && y > 60 && y < H - footH - 20 && !used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] + 12 - y) < 25); };
+    if (S.mAt && (id !== 'asteroids' || !BSEE[S.mAt])) continue; const B = BELTS[id]; if (B.r * MAU / S.mD < .06) continue; const w = tagW(B.tag), free = o => { beltSpot(id, v, o).project(mcam); x = (v.x + 1) / 2 * W; y = (1 - v.y) / 2 * H; return v.z < 1 && x > w / 2 && x < W - w / 2 && y > 60 && y < H - footH - 20 && !used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] + 12 - y) < 25); };
     let x, y, ok = free(B.off || 0); for (let k = 0; !ok && k < (B.lead ? 1 : 60); k++) { const o = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6; if (ok = free(o)) B.off = o; } if (!ok) continue;
-    used.push([x, y - 12, w]); B.tag.hidden = false; B.tag.style.color = B.col; B.tag.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+    B.at = B.tag.show ? B.at + ((B.off || 0) - B.at) * .08 : B.off || 0; free(B.at); used.push([x, y - 12, w]); seen.add(B.tag); B.tag.style.color = B.col; tagPut(B.tag, x - w / 2, y - 12);
   }
+  gone();
 }
 let chips = '';
 function drawList() {
   const ids = Object.keys(L).filter(i => L[i].ang > .00001 || BODY[i].eng || BODY[i].minor).sort((a, b) => L[b].ang - L[a].ang).sort((a, b) => (b === 'sun') - (a === 'sun') || (BODY[a].minor || 0) - (BODY[b].minor || 0)).filter(i => BODY[i].eng || BODY[i].minor || i === 'sun' || BODY[i].par === S.at || BODY[i].par === BODY[S.at].par || L[i].ang > .002);
-  const k = ids.map(i => i + (L[i].alt < 0)).join() + S.sel; if (k === chips) return; chips = k; const x = $('list').scrollLeft;
-  $('list').replaceChildren(...ids.map(i => { const b = document.createElement('button'); b.textContent = BODY[i].vi; b.className = (L[i].alt < 0 ? 'low ' : '') + (i === S.sel ? 'on' : ''); if (L[i].alt < 0) b.title = 'Đang ở dưới chân trời'; b.onclick = () => pick(i, true); return b; })); $('list').scrollLeft = x; listEdge();
+  const k = ids.map(i => i + (L[i].alt < 0)).join() + S.sel; if (k === chips) return; chips = k; const box = $('list'), y = box.scrollTop, had = box.contains(document.activeElement), el = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; };
+  const item = i => { const b = el('button', BODY[i].vi), low = L[i].alt < 0; b.style.setProperty('--c', BODY[i].col); b.className = (low ? 'low ' : '') + (i === S.sel ? 'on' : ''); b.onclick = () => { pick(i, true); picker(false); }; return b; };
+  const up = ids.filter(i => L[i].alt >= 0), low = ids.filter(i => L[i].alt < 0); box.replaceChildren(...up.length ? [el('h3', 'Đang ở trên trời'), ...up.map(item)] : [], ...low.length ? [el('h3', 'Dưới chân trời'), ...low.map(item)] : []); box.scrollTop = y; if (had) box.querySelector('.on')?.focus();
 }
-// Hàng tên thiên thể: kéo bằng chuột hoặc lăn chuột để xem phần bị khuất, mép mờ đi nếu còn tên phía đó
-function listEdge() { const l = $('list'), m = l.scrollWidth - l.clientWidth; l.style.setProperty('--l', l.scrollLeft > 2 ? '36px' : '0px'); l.style.setProperty('--r', l.scrollLeft < m - 2 ? '36px' : '0px'); }
-{ const l = $('list'); let x0 = null, s0 = 0, drag = false; l.addEventListener('scroll', listEdge); addEventListener('resize', listEdge);
-  l.addEventListener('wheel', e => { if (l.scrollWidth <= l.clientWidth) return; e.preventDefault(); l.scrollLeft += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 30 : 1); }, { passive: false });
-  l.addEventListener('pointerdown', e => { drag = false; if (e.pointerType === 'mouse' && e.button === 0) { x0 = e.clientX; s0 = l.scrollLeft; } });
-  addEventListener('pointermove', e => { if (x0 === null) return; if (!e.buttons) { x0 = null; return; } if (Math.abs(e.clientX - x0) > 5) drag = true; if (drag) l.scrollLeft = s0 - (e.clientX - x0); });
-  addEventListener('pointerup', () => { x0 = null; setTimeout(() => drag = false); }); l.addEventListener('click', e => { if (drag) { e.preventDefault(); e.stopPropagation(); } }, true); }      // vừa kéo xong thì không tính là bấm
+// Bấm vào tên trên thẻ thì xổ danh sách để chọn thiên thể khác
+const picker = v => { v &&= S.view === 'land'; $('card').classList.toggle('pick', v); $('cN').setAttribute('aria-expanded', v); if (v) $('list').querySelector('.on')?.scrollIntoView({ block: 'center' }); };
 const rows = a => a.map(([k, v, c]) => `<dt class="${c || ''}">${k}</dt><dd class="${c || ''}">${v}</dd>`).join('');
 function minorRows(id) {
   const o = Eph.minorOrbit(id, E.t.tt + 2451545), day = new Date((o.next - 2440587.5) * 864e5), y = day.getFullYear();
@@ -1529,9 +1567,27 @@ function craftRows(id) {
 const heat = makeTemp({ Eph, BODY, V, AU }), heatRow = id => { const t = heat.whole(id, SITE[id], S.time, E); return t ? [t] : []; };
 let cardAt = '';
 let noCard = null;      // sự kiện chỉ ngắm trời thì không hiện bảng thông tin
+const wind = az => ['Bắc', 'Đông bắc', 'Đông', 'Đông nam', 'Nam', 'Tây nam', 'Tây', 'Tây bắc'][Math.round(((az % 360) + 360) % 360 / 45) % 8];
+// So kích thước nhìn trên trời: bên trái là Mặt Trời nhìn từ Trái Đất, bên phải là thứ đang chọn nhìn từ đây, cùng một tỉ lệ.
+// Ảnh chụp từ chính Bản đồ hệ, gộp trong textures/discs.webp: 8 ô một hàng, ô 128 px. DISCX: ảnh rộng hơn quả cầu bao nhiêu lần (Sao Thổ có vành, tiểu hành tinh méo)
+const DISC = 'sun mercury venus earth moon mars jupiter saturn uranus neptune pluto io europa ganymede callisto mimas enceladus tethys dione rhea titan iapetus miranda ariel umbriel titania oberon triton proteus charon phobos deimos ceres haumea makemake eris vesta eros itokawa bennu apophis'.split(' '), DISCX = { saturn: 3, haumea: 1.31, vesta: 1.31, eros: 1.75, itokawa: 1.31, bennu: 1.31 }; let sizeKey = '';
+function disc(id, x, y, r) {
+  const i = DISC.indexOf(id); if (i < 0 || r < 1.6) return `<circle cx="${x}" cy="${y}" r="${Math.max(r, 1.1)}" fill="${BODY[id].col}"/>`; const h = r * (DISCX[id] || 1.231);
+  return `<svg x="${x - h}" y="${y - h}" width="${2 * h}" height="${2 * h}" viewBox="${i % 8 * 128} ${(i >> 3) * 128} 128 128"><image href="textures/discs.webp" width="1024" height="768"/></svg>`;
+}
+function drawSize(id, l, r) {
+  const s = $('cS'), sun = id === 'sun', same = sun && S.at === 'earth'; if (same) { s.style.display = 'none'; return; }
+  const k = phase(id), dx = wrap(L.sun.az - l.az) * Math.cos(l.alt * D), turn = Math.round(Math.atan2(l.alt - L.sun.alt, dx) / D / 3) * 3, w = s.clientWidth || 230, key = [id, S.at, w, r.toPrecision(3), k.toFixed(2), turn].join(); if (key === sizeKey) return; sizeKey = key;
+  const h = 122, max = id === 'saturn' ? 17 : 30, f = max / Math.max(1, r), a = Math.max(f, .6), b = Math.max(f * r, .5), cy = 38, x1 = w * .25, x2 = w * .75, here = BODY[S.at].vi, t = r >= 1.05 ? r : 1 / r, n = num(t, t < 10 ? 1 : 0).replace(',0', '');
+  // Phần tối của thiên thể, quay theo hướng Mặt Trời thật trên trời
+  const dark = !sun && !DISCX[id] && b > 3 && k < .985 ? `<path transform="translate(${x2} ${cy}) rotate(${turn})" d="M0 ${-b}A${b} ${b} 0 0 0 0 ${b}A${Math.abs(2 * k - 1) * b} ${b} 0 0 ${k > .5 ? 1 : 0} 0 ${-b}" fill="rgba(9,10,13,.86)"/>` : '';
+  const say = (sun ? ['Trông to gấp ' + n + ' lần ở Trái Đất', 'Trông nhỏ hơn ở Trái Đất ' + n + ' lần', 'Trông to như ở Trái Đất'] : ['Trông to gấp ' + n + ' lần Mặt Trời', 'Trông nhỏ hơn Mặt Trời ' + n + ' lần', 'Trông to bằng Mặt Trời'])[r >= 1.05 ? 0 : r >= .95 ? 2 : 1];
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.innerHTML = disc('sun', x1, cy, a) + disc(id, x2, cy, b) + dark + `<text x="${x1}" y="88" text-anchor="middle">${sun ? 'Từ Trái Đất' : 'Mặt Trời'}</text><text x="${x2}" y="88" text-anchor="middle">${sun ? 'Từ ' + here : BODY[id].vi}</text><text class="b" x="${w / 2}" y="114" text-anchor="middle">${say}</text>`;
+  s.setAttribute('aria-label', BODY[id].vi + '. ' + say + (sun ? '' : ' nhìn từ Trái Đất'));
+}
 function drawCard() {
-  $('card').style.display = S.view === 'land' && noCard === S.sel ? 'none' : '';
-  const map = S.view === 'map', id = map ? S.mSel : S.sel; $('zOut').hidden = map; $('zIn').hidden = map || !!BODY[id].craft; { const h = !map && !!L[id] && hid(id); $('zIn').disabled = h; $('zIn').title = h ? 'Đang bị mặt đất che, chưa nhìn thấy được' : ''; } $('zOut').style.gridColumn = BODY[id].craft ? '1 / -1' : ''; $('cS').style.display = map || BODY[id].craft ? 'none' : '';
+  $('card').style.display = !S.info || noCard === (S.view === 'map' ? S.mSel : S.sel) ? 'none' : '';
+  const map = S.view === 'map', id = map ? S.mSel : S.sel; const near = S.view === 'land' && S.fov < 24; $('zOut').hidden = map || !near; $('zIn').hidden = map || near || !!BODY[id].craft; $('card').classList.toggle('map', map); { const h = !map && !!L[id] && hid(id); $('zIn').disabled = h; $('zIn').title = h ? 'Đang bị mặt đất che, chưa nhìn thấy được' : ''; } $('cS').style.display = map || BODY[id].craft ? 'none' : '';
   $('cN').textContent = BODY[id].vi;
   if (map) {
     const B = BELTS[id]; if (B) { const a = B.data && B.i != null && S.mZ === id ? B.data[B.i * 6] : 0; $('cT').textContent = B.note; $('cD').innerHTML = rows([['Số vật được vẽ', num((B.data?.length || 0) / 6)], ['Cách Mặt Trời', B.span], ...(a ? [['Vật ở giữa màn hình', num(mb[id].position.length() / MAU, 2) + ' AU'], ['Một vòng', num(a ** 1.5, a < 10 ? 1 : 0) + ' năm']] : [])]); }
@@ -1543,17 +1599,17 @@ function drawCard() {
   }
   if (cardAt !== 'l') { cardAt = 'l'; $('cB').querySelectorAll('.go').forEach(b => b.remove()); $('cB').style.gridTemplateColumns = ''; }
   const l = L[id], r = l.ang / SUN_E, low = l.alt < 0;
-  $('cT').textContent = 'nhìn từ ' + BODY[S.at].vi + (low ? ', đang ở dưới chân trời' : hid(id) ? ', đang bị núi che' : '');
-  $('cD').innerHTML = rows([...(BODY[id].craft ? craftRows(id) : [['Góc nhìn', angTxt(l.ang)], ...heatRow(id)]), ['Khoảng cách', dKm(l.d)], ['Độ cao', num(l.alt, 1) + '°', 'x'], ['Phương vị', num(l.az, 1) + '°', 'x'], ...(id === 'sun' ? [['Độ rọi', (x => x > .1 ? num(x * 100) + '%' : '1/' + num(1 / x))((AU / l.d) ** 2) + ' Trái Đất']] : BODY[id].comet || BODY[id].craft ? [] : [['Phần được sáng', num(phase(id) * 100) + '%']]), ...(BODY[id].minor ? [['Mắt thường', l.mag > 6 ? 'không thấy' : BODY[id].comet ? 'có thể thấy' : 'thấy được']] : [])]);
-  const w = $('cS').clientWidth || 240, h = $('cS').clientHeight || 104, big = Math.max(1, r), R0 = Math.min(26, (h - 26) / 2) / Math.min(big, 40) * (big > 1 ? 1 : 1), mx = (h - 26) / 2, a = big > 1 ? Math.max(mx / big, .6) : Math.min(26, mx), b = big > 1 ? mx : Math.max(a * r, .35), cy = mx + 1;
-  $('cS').innerHTML = `<circle cx="${w * .24}" cy="${cy}" r="${a}" fill="#fff1d6"/><circle cx="${w * .74}" cy="${cy}" r="${b}" fill="${BODY[id].col}"/><text x="${w * .24}" y="${h - 4}" text-anchor="middle">${w < 160 ? 'Từ TĐ' : 'Từ Trái Đất'}</text><text x="${w * .74}" y="${h - 4}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${ratio(r)}</text>`;
-  $('cS').setAttribute('aria-label', `${BODY[id].vi} to ${ratio(r)} so với Mặt Trời nhìn từ Trái Đất`);
+  $('cT').textContent = (low ? 'Dưới chân trời' : hid(id) ? 'Bị núi che' : 'Cao ' + num(l.alt) + '°') + ' · cách ' + dKm(l.d);
+  $('cD').innerHTML = rows([...(BODY[id].craft ? craftRows(id) : [['Bề rộng trên trời', angTxt(l.ang)], ...heatRow(id)]), ['Hướng', wind(l.az) + ' (' + num(l.az) + '°)'], ...(id === 'sun' ? [['Độ nắng', (x => x > .1 ? num(x * 100) + '%' : '1/' + num(1 / x))((AU / l.d) ** 2) + ' Trái Đất']] : BODY[id].comet || BODY[id].craft ? [] : [['Phần được sáng', num(phase(id) * 100) + '%']]), ...(near ? [['Đang phóng to', num(60 / S.fov, S.fov > 6 ? 1 : 0) + ' lần']] : []), ...(BODY[id].minor ? [['Mắt thường', l.mag > 6 ? 'không thấy' : BODY[id].comet ? 'có thể thấy' : 'thấy được']] : [])]);
+  drawSize(id, l, r);
 }
 
 /* ---------- Điều khiển ---------- */
 let tw = null; const FMIN = .002, FMAX = 95, wrap = x => ((x + 540) % 360 + 360) % 360 - 180;
 function glide(az, alt, fov, done) { tw = { t: 0, a: S.az, da: wrap(az - S.az), b: S.alt, db: alt - S.alt, f: Math.log(S.fov), df: Math.log(fov) - Math.log(S.fov), done }; if (calm) tw.t = .999; }
+// noCard: thiên thể đang được đóng thẻ. Bấm vào thiên thể nào đó thì thẻ hiện lại
 function pick(id, turn) {
+  noCard = null;
   if (S.view === 'map') { const t = performance.now(); if (t - clickT > 450 && id !== S.mZ) { clickT = t; focus(id); } return; }      // bỏ qua lần bấm thứ hai của bấm đúp, tránh trúng vật khác
   if (!L[id]) return; S.sel = id; const l = L[id]; if (turn) { S.lock = false; glide(l.az, clamp(l.alt, 3, 88), clamp(S.fov, 25, 60), () => S.lock = false); }
 }
@@ -1562,7 +1618,9 @@ $('zIn').onclick = () => { const l = L[S.sel]; if (hid(S.sel)) return; S.lock = 
 $('zOut').onclick = () => { S.lock = false; if (S.dist < 1.5) S.dist = 8.5; const l = L[S.sel]; glide(l.alt < 0 ? S.az : l.az, Math.max(clamp(l.alt * .6, 4, 40), l.alt - 13), 60); };      // vật đang chọn luôn nằm trong khung hình
 $('lens').onclick = () => { if (!LZ.id) return; S.sel = LZ.id; $('zIn').click(); };
 const toggle = (k, b) => { S[k] = !S[k]; $(b).setAttribute('aria-pressed', S[k]); };
-$('bTag').onclick = () => toggle('tag', 'bTag'); $('bMan').onclick = () => swap(); $('bCld').onclick = () => toggle('cld', 'bCld'); $('bOrbit').onclick = () => toggle('orbit', 'bOrbit'); $('bTrail').onclick = () => toggle('trail', 'bTrail'); $('bBelt').onclick = () => { toggle('belt', 'bBelt'); if (!S.belt && BELTS[S.mZ]) focus(null); else ui(); }; $('bDwarf').onclick = () => toggle('dwarf', 'bDwarf'); $('bAst').onclick = () => toggle('ast', 'bAst'); $('bCraft').onclick = () => toggle('craft', 'bCraft'); $('bComet').onclick = () => toggle('comet', 'bComet'); $('bAir').onclick = () => toggle('air', 'bAir');
+$('bTag').onclick = () => toggle('tag', 'bTag'); $('bCard').onclick = () => { noCard = null; toggle('info', 'bCard'); };
+$('cX').onclick = () => { noCard = S.view === 'map' ? S.mSel : S.sel; picker(false); drawCard(); hint('card', 'Đã đóng thẻ.', matchMedia('(pointer:coarse)').matches || S.view === 'map' ? 'Bấm vào một thiên thể để xem lại.' : 'Bấm vào một thiên thể hoặc phím T để xem lại.'); };
+ $('bMan').onclick = () => swap(); $('bCld').onclick = () => toggle('cld', 'bCld'); $('bOrbit').onclick = () => toggle('orbit', 'bOrbit'); $('bTrail').onclick = () => toggle('trail', 'bTrail'); $('bBelt').onclick = () => { toggle('belt', 'bBelt'); if (!S.belt && BELTS[S.mZ]) focus(null); else ui(); }; $('bDwarf').onclick = () => toggle('dwarf', 'bDwarf'); $('bAst').onclick = () => toggle('ast', 'bAst'); $('bCraft').onclick = () => toggle('craft', 'bCraft'); $('bComet').onclick = () => toggle('comet', 'bComet'); $('bAir').onclick = () => toggle('air', 'bAir');
 const ptr = new Map(); let pin = 0, moved = 0;
 // Xoay góc nhìn trên mặt đất. Chuột chỉ cộng vào phần còn phải xoay (lookX, lookY, tính bằng độ), mỗi khung hình xoay dần một ít cho mượt
 // zq: phần còn phải phóng, cũng chia dần ra các khung hình
@@ -1612,7 +1670,7 @@ cv.onwheel = e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120)
 cv.onkeydown = e => { if (e.key.startsWith('Arrow') && (S.view === 'map' || canWalk())) return; const k = S.fov * .06, m = { ArrowLeft: () => S.az -= k, ArrowRight: () => S.az += k, ArrowUp: () => S.alt = Math.min(89, S.alt + k), ArrowDown: () => S.alt = Math.max(-89, S.alt - k), '+': () => zoom(.85), '=': () => zoom(.85), '-': () => zoom(1.18), ' ': () => canWalk() || $('play').click() }[e.key]; if (m) { e.preventDefault(); if (e.key.startsWith('Arrow')) S.lock = false; m(); } };
 
 // Thời gian
-const setPlay = p => { S.play = p; $('play').textContent = p ? 'Dừng' : 'Chạy'; $('play').setAttribute('aria-pressed', p); };
+const setPlay = p => { S.play = p; $('play').title = (p ? 'Dừng thời gian' : 'Cho thời gian chạy') + ' (phím P)'; $('play').setAttribute('aria-label', p ? 'Dừng' : 'Chạy'); $('play').setAttribute('aria-pressed', p); };
 $('play').onclick = () => setPlay(!S.play); $('now').onclick = () => { S.time = Date.now(); $('rate').value = '1'; setPlay(true); };
 const span = h => { const m = Math.round(h * 60), d = h / 24; return h < 48 ? (m / 60 | 0) + ' giờ' + (m % 60 ? ' ' + m % 60 + ' phút' : '') : num(d, d < 10 ? 2 : d < 100 ? 1 : 0) + ' ngày Trái Đất'; };      // khoảng thời gian, h: giờ Trái Đất
 const clock = f => { const m = Math.floor(f * 1440) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };      // giờ địa phương: chia một ngày của nơi đó thành 24 phần, 12:00 là giữa trưa
@@ -1632,10 +1690,19 @@ function find(kind) {
   } return best;
 }
 function sunTo(kind, turn = true) {
-  const t = find(kind); if (t == null) { $('note').textContent = 'Vào thời điểm này, Mặt Trời ở đây không mọc hoặc lặn trong một ngày (mùa dài như ở vùng cực).'; $('note').style.color = 'var(--hot)'; return false; }
+  const t = find(kind); if (t == null) { say('Mặt Trời không mọc hoặc lặn.', 'Lúc này nơi đây đang ở mùa dài, như ở vùng cực.', { ms: 6000 }); return false; }
   S.time = t; calc(); if (turn && kind !== 'night' && kind !== 'noon') { S.sel = 'sun'; glide(L.sun.az, innerWidth < 640 ? 1 : 7, 60); } return true;
 }
-$('sunbtn').onclick = e => { const k = e.target.dataset.s; if (k) { setPlay(false); sunTo(k); } };
+$('jumpTo').onchange = e => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (k === 'now') $('now').click(); else { setPlay(false); sunTo(k); } };
+// Dòng nhắn trên thanh thời gian. Có ms: thông báo một dòng ở giữa, tự tắt, bấm vào thì tắt ngay. Không có ms: khung mô tả sự kiện đang xem
+let capT = 0; const hush = () => { clearTimeout(capT); $('cap').hidden = true; };
+function say(title, text, { ms, act } = {}) {
+  const c = $('cap'), el = (tag, t, cls) => { const e = document.createElement(tag); if (t) e.textContent = t; if (cls) e.className = cls; return e; }, x = $('ix').cloneNode(true); x.removeAttribute('id'); x.onclick = hush;
+  c.replaceChildren(el('b', title), text); if (act) { const b = el('button', act[0], 'go'); b.onclick = act[1]; c.append(document.createElement('br'), b); } if (!ms) c.append(x); c.className = ms ? 'toast' : ''; c.onclick = ms ? hush : null; c.hidden = true; void c.offsetWidth; c.hidden = false; clearTimeout(capT); if (ms) capT = setTimeout(hush, ms);
+}
+// Gợi ý cách điều khiển, mỗi máy chỉ hiện một lần cho mỗi loại cảnh
+function hint(kind, title, text) { try { if (localStorage.getItem('hint-' + kind)) return; localStorage.setItem('hint-' + kind, 1); } catch { return; } say(title, text, { ms: 9000 }); }
+function about(title, text, kind) { $('iT').textContent = title; $('note').textContent = text; $('info').className = 'pop ' + kind; }
 
 // Chuyển cảnh
 const fade = $('fade'), wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
@@ -1664,14 +1731,14 @@ document.fonts?.load('italic 400 32px Lora', 'We “Đê”').catch(() => {});  
 fade.addEventListener('pointerdown', e => { if (!e.target.closest('button')) coverGo?.(); }); addEventListener('keydown', e => { if (coverGo && ['Enter', 'Space', 'Escape'].includes(e.code) && !(e.code !== 'Escape' && e.target.closest?.('#fade button'))) { e.preventDefault(); e.stopImmediatePropagation(); coverGo(); } }, true);
 let fresh = false;                            // vừa mở trang, chưa xuống mặt đất lần nào
 let going = 0; async function go(...a) { going++; try { return await land1(...a); } finally { going--; } }      // going: đang hạ cánh dở
-async function land1(id, first, covered) { $('card').classList.remove('ev');
+async function land1(id, first, covered) {
   fresh = evClear = false;
   if (!first) { cover((SITE[id].cloud ? 'Đang vào tầng mây ' : 'Đang hạ cánh xuống ') + BODY[id].vi, id); await wait(520); covered?.(); }
   if (SITE[id].city && !cityD) cityD = await loadCity(hsh).catch(e => (console.warn('Không tải được bản đồ thành phố:', e), null));
   if (WIND[id]) await (clouds ||= cloudDeck()).load(id);
   if (SITE[id].dem) await loadDem(SITE[id].dem).catch(e => console.warn('Không tải được địa hình thật, dùng địa hình mô phỏng:', e));
   if (!SITE[id].cloud && !SITE[id].city) scan = await loadRocks(THREE);
-  S.at = id; S.view = 'land'; S.lock = false; tw = null; zq = 0; S.dist = 8.5; $('place').value = id; ui(); const c = SITE[id]; $('note').style.color = ''; $('note').textContent = 'Đang ở ' + c.spot + '. ' + (c.note || 'Vị trí thiên thể theo dữ liệu NASA, mặt đất là địa hình mô phỏng.') + (c.cloud ? '' : ' Phím: W A S D để đi, giữ chuột phải để xoay, cuộn chuột để lại gần hay ra xa, Shift khóa chuột, C chạy, Space nhảy, V đổi góc nhìn, R về chỗ cũ.');
+  S.at = id; S.view = 'land'; S.lock = false; tw = null; zq = 0; S.dist = 8.5; $('place').value = id; ui(); const c = SITE[id]; hush(); about(c.spot[0].toUpperCase() + c.spot.slice(1), (c.note || 'Vị trí thiên thể theo dữ liệu NASA, mặt đất là địa hình mô phỏng.') + (id === 'earth' ? '' : ' Một ngày ở đây dài ' + span(BODY[id].day * 24) + '.'), c.cloud ? 'air' : '');
   if (!first?.keep) Object.assign(me, home()); build(id); calc(); S.sel = c.focus;
   if (!first?.keep) {
     S.time = Date.now(); calc();
@@ -1684,13 +1751,19 @@ async function land1(id, first, covered) { $('card').classList.remove('ev');
     if (c.look) { [S.az, S.alt] = c.look; S.fov = 75; } else if (c.cloud) S.alt = Math.min(S.alt, WIND[id] ? -4 : 5);
     if (!c.cloud) { me.yaw = S.az * D; if (S.man) S.alt = c.look ? Math.min(S.alt, c.hi || (c.plume ? 13 : 5)) : Math.max(Math.min(S.alt, 7), g.alt - S.fov * .33); }
   }
-  chips = ''; await wait(60); if (!first) await uncover(4500); fade.classList.add('off');
+  chips = ''; await wait(60); if (!first) await uncover(4500); fade.classList.add('off'); if (!first) { const t = matchMedia('(pointer:coarse)').matches; if (SITE[id].cloud) hint('air', 'Nhìn quanh.', t ? 'Kéo để nhìn quanh, chụm hai ngón để phóng to.' : 'Kéo chuột để nhìn quanh, cuộn để phóng to.'); else hint('land', 'Đi dạo.', t ? 'Cần tròn bên trái để đi, kéo để nhìn quanh.' : 'W A S D để đi, giữ chuột phải để xoay, cuộn để lại gần. Phím I xem thêm.'); }
 }
 function ui() { const m = S.view === 'map'; for (const o of $('rate').options) if (+o.value > 86400) o.hidden = o.disabled = !m; if (!m && +$('rate').value > 86400) $('rate').value = '600';      // tốc độ rất nhanh chỉ dùng trên bản đồ
-  for (const i of ['list', 'bAir', 'dayrow', 'sunbtn']) $(i).hidden = m; { const n = !m && nextSpot(S.at); $('bSpot').hidden = !n; if (n) $('bSpot').textContent = n.to; } $('bCld').hidden = m || S.at !== 'earth'; $('bMan').hidden = $('joy').hidden = $('jump').hidden = m || !!SITE[S.at].cloud; for (const i of ['bOrbit', 'bTrail', 'bBelt', 'bDwarf', 'bAst', 'bComet', 'bCraft']) $(i).hidden = !m || (i !== 'bBelt' && i !== 'bOrbit' && i !== 'bTrail' && !!S.mAt); const gas = !!SITE[S.at].cloud; $('toMap').textContent = m ? (gas ? 'Về tầng mây' : 'Về mặt đất') : 'Bản đồ hệ'; document.querySelector('h1 label').textContent = gas ? 'Lơ lửng trên' : 'Đứng trên'; if (m) { $('note').style.color = ''; $('note').textContent = BELTS[S.mAt] ? 'Đang ở trong ' + BODY[S.mAt].vi + '. Mỗi tảng đá là một vật thể thật, đúng vị trí theo NASA/JPL. Hình dáng là mô phỏng, đá được phóng to rất nhiều; ngoài đời chúng cách nhau hàng triệu km. Bấm vào tảng khác để bay tới, lăn chuột để lại gần, Esc để về toàn hệ.' : S.mAt && !MOONS[S.mAt] ? 'Đang xem gần ' + BODY[S.mAt].vi + (BODY[S.mAt].craft ? (S.mAt === 'newhorizons' ? ' (mô hình đơn giản, phóng to)' : ' (mô hình phóng to)') : '') + '. Bấm vào thiên thể khác để bay tới, kéo để xoay, nhấn Esc để về toàn hệ.' : S.mAt ? (BSEE[S.mAt] && S.belt && S.mAt === 'mars' ? 'Các tảng đá là vành đai tiểu hành tinh, được phóng to để dễ thấy, bấm vào để bay tới. ' : '') + 'Chỉ vẽ các vệ tinh chính của ' + BODY[S.mAt].vi + '. Hướng và mặt phẳng quỹ đạo theo dữ liệu NASA, kích thước đúng tỉ lệ, còn vệ tinh được kéo lại gần cho dễ nhìn.' : 'Khoảng cách và kích thước các thiên thể đều đúng tỉ lệ, riêng kích thước được phóng to 43 lần cho dễ thấy. Nhìn từ xa, hành tinh chỉ là chấm nhỏ. Lăn chuột để xem gần Mặt Trời, bấm vào một thiên thể để zoom vào.'; } }
-$('bSpot').onclick = () => { const id = S.at, n = nextSpot(id); if (n) { SITE[id] = n; go(id); } };
+  for (const i of ['bAir', 'sun', 'jumpTo', 'place']) $(i).hidden = m; $('hT').hidden = $('now').hidden = !m; document.querySelector('footer').classList.toggle('map', m); if (m) picker(false); else { spotOpts(); (DAYC[S.at] || DAY0).forEach((c, i) => $('sun').style.setProperty(['--n', '--d', '--s'][i], c)); } $('bCld').hidden = m || S.at !== 'earth'; $('bMan').hidden = $('joy').hidden = $('jump').hidden = m || !!SITE[S.at].cloud; for (const i of ['bOrbit', 'bTrail', 'bBelt', 'bDwarf', 'bAst', 'bComet', 'bCraft']) $(i).hidden = !m || (i !== 'bBelt' && i !== 'bOrbit' && i !== 'bTrail' && !!S.mAt); const gas = !!SITE[S.at].cloud; $('toMap').lastElementChild.textContent = m ? (gas ? 'Về tầng mây' : 'Về mặt đất') : 'Bản đồ'; $('toMap').title = $('toMap').lastElementChild.textContent + ' (phím M)'; if (m) { if (!S.home) hush(); about(S.mAt ? BODY[S.mAt].vi : 'Bản đồ Hệ Mặt Trời', BELTS[S.mAt] ? 'Đang ở trong ' + BODY[S.mAt].vi + '. Mỗi tảng đá là một vật thể thật, đúng vị trí theo NASA/JPL. Hình dáng là mô phỏng, đá được phóng to rất nhiều; ngoài đời chúng cách nhau hàng triệu km. Bấm vào tảng khác để bay tới, lăn chuột để lại gần, Esc để về toàn hệ.' : S.mAt && !MOONS[S.mAt] ? 'Đang xem gần ' + BODY[S.mAt].vi + (BODY[S.mAt].craft ? (S.mAt === 'newhorizons' ? ' (mô hình đơn giản, phóng to)' : ' (mô hình phóng to)') : '') + '. Bấm vào thiên thể khác để bay tới, kéo để xoay, nhấn Esc để về toàn hệ.' : S.mAt ? (BSEE[S.mAt] && S.belt && S.mAt === 'mars' ? 'Các tảng đá là vành đai tiểu hành tinh, được phóng to để dễ thấy, bấm vào để bay tới. ' : '') + 'Chỉ vẽ các vệ tinh chính của ' + BODY[S.mAt].vi + '. Hướng và mặt phẳng quỹ đạo theo dữ liệu NASA, kích thước đúng tỉ lệ, còn vệ tinh được kéo lại gần cho dễ nhìn.' : 'Khoảng cách và kích thước các thiên thể đều đúng tỉ lệ, riêng kích thước được phóng to 43 lần cho dễ thấy. Nhìn từ xa, hành tinh chỉ là chấm nhỏ. Lăn chuột để xem gần Mặt Trời, bấm vào một thiên thể để zoom vào.', 'map'); } }
+// Màu thanh giờ theo bầu trời của từng nơi: [đêm, bình minh và hoàng hôn, ngày]. Sao Hỏa ngược với Trái Đất: ngày vàng đất, hoàng hôn xanh. Nơi không có khí quyển thì chỉ tối và sáng
+const DAYC = { earth: ['#3a4070', '#c493b4', '#a9cdf0'], mars: ['#463730', '#8fa9c2', '#cda67a'], venus: ['#463a26', '#b58a4c', '#e4c98f'], titan: ['#40301f', '#a87339', '#dba862'], jupiter: ['#41373a', '#bf8a72', '#e2c8a6'], saturn: ['#423c33', '#c39f6e', '#ead8ae'], uranus: ['#2c4349', '#7aabb0', '#bfe5e6'], neptune: ['#2d3563', '#8288c8', '#a0c0f1'] }, DAY0 = ['#41444d', '#8b8d95', '#e4e2dc'];
+// Chỗ đứng khác trên cùng thiên thể nằm ngay trong ô chọn nơi
+function spotOpts() {
+  const p = $('place'), id = S.at, a = SPOTS[id]; p.querySelector('optgroup')?.remove(); if (!a || a.length < 2) return; const g = document.createElement('optgroup'); g.label = 'Chỗ khác ở ' + BODY[id].vi;
+  a.forEach((s, i) => { if (s === SITE[id]) return; const n = s.to ? s.to.replace(/^(Sang|Về|Xuống) (chỗ )?/, '') : s.spot.split(',')[0]; g.append(new Option(n[0].toUpperCase() + n.slice(1), id + '@' + i)); }); p.prepend(g);
+}
 // Bảng sự kiện
-const evF = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }), evBox = $('evts'), evOpen = v => { evBox.hidden = !v; $('bEv').setAttribute('aria-pressed', v); $('card').classList.toggle('under', v); if (v) evList(); };
+const evF = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }), evBox = $('evts'), evOpen = v => { evBox.hidden = !v; $('bEv').setAttribute('aria-pressed', v); if (v) { inOpen(false); evList(); } }, inOpen = v => { $('info').hidden = !v; $('bInfo').setAttribute('aria-expanded', v); if (v) evOpen(false); };
 function evList() {
   $('evl').replaceChildren(...EVENTS.map(e => { const b = document.createElement('button'), n = document.createElement('b'), w = document.createElement('span'); n.textContent = e.name; w.textContent = e.where + ' · ' + (e.every || evF.format(new Date(e.t)) + (new Date(e.t) < Date.now() - 864e5 ? ' (đã qua)' : '')); b.append(n, w); b.onclick = () => goEvent(e); return b; }));
 }
@@ -1704,13 +1777,13 @@ async function goEvent(e, covered) {
   evN++; evOpen(false); setPlay(false); if (e.spot != null) SITE[e.at] = SPOTS[e.at][e.spot]; await go(e.at, undefined, covered); evClear = true;
   S.time = e.find ? nextHide(e.at, e.find, Date.now()) - e.before * 1000 : +new Date(e.t); calc(); S.sel = e.sel; $('rate').value = '1';
   if (e.view) [S.az, S.alt, S.fov] = e.view; else { S.lock = true; S.fov = e.fov; } if (e.pos) { [me.x, me.z] = e.pos; build(e.at); calc(); } me.yaw = S.az * D;
-  $('note').textContent = e.name + '. ' + e.txt + ' Đang chạy theo thời gian thực, muốn nhanh hơn thì đổi tốc độ ở ô cạnh nút Dừng.'; const top = e.top && +new Date(e.top); if (top) { const b = document.createElement('button'); b.textContent = 'Tới cao điểm lúc ' + fmt.format(top).slice(0, 5); b.onclick = () => { S.time = top; if (!e.view) { S.sel = e.sel; S.lock = true; S.fov = e.fov; } }; $('note').append(' ', b); } $('card').classList.add('ev'); noCard = e.bare ? e.sel : null; setPlay(true);      // ev: điện thoại chỉ hiện tên, để không che cảnh
+  const top = e.top && +new Date(e.top); say(e.name, e.txt, top ? { act: ['Tới cao điểm lúc ' + fmt.format(top).slice(0, 5), () => { S.time = top; if (!e.view) { S.sel = e.sel; S.lock = true; S.fov = e.fov; } }] } : {}); noCard = e.bare ? e.sel : null; setPlay(true);
   if (e.wide) { const n = ++evN, z = S.time + e.wide[0] * 1000, w = () => { if (n !== evN || S.sel !== e.sel || !S.lock || S.view !== 'land') return; if (S.time < z) return setTimeout(w, 200); S.lock = false; glide(...e.wide.slice(1)); }; w(); }      // giữa chừng lùi ra để thấy cả chân trời
 }
-$('list').addEventListener('click', () => { $('card').classList.remove('ev'); noCard = null; });
-$('bEv').onclick = () => evOpen(evBox.hidden); $('evx').onclick = () => evOpen(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !evBox.hidden) { e.stopImmediatePropagation(); evOpen(false); $('bEv').focus(); } }, true);
+$('list').addEventListener('click', () => { noCard = null; });
+$('bEv').onclick = () => evOpen(evBox.hidden); $('evx').onclick = () => evOpen(false); $('bInfo').onclick = () => inOpen($('info').hidden); $('ix').onclick = () => inOpen(false); addEventListener('keydown', e => { if (e.key !== 'Escape') return; const i = !evBox.hidden ? 'bEv' : !$('info').hidden ? 'bInfo' : $('card').classList.contains('pick') ? 'cN' : ''; if (!i) return; e.stopImmediatePropagation(); evOpen(false); inOpen(false); picker(false); $(i).focus(); }, true);
 $('toMap').onclick = async () => { if (S.view === 'map') return go(S.at, fresh ? undefined : { keep: 1 }); S.mSel = BODY[S.at].par || S.at; S.view = 'map'; if (back) [S.mAz, S.mEl] = back; S.mAt = S.mZ = mv = back = null; S.mD = MD0; $('rate').value = '864000'; ui(); };
-$('place').innerHTML = Object.keys(SITE).map(i => `<option value="${i}">${BODY[i].vi}</option>`).join(''); $('place').onchange = e => { e.target.blur(); go(e.target.value); }; $('rate').addEventListener('change', e => e.target.blur());
+$('place').innerHTML = Object.keys(SITE).map(i => `<option value="${i}">${BODY[i].vi}</option>`).join(''); $('place').onchange = e => { e.target.blur(); const [id, n] = e.target.value.split('@'); if (n) SITE[id] = SPOTS[id][n]; go(id); }; for (const i of ['rate', 'jumpTo', 'place']) $(i).addEventListener('change', e => { e.target.blur(); setTimeout(() => document.activeElement === e.target && e.target.blur(), 200); });      // danh sách đóng lại thì trả tiêu điểm về ô chọn, phải bỏ đi để phím W A S D chạy tiếp
 const tapRun = e => { if (e.repeat) return; const t = performance.now(); me.tap = t - me.tapT < 300; me.tapT = t; };      // gõ đúp W (hoặc ↑) để chạy
 // Phím đi bộ. Bấm nút bằng chuột xong thì bỏ chọn nút, để Space không bấm lại nút đó
 document.addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
@@ -1719,15 +1792,27 @@ addEventListener('keydown', e => {
   if (/^Key[WASD]$/.test(e.code)) { if (e.code === 'KeyW') tapRun(e); keys.add(e.code); tw = null; return; } if (/^Shift/.test(e.code)) { if (!e.repeat && !/INPUT|BUTTON/.test(e.target.tagName)) grabMouse(); return; } if (e.repeat || !canWalk()) return;
   if (e.code === 'Space') { e.preventDefault(); me.jump = true; } else if (e.code === 'KeyC') { me.run = !me.run; me.idle = performance.now(); } else if (e.code === 'KeyE') sit(); else if (e.code === 'KeyV') swap(); else if (e.code === 'KeyR') { Object.assign(me, home()); build(S.at); }
 });
+// Phím mở nhanh. Các bảng chỉ mở khi giao diện đang hiện; dấu phẩy và dấu chấm giảm, tăng tốc độ thời gian
+const QUICK = { KeyM: 'toMap', KeyK: 'bEv', KeyT: 'cN', KeyH: 'bMenu', KeyI: 'bInfo', KeyP: 'play' };
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT' || !fade.classList.contains('off')) return;
+  if (e.code === 'KeyZ') { if (S.view === 'land') (S.fov < 24 ? $('zOut') : $('zIn')).click(); return; }
+  if (e.code === 'Comma' || e.code === 'Period') { const r = $('rate'), o = [...r.options].filter(x => !x.disabled), i = o.findIndex(x => x.value === r.value) + (e.code === 'Comma' ? -1 : 1); if (o[i]) r.value = o[i].value; return; }
+  const id = QUICK[e.code]; if (!id || S.wide && id !== 'play' && id !== 'toMap' || id === 'cN' && S.view === 'map') return; e.preventDefault(); if (id !== 'cN') picker(false); else { noCard = null; if (!S.info) $('bCard').click(); drawCard(); } $(id).click(); if (id === 'cN' && $('card').classList.contains('pick')) $('list').querySelector('.on')?.focus();
+});
+$('list').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const a = [...$('list').querySelectorAll('button')]; a[clamp(a.indexOf(document.activeElement) + d, 0, a.length - 1)]?.focus(); });
 addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyW' || e.code === 'ArrowUp') me.tap = false; }); addEventListener('blur', () => { keys.clear(); me.tap = false; });
 { const j = $('joy'), dot = j.firstElementChild, set = (x, y) => { stick.x = x; stick.y = y; dot.style.transform = `translate(${x * 34}px,${y * 34}px)`; }, mvj = e => { const b = j.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = (e.clientY - b.top) / b.height * 2 - 1, l = Math.max(1, Math.hypot(x, y)); set(x / l, y / l); };      // cần điều khiển trên màn hình cảm ứng
   j.onpointerdown = e => { j.setPointerCapture(e.pointerId); mvj(e); }; j.onpointermove = e => { if (j.hasPointerCapture(e.pointerId)) mvj(e); }; j.onpointerup = j.onpointercancel = () => set(0, 0); }
 
 /* ---------- Toàn màn hình: ẩn hết nút và chú thích ---------- */
 { const cl = document.body.classList; let idle = 0; const wake = () => { if (!S.wide) return; cl.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stick.x || stick.y ? wake() : cl.add('idle'), 2500); };
-  const wide = on => {
-    if (!!S.wide === on) return; S.wide = on; if (on) evOpen(false); cl.toggle('wide', on); $('wx').hidden = !on; clearTimeout(idle); cl.remove('idle'); stick.x = stick.y = 0; $('joy').firstElementChild.style.transform = ''; wake();
-    if (on) { document.documentElement.requestFullscreen?.().catch(() => {}); cv.focus({ preventScroll: true }); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});      // máy không cho toàn màn hình (iPhone) thì vẫn ẩn chú thích
+  const pause = ms => new Promise(r => setTimeout(r, ms)); let turn = 0;
+  const wide = async on => {
+    if (!!S.wide === on) return; S.wide = on; const n = ++turn; if (on) { evOpen(false); inOpen(false); } cl.toggle('wide', on); $('wx').hidden = !on; clearTimeout(idle); cl.remove('idle'); stick.x = stick.y = 0; $('joy').firstElementChild.style.transform = ''; wake();
+    if (!calm) { cl.add('fs'); if (on || document.fullscreenElement) await pause(130); if (n !== turn) return; }
+    if (on) { cv.focus({ preventScroll: true }); await document.documentElement.requestFullscreen?.().catch(() => {}); } else if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});      // máy không cho toàn màn hình (iPhone) thì vẫn ẩn chú thích
+    for (let i = 0; i < 12 && (i < 2 || sizeAt); i++) await pause(60); if (n === turn) cl.remove('fs');      // đợi cửa sổ thôi đổi cỡ và khung vẽ đã dựng lại
   };
   $('bWide').onclick = () => wide(true); $('wx').onclick = () => wide(false); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) wide(false); });
   for (const t of ['pointermove', 'pointerdown']) addEventListener(t, wake);
@@ -1739,9 +1824,10 @@ addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyW' || e
 /* ---------- Vòng lặp ---------- */
 // Màn hình nhỏ: menu, bảng thông tin thu gọn, nút nhảy
 { const h = document.querySelector('header'), menu = v => { h.classList.toggle('open', v); $('bMenu').setAttribute('aria-expanded', v); }, card = v => { $('card').classList.toggle('open', v); $('cM').setAttribute('aria-expanded', v); };
-  const small = matchMedia('(max-width:640px),(max-height:520px)'), rates = [...$('rate').options].map(o => [o, o.textContent]), short = () => { for (const [o, t] of rates) o.textContent = small.matches ? t.replace(' mỗi giây', '/s').replace('Thời gian thực', 'Thực tế') : t; }; small.addEventListener('change', short); short();
-  $('bMenu').onclick = () => menu(!h.classList.contains('open')); $('cM').onclick = () => card(!$('card').classList.contains('open')); $('cN').onclick = () => { if (getComputedStyle($('cM')).display !== 'none') $('cM').click(); };
-  for (const i of ['bSpot', 'bEv', 'bWide', 'toMap']) $(i).addEventListener('click', () => menu(false)); document.addEventListener('pointerdown', e => { if (!e.target.closest('#opts,#bMenu')) menu(false); }, true);
+  const small = matchMedia('(max-width:640px),(max-height:520px)').matches; try { if (!small && localStorage.getItem('cardOpen')) card(true); } catch {}
+  $('bMenu').onclick = () => menu(!h.classList.contains('open')); $('cM').onclick = () => { const v = !$('card').classList.contains('open'); card(v); picker(false); try { v ? localStorage.setItem('cardOpen', 1) : localStorage.removeItem('cardOpen'); } catch {} }; $('cN').onclick = () => picker(!$('card').classList.contains('pick'));
+  for (const b of document.querySelectorAll('#opts [data-for]')) b.onclick = () => $(b.dataset.for).click();
+  for (const i of ['bEv', 'bWide', 'toMap', 'bInfo']) $(i).addEventListener('click', () => menu(false)); document.addEventListener('pointerdown', e => { if (!e.target.closest('#opts,#bMenu')) menu(false); if (!e.target.closest('#card')) picker(false); }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && h.classList.contains('open')) { e.stopImmediatePropagation(); menu(false); $('bMenu').focus(); } }, true);
   $('sit').onclick = sit;
   $('jump').onpointerdown = e => { e.preventDefault(); if (canWalk()) me.jump = true; };
@@ -1755,20 +1841,27 @@ function pace(ms) {
   if (!LITE) return; const k = S.view === 'map' ? 'map' : S.at; if (k !== resK) { const r = res(); resK = k; resT.length = 0; if (res() !== r) size(); }
   if (resT.push(ms) < 60) return; const m = resT.slice(20).sort((a, b) => a - b)[20]; resT.length = 0; if (m > 26 && (resAt[k] || 0) < RES.length - 1) { resAt[k] = (resAt[k] || 0) + 1; size(); }
 }
-function size() { gl.setPixelRatio(Math.min(devicePixelRatio, res())); gl.setSize(innerWidth, innerHeight, false); } addEventListener('resize', size); size();
+function size() { gl.setPixelRatio(Math.min(devicePixelRatio, res())); gl.setSize(innerWidth, innerHeight, false); } size();
+// Cửa sổ đang đổi cỡ thì cứ kéo giãn hình cũ, đứng yên 90 ms rồi mới dựng lại khung vẽ một lần, ngay trước khi vẽ khung kế tiếp nên không chớp đen
+let sizeAt = 0; addEventListener('resize', () => { sizeAt = performance.now() + 90; });
 const fo = new ResizeObserver(() => { footH = document.querySelector('footer').offsetHeight; document.body.style.setProperty('--fh', footH + 'px'); }); fo.observe(document.querySelector('footer'));
 new ResizeObserver(() => document.body.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));      // bảng bên dưới luôn nằm dưới thanh trên, dù thanh xuống mấy hàng
 let last = performance.now(), ui0 = 0;
 const fmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 function frame(now) {
-  requestAnimationFrame(frame); const real = Math.min(.5, (now - last) / 1000), dt = Math.min(.1, real); pace(now - last); last = now;
+  requestAnimationFrame(frame); if (sizeAt && now > sizeAt) { sizeAt = 0; size(); } const real = Math.min(.5, (now - last) / 1000), dt = Math.min(.1, real); pace(now - last); last = now;
   if (S.play && !hold) S.time += dt * 1000 * (S.home ? 600 + 863400 * spin : +$('rate').value);
   if (tw) { tw.t = Math.min(1, tw.t + dt / 1.3); const k = tw.t * tw.t * (3 - 2 * tw.t); S.az = (tw.a + tw.da * k + 360) % 360; S.alt = clamp(tw.b + tw.db * k, -89, 89); S.fov = Math.exp(tw.f + tw.df * k); if (tw.t >= 1) { const d = tw.done; tw = null; d && d(); } }
   { const b = $('sit'), n = me.seat ? me.seat.st === 1 ? 'Đứng dậy' : me.seat.st ? '' : 'Dừng lại' : canWalk() && bench() ? 'Ngồi ghế' : '', h = !n || !canWalk(); if (b.hidden !== h) b.hidden = h; if (!h && b.dataset.n !== n) { b.dataset.n = n; b.firstChild.textContent = n; b.classList.toggle('in', !!me.seat); } }
   look(dt); if (S.view === 'land') for (let t = real; t > 1e-4; t -= .05) walk(Math.min(t, .05));      // chia bước nhỏ để máy chậm vẫn đúng thời gian thật
   else if (keys.size && !mv) { const k = c => keys.has(c) ? 1 : 0; const z = k('ArrowDown') - k('ArrowUp'); if (z) zoom(Math.exp(z * 1.1 * dt)); }      // bản đồ: lên xuống để phóng to thu nhỏ
   upload(); calc(); lensTick(now); if (S.view === 'map') drawMap(); else { drawLand(); glowLand(); lensPut(); } drawTags();
-  if (now - ui0 > 120) { ui0 = now; drawCard(); if (S.view === 'land') { drawList(); const f = solar(), home = S.at === 'earth'; if (!hold) $('sun').value = f; $('sunL').textContent = home ? 'Giờ trong ngày' : 'Giờ ' + BODY[S.at].vi + ' ' + clock(f); $('sunL').classList.toggle('on', !home); $('fov').textContent = (home ? '' : '1 ngày = ' + span(BODY[S.at].day * 24) + ' · ') + 'Trường nhìn ' + angTxt(S.fov); } $('when').innerHTML = (S.view === 'land' && S.at !== 'earth' ? '<span class="te">Trái Đất </span>' : '') + fmt.format(S.time); const t = S.view === 'land' && heat.here(S.at, { ...SITE[S.at], lat: O.lat ?? SITE[S.at].lat }, S.time, E); $('temp').hidden = !t; if (t) { $('temp').innerHTML = `<span class="w">${t.what} </span>${heat.deg(t.c)} °C`; $('temp').title = 'Nguồn: ' + t.src; } }
+  if (now - ui0 > 120) { ui0 = now; drawCard(); if (S.view === 'land') { drawList(); const f = solar(); if (!hold) $('sun').value = f; } clockTxt(); }
+}
+// Đồng hồ: dòng trên là giờ ở nơi đang đứng, dòng dưới là ngày (hoặc giờ Trái Đất) và nhiệt độ
+function clockTxt() {
+  const land = S.view === 'land', away = land && S.at !== 'earth', [hm, dmy] = fmt.format(S.time).split(' '), t = land && heat.here(S.at, { ...SITE[S.at], lat: O.lat ?? SITE[S.at].lat }, S.time, E);
+  $('when').textContent = away ? clock(solar()) : hm; $('when').title = away ? 'Giờ ' + BODY[S.at].vi + ': chia một ngày ở đây thành 24 phần' : ''; $('whenS').textContent = (away ? 'Trái Đất ' + hm + ' ' : '') + dmy + (t ? ' · ' + heat.deg(t.c) + ' °C' : ''); $('whenS').title = t ? t.what + '. Nguồn: ' + t.src : '';
 }
 // Số liệu ở trang mở đầu, tính theo vị trí thật lúc này
 const homeFacts = id => {
@@ -1778,18 +1871,18 @@ const homeFacts = id => {
   const m = Math.round(d * 1440); a.push(['Một ngày dài', d < 2 ? Math.floor(m / 60) + ' giờ' + (m % 60 ? ' ' + m % 60 + ' phút' : '') : num(d, d < 20 ? 1 : 0) + ' ngày Trái Đất']);
   if (id !== 'earth') a.push(['Cách Trái Đất', far < 1e6 ? num(Math.round(far / 1e3) * 1e3) + ' km' : num(far / 1e6) + ' triệu km']); return a;
 };
-const home3d = v => { S.home = v; trip = null; shiftY = 0; S.orbit = S.trail = S.belt = !v; if (!calm) setPlay(v); };
+const home3d = v => { if (!v) camNorm(); S.home = v; trip = null; shiftY = 0; S.orbit = S.trail = S.belt = !v; if (!calm) setPlay(v); };
 const still = async () => { while (trip) await wait(30); };      // đang chuyển nơi thì đợi tới nơi đã
 // Về trang mở đầu từ bất cứ đâu
 let homing = false; async function goHome() {
   if (S.home || homing) return; homing = true; cover('Đang về trang đầu', 'home'); await wait(520); while (going) await new Promise(r => setTimeout(r, 50)); await uncover(3800);
-  evN++; evOpen(false); if (S.wide) $('wx').click(); document.exitPointerLock?.(); tw = null; S.lock = false; noCard = null; $('card').classList.remove('ev');
+  evN++; evOpen(false); inOpen(false); hush(); if (S.wide) $('wx').click(); document.exitPointerLock?.(); tw = null; S.lock = false; noCard = null;
   if (S.view === 'land') $('toMap').onclick(); S.mSel = 'sun'; S.time = Date.now(); fresh = true; back = null; calc(); home3d(true); front.enter(); await wait(60); fade.classList.add('off'); homing = false;
 }
 const front = makeHome({ SITE, BODY, events: EVENTS, first: 'mars', show: homeShow, warm: homeWarm, hot: id => { hotId = id; }, hit: homeHit, drag: homeDrag, facts: homeFacts, leave: () => home3d(false), home: goHome,
   land: async (id, done) => { if (!calm) { await still(); dive(id); await wait(620); } return go(id, undefined, done); }, event: goEvent,
   map: async done => { await still(); const all = !S.mZ; done(); if (all) back = null; else S.time = Date.now(); focus(null); mv.d = 2.2; S.mSel = 'sun'; if (all && !calm) setPlay(true); } });      // từ toàn hệ sang bản đồ: giữ nguyên góc nhìn và ngày giờ, chỉ lùi ra
-window.APP = { front, get relics() { return relics; }, get mb() { return mb; }, get clouds() { return clouds; }, get city() { return city; }, heat, meteors, get O() { return O; }, me, get T() { return T; }, man, S, L, go, focus, sunTo, glide, pick, get E() { return E; } };
+window.APP = { front, mcam, get relics() { return relics; }, get mb() { return mb; }, get clouds() { return clouds; }, get city() { return city; }, heat, meteors, get O() { return O; }, me, get T() { return T; }, man, S, L, go, focus, sunTo, glide, pick, get E() { return E; } };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ at: S.at, time: S.time, az: S.az, alt: S.alt, fov: S.fov, view: S.view, sel: S.sel }));
 const start = async d => { const keep = d && SITE[d.at]; if (keep) Object.assign(S, d); await go(keep ? d.at : 'mars', { keep }); if (keep) { front.skip(); S.view = d.view; S.sel = d.sel; ui(); } else { $('toMap').onclick(); S.mSel = 'sun'; S.time = Date.now(); fresh = true; calc(); drawMap(); home3d(true); front.ready(); for (const t of Object.values(tex)) t.base.then(() => fineQ.push(() => gl.initTexture(t))); } requestAnimationFrame(frame); };      // mở trang là vào trang mở đầu, nền là Bản đồ hệ
 hot?.ready ? hot.ready(start) : start(hot?.data);
