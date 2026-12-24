@@ -6,7 +6,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const E = [24, 96, 400, 2000, 11000, 66000], K = E.length;      // nửa cạnh mỗi cỡ (m)
 
 // Dùng trong vật liệu. rS: R tan góc bị địa hình che, G 1/khoảng cách tới chỗ che, B phần trời thấy được, A như R nhưng tính cả đá. rH: độ cao mặt đất so với rY
-// rC: tâm và 1/cạnh từng cỡ, rL: tan độ cao Mặt Trời, bán kính góc của nó, bật hay tắt; rD: hướng ngang về phía Mặt Trời; rN: tâm, nửa cạnh của tấm bóng gần và sin độ cao Mặt Trời
+// rC: tâm và 1/cạnh từng cỡ, rL: tan độ cao Mặt Trời, bán kính góc của nó, 0 là tắt, 1 là nơi không có không khí, 2 là có; rD: hướng ngang về phía Mặt Trời; rN: tâm, nửa cạnh của tấm bóng gần và sin độ cao Mặt Trời
 export const RELIEF = `uniform sampler2DArray rS,rH;uniform vec3 rC[${K}];uniform vec3 rL;uniform vec2 rD;uniform vec4 rN;uniform float rY;
 vec4 relS(vec2 p){vec4 a=vec4(-9.,0.,1.,-9.);if(rL.z>.5)for(int i=0;i<${K};i++){vec2 q=(p-rC[i].xy)*rC[i].z;float m=max(abs(q.x),abs(q.y));if(m<.488){a=textureLod(rS,vec3(q+.5,float(i)),0.);float b=smoothstep(.36,.48,m);if(b>0.&&i<${K - 1}){q=(p-rC[i+1].xy)*rC[i+1].z;a=mix(a,textureLod(rS,vec3(q+.5,float(i+1)),0.),b);}break;}}return a;}
 float relH(vec2 p){float h=-1e4;for(int i=0;i<${K};i++){vec2 q=(p-rC[i].xy)*rC[i].z;if(max(abs(q.x),abs(q.y))<.488){h=textureLod(rH,vec3(q+.5,float(i)),0.).r+rY;break;}}return h;}
@@ -17,10 +17,10 @@ export const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('getDirect
 // Đất đá khô không bóng: bỏ hẳn phần tính ánh phản chiếu cho nhẹ. MATTE đặt sau khai báo vật liệu, DULL đặt ngay trước LIGHTS
 export const MATTE = `\n#if defined(REL)&&!defined(IO)&&!defined(FLO)&&!defined(ORT)\nvoid RE_Matte(const in IncidentLight l,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in PhysicalMaterial m,inout ReflectedLight r){r.directDiffuse+=saturate(dot(n,l.direction))*l.color*BRDF_Lambert(m.diffuseColor);}\n#endif\n`;
 export const DULL = `\n#if defined(REL)&&!defined(IO)&&!defined(FLO)&&!defined(ORT)\n#undef RE_Direct\n#undef RE_IndirectSpecular\n#define RE_Direct RE_Matte\n#endif\n`;
-// Cộng dồn từng cỡ vân từ to tới nhỏ. sg: độ dốc của đất, sl: phần được nắng, sm: sáng tối của đất. T là góc bị che (trung bình, bình phương): ở xa nhiều hạt chung một điểm ảnh thì lấy tỉ lệ hạt còn được nắng
-export const SOIL = `uniform sampler2D s0,s1,h0,h1;uniform vec4 sz,sa;uniform vec3 sk;vec2 sg=vec2(0.);float sl=1.,sm=1.;
-void lay(sampler2D t,sampler2D h,vec2 p,float L,float a,float w,vec2 dx,vec2 dy){if(w<=0.)return;vec2 q=p/L,x=dx/L,y=dy/L;vec4 c=textureGrad(t,q,x,y);vec2 T=textureGrad(h,q,x,y).rg*vec2(a,a*a);
-float e=rL.x-dot(sg,rD),d=sqrt(max(T.y-T.x*T.x,0.)+.0009+rL.y*rL.y);sl*=mix(1.,smoothstep(-1.5,1.5,(e-T.x)/d),w*step(.5,rL.z));vec3 n=vec3((c.xy-.50196)*2.,0.);n.z=sqrt(max(.06,1.-dot(n.xy,n.xy)));sg-=n.xy/n.z*a*w;sm*=mix(1.,c.w*2.,w);}
+// Cộng dồn từng cỡ vân từ to tới nhỏ. sg: độ dốc của đất, sl: phần được nắng, sm: sáng tối của đất, so: chỗ trũng khuất ánh trời. T là góc bị che (trung bình, bình phương): ở xa nhiều hạt chung một điểm ảnh thì lấy tỉ lệ hạt còn được nắng
+export const SOIL = `uniform sampler2D s0,s1,h0,h1;uniform vec4 sz,sa;vec2 sg=vec2(0.);float sl=1.,sm=1.,so=1.;
+void lay(sampler2D t,sampler2D h,vec2 p,float L,float a,float w,vec2 dx,vec2 dy){if(w*a<=.002)return;vec2 q=p/L,x=dx/L,y=dy/L;vec4 c=textureGrad(t,q,x,y);vec2 T=textureGrad(h,q,x,y).rg*vec2(a,a*a);
+float e=rL.x-dot(sg,rD),d=sqrt(max(T.y-T.x*T.x,0.)+.0009+rL.y*rL.y);sl*=mix(1.,smoothstep(-1.5,1.5,(e-T.x)/d),w*step(.5,rL.z));vec3 n=vec3((c.xy-.50196)*2.,0.);n.z=sqrt(max(.06,1.-dot(n.xy,n.xy)));sg-=n.xy/n.z*a*w;sm*=mix(1.,c.w*2.,w);so*=mix(1.,clamp(.45+1.1*c.z,.4,1.25),min(a,1.)*w);}
 `;
 
 const QUAD = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -38,7 +38,7 @@ const load = name => soils[name] ||= (async () => {      // ảnh xám 2048: b�
   const t = new THREE.DataTexture(out, n, n, THREE.RGBAFormat); Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 6, needsUpdate: true });
   return { t, n, amp: AMP[name], L: new THREE.Vector2(), rt: new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 4 }) };
 })().catch(e => { delete soils[name]; throw e; });
-export const loadSoil = (a, b) => Promise.all([load('soil-' + a), load('far-' + b)]);
+export const loadSoil = (a, b, weak) => Promise.all([load('soil-' + a), load('far-' + b)]).then(v => { for (const s of v) { s.t.anisotropy = weak ? 2 : 6; s.rt.texture.anisotropy = weak ? 1 : 4; } return v; });
 const comb = new THREE.ShaderMaterial({ ...once, vertexShader: QUAD, uniforms: { t: { value: null }, L: { value: new THREE.Vector2() }, a: { value: 0 }, n: { value: 1024 } }, fragmentShader: `varying vec2 u;uniform sampler2D t;uniform vec2 L;uniform float a,n;
   void main(){float h=textureLod(t,u,0.).z,T=-.05,d=1.8;for(int i=0;i<36;i++){T=max(T,(textureLod(t,u+L*d/n,clamp(log2(d*.12),0.,3.)).z-h)*a*n/d);d*=1.15;}gl_FragColor=vec4(T,T*T,0.,1.);}` });
 export function sunSoil(gl, list, x, z) {     // dò lại bóng của hạt khi nắng xoay quá 0,4°, mỗi lần gọi một ảnh
@@ -86,14 +86,14 @@ export function makeRelief(gl, lite) {
     u, off() { u.rL.value.z = 0; cur = null; },
     // Báo mặt đất đã đổi: từ cỡ a tới cỡ b
     stale(a = 0, b = K - 1) { for (let k = a; k <= b; k++) old[k] = true; },
-    // T: mặt đất đang dùng, me: chỗ đứng, s: hướng nắng, ang: bán kính góc của Mặt Trời (radian)
-    update(T, me, s, ang, cv, air) {
+    // T: mặt đất đang dùng, me: chỗ đứng, s: hướng nắng, ang: bán kính góc của Mặt Trời (radian), sky: trời có khí quyển, nên phía gần Mặt Trời sáng hơn
+    update(T, me, s, ang, cv, air, sky) {
       const l = Math.hypot(s[0], s[2]) || 1e-6, dx = s[0] / l, dz = s[2] / l; let all = false;
       if (T !== cur) {
         cur = T; src = []; for (const g of [land, rocks]) for (const o of g.children.slice(1)) g.remove(o); const a = tall(air, cv, 1), b = tall(air, cv, 0), c = tall(air, 0, 0);
         T.far.mesh.traverse(o => o.isMesh && twin(o, a, land)); for (const p of T.near) twin(p.mesh, b, land); T.rock.mesh.traverse(o => o.isInstancedMesh && twin(o, c, rocks)); old.fill(true); all = true; u.rY.value = me.y;
       }
-      u.rL.value.set(s[1] / l, Math.max(ang, .002), 1); u.rD.value.set(dx, dz); const keep = gl.getRenderTarget(), auto = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false;
+      u.rL.value.set(s[1] / l, Math.max(ang, .002), sky ? 2 : 1); u.rD.value.set(dx, dz); const keep = gl.getRenderTarget(), auto = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false;
       const moved = k => old[k] || Math.hypot(me.x - C[k].x, me.z - C[k].y) > E[k] * .15, bent = k => sun[k].x * dx + sun[k].y * dz < .999997, look = k => { sun[k].set(dx, dz); seek.uniforms.L.value.set(dx, dz); draw(seek, S, k); };      // nắng xoay quá 0,14° thì dò lại
       if (all) { for (let k = K - 1; k >= 0; k--) shoot(k, me.x, me.z); for (let k = K - 1; k >= 0; k--) look(k); }      // lần đầu: chụp đủ các cỡ rồi mới dò
       else for (let i = 0; i < K; i++) { const k = (turn + i) % K, m = moved(k); if (!m && !bent(k)) continue; if (m) shoot(k, me.x, me.z); look(k); turn = k + 1; break; }

@@ -9,7 +9,7 @@ export function boulderField(THREE, { geos, mats, H, hsh, b, look, home, cols, k
   function rock(x, z, D, k, yaw, h) {
     const s = D / 2, sy = s * (.85 + .3 * h(1)) * (b.flat || 1), e = s * .8, a = H(x + e, z), c = H(x - e, z), d = H(x, z + e), f = H(x, z - e), y0 = Math.min(H(x, z), (a + c) / 2, (d + f) / 2) * .6 + Math.min(a, c, d, f) * .4, top = half[k] * sy;
     N.set((c - a) / (2 * e), 1, (f - d) / (2 * e)).normalize().lerp(UP, .45).normalize(); T.setFromUnitVectors(UP, N); Q.setFromAxisAngle(UP, yaw); T.multiply(Q); Q.setFromAxisAngle(P.set(h(2) - .5, 0, h(3) - .5).normalize(), .32 * h(4)); T.multiply(Q);
-    const y = y0 + top * (1 - 2 * ((b.bury ?? .3) * (.6 + .8 * h(5)))); C.set(cols[Math.floor(h(6) * cols.length * .999)]).multiplyScalar(.82 + .36 * h(7));
+    const y = y0 + top * (1 - 2 * ((b.bury ?? .3) * (.6 + .8 * h(5)))); C.copy(cols[Math.floor(h(6) * cols.length * .999)]).multiplyScalar(.82 + .36 * h(7));
     return { x, z, s: s * .93, D, y, g: k, k: 1, top: y + top * .9, m: M.compose(P.set(x, y, z), T, Sc.set(s * (.9 + .25 * h(8)), sy, s * (.9 + .25 * h(9)))).toArray(), c: C.toArray() };
   }
   const memo = new Map();
