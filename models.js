@@ -1,5 +1,5 @@
 // Mẫu 3D có sẵn của NASA (github.com/nasa/NASA-3D-Resources). Không tải được thì nơi gọi giữ mẫu dựng bằng khối
-const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', URL3 = { astronaut: 'models/astronaut.glb', voyager: 'models/voyager.glb', lm: 'models/apollo-lm.glb', curiosity: 'models/curiosity.glb', vesta: 'models/vesta.glb', eros: 'models/eros.glb', bennu: 'models/bennu.glb', itokawa: 'models/itokawa.glb' };
+const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', URL3 = { astronaut: 'models/astronaut.glb', voyager: 'models/voyager.glb', lm: 'models/apollo-lm.glb', curiosity: 'models/curiosity.glb', vesta: 'models/vesta.glb', eros: 'models/eros.glb', bennu: 'models/bennu.glb', itokawa: 'models/itokawa.glb', car: 'models/xe-apollo.glb', venera: 'models/venera.glb', huygens: 'models/huygens.glb', baelo: 'models/baelo.glb', bien: 'models/bien.glb', lang: 'models/lang.glb', lang2: 'models/lang2.glb', dua: 'models/dua.glb', nguoi: 'models/nguoi.glb' };
 let loader = null; const got = {};
 export function loadModel(name) {
   return got[name] ||= (async () => {
@@ -73,6 +73,12 @@ export async function dressVoyager(THREE, g) {
   const src = await loadModel('voyager'); if (!src) return; const o = src.clone(true); o.traverse(m => { if (m.isMesh && !m.material.map) m.material = new THREE.MeshBasicMaterial({ visible: false }); });
   o.rotation.x = Math.PI / 2; o.scale.setScalar(.54); for (const q of [...g.children]) q.visible = false; g.add(o);
 }
+// Xe tự hành Apollo 17, Venera 13, Huygens dựng bằng Blender, gốc ở mặt đất. Tải được thì giấu mẫu khối đi
+export async function dressRelic(THREE, g, name) {
+  const src = await loadModel(name); if (!src) return;
+  src.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const m = o.material; if (m.map) { m.metalness = .45; m.map.anisotropy = 8; m.normalScale?.setScalar(1.2); } else { Object.assign(m, { side: THREE.DoubleSide, transparent: true, opacity: .82, depthWrite: true, metalness: .15 }); } });      // tấm không có ảnh là vải lưới của ăng ten dù
+  for (const o of g.children) o.visible = false; g.add(src);
+}
 // Xe Curiosity: mẫu gốc đúng kích thước thật (dài khoảng 3 m), đầu xe quay về +z. Không tải được thì trả về false
 export async function dressRover(THREE, g) {
   const src = await loadModel('curiosity'); if (!src) return false;
@@ -85,7 +91,7 @@ export async function dressAsteroid(THREE, b, id) {
   g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()), c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.scale(...Array(3).fill(2 / Math.cbrt(s.x * s.y * s.z)));
   const map = q.material.map, nm = q.material.normalMap; map.colorSpace = THREE.NoColorSpace; map.anisotropy = 8; map.needsUpdate = true; const u = b.material.uniforms;
   b.geometry = g; b.material = new THREE.ShaderMaterial({ uniforms: { map: { value: map }, nm: { value: nm }, L: u.L, amb: u.amb, gain: { value: { vesta: 1.5, eros: 1.45, bennu: 1.6, itokawa: 2.3 }[id] } }, defines: nm ? { NM: 1 } : {},
-    vertexShader: 'varying vec2 u;varying vec3 n,w;void main(){u=uv;n=mat3(modelMatrix)*normal;vec4 p=modelMatrix*vec4(position,1.);w=mat3(modelMatrix)*position;gl_Position=projectionMatrix*viewMatrix*p;}',
+    vertexShader: 'varying vec2 u;varying vec3 n,w;void main(){u=uv;n=mat3(modelMatrix)*normal;vec4 p=modelMatrix*vec4(position,1.);w=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform sampler2D map,nm;uniform vec3 L;uniform float amb,gain;varying vec2 u;varying vec3 n,w;
     void main(){vec3 N=normalize(n);
     #ifdef NM

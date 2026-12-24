@@ -11,12 +11,13 @@ export async function loadRiver(f = 'river') {
 export function planRiver(water, solid) {
   const edge = (z, x0, d) => { for (let x = x0; Math.abs(x - x0) < 520; x += d * 2) if (water(x, z) < .3) { let a = x - d * 2, b = x; for (let k = 0; k < 7; k++) { const m = (a + b) / 2; water(m, z) < .3 ? b = m : a = m; } return b; } return null; };
   const mid = []; for (const s of [1, -1]) { let c = -140; for (let z = s > 0 ? 0 : -10; Math.abs(z) <= 900; z += s * 10) { if (water(c, z) < .9) { let f = null; for (let k = 4; k < 260 && f === null; k += 4) for (const q of [c + k, c - k]) if (water(q, z) > .9) { f = q; break; } if (f === null) break; c = f; } const a = edge(z, c, -1), b = edge(z, c, 1); if (a === null || b === null) break; c = (a + b) / 2; mid[s > 0 ? 'push' : 'unshift']([z, a, b]); } }
-  const P = { mid, rail: [], lamp: [], bench: [], far: [] };
+  const P = { mid, rail: [], lamp: [], bench: [], far: [], way: [] };
   const line = (side, z0, z1, off, step, f) => {      // đi dọc mép nước cách bờ off mét, cứ step mét gọi f(x, z, hướng dọc bờ, hướng ra sông)
     let p = null, L = 0, next = 0, k = 0; for (let z = z0; z <= z1; z += .8) { const m = mid.reduce((a, b) => Math.abs(b[0] - z) < Math.abs(a[0] - z) ? b : a), e = edge(z, (m[1] + m[2]) / 2, side); if (e === null) { p = null; continue; } const q = [e + side * off, z]; if (!p || Math.abs(q[0] - p[0]) > 2.2) { p = q; next = L; continue; } const d = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; while (next <= L + d) { const t = next - L; f(p[0] + u[0] * t, p[1] + u[1] * t, u, [-side * u[1], side * u[0]], k++); next += step; } L += d; p = q; } };
   const RZ = LITE ? 130 : 330, ok = (x, z) => water(x, z) < .1 && !solid(x, z); let last = null;
   line(1, -RZ, RZ * .9, 1.3, 2.4, (x, z) => { if (last && Math.hypot(x - last[0], z - last[1]) < 2.9) { const a = [(x + last[0]) / 2, (z + last[1]) / 2]; P.rail.push([...a, Math.atan2(x - last[0], z - last[1]), Math.hypot(x - last[0], z - last[1]) / 2.4]); } last = [x, z]; });
   line(1, -330, 300, 3.8, 12, (x, z, u, n, k) => { if (!ok(x, z)) return; if (k % 2) { if (Math.abs(z) > 7) P.lamp.push([x, z, -Math.atan2(u[1], u[0])]); } else for (const o of [-1.9, 1.9]) P.bench.push([x + u[0] * o, z + u[1] * o, -Math.atan2(n[1], n[0])]); });
+  line(1, -330, 300, 4.95, 3, (x, z, u, n) => { if (ok(x, z)) P.way.push([x, z, u[0], u[1], n[0], n[1]]); });
   line(-1, -430, 430, 3.8, 28, (x, z, u) => { if (ok(x, z)) P.far.push([x, z, -Math.atan2(u[1], u[0])]); });
   // Bến và tàu nhà hàng neo ở bờ Quận 1
   const at = z => mid.reduce((a, b) => Math.abs(b[0] - z) < Math.abs(a[0] - z) ? b : a), sl = z => { const a = at(z - 20), b = at(z + 20); return Math.atan2(b[1] - a[1], b[0] - a[0]); };

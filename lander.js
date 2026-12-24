@@ -1,4 +1,4 @@
-// Những gì Apollo 17 để lại ở Taurus–Littrow: tầng đáp tàu Challenger và xe tự hành. Dựng bằng khối đơn giản, kích thước gần đúng, gốc ở mặt đất
+// Mẫu khối đơn giản của những gì Apollo 17, Venera 13 và Huygens để lại. Chỉ hiện khi chưa tải xong hoặc không tải được mẫu chi tiết trong models/ (xem dressRelic, dressLander ở models.js). Gốc ở mặt đất
 export function makeApollo17(THREE) {
   const M = (color, roughness = .8, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
   const gold = M('#8f6224', .45, .35, { emissive: '#1c1002', flatShading: true }), black = M('#2a2927', .7, .1), silver = M('#a9a8a4', .5, .3), white = M('#a9a69f'), tyre = M('#77756f', .9), olive = M('#5f5b42');

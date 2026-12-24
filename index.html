@@ -119,7 +119,7 @@ footer{position:fixed;left:12px;right:12px;bottom:12px;background:var(--pan);bor
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row button,.row select{min-height:min(var(--ctl),40px);padding:0 12px;font-size:13px}.row select{padding-right:32px}
 #temp{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
-#when{font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
+#when{font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}#when .te{color:var(--dim);font-weight:400}#sunL{font-variant-numeric:tabular-nums;white-space:nowrap}
 #sun{flex:1;min-width:140px;accent-color:var(--hot);height:28px}
 #note{color:var(--dim);font-size:13px}#note button{min-height:28px;padding:0 10px;font-size:13px;margin-left:4px}
 #fov{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
@@ -127,7 +127,7 @@ footer{position:fixed;left:12px;right:12px;bottom:12px;background:var(--pan);bor
 /* Điện thoại, dọc và ngang: nút phụ nằm trong menu, bảng thông tin thu gọn */
 @media(max-width:640px),(max-height:520px){
 body{--t:max(8px,env(safe-area-inset-top));--b:max(8px,env(safe-area-inset-bottom));--l0:max(10px,env(safe-area-inset-left));--r0:max(10px,env(safe-area-inset-right));overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-h1 label,.sp,#dayrow label,#fov,#bWide span,#wx span,#temp .w{display:none}#bWide svg{display:block}#bMenu,#cM{display:grid;place-items:center}
+h1 label,.sp,#dayrow label:not(.on),#when .te,#fov,#bWide span,#wx span,#temp .w{display:none}#bWide svg{display:block}#bMenu,#cM{display:grid;place-items:center}
 header{top:var(--t);left:var(--l0);right:var(--r0);gap:6px;z-index:2}h1{flex:1}h1 select{width:100%;min-width:0;text-overflow:ellipsis;font-size:16px;padding:0 26px 0 10px;background-position:right 8px center}header>button{padding:0 12px;font-size:14px}#bWide,#bMenu,#bHome{width:44px;padding:0;place-items:center}#bWide{display:grid}
 #opts{display:none;position:absolute;z-index:1;top:50px;right:0;width:min(320px,100%);max-height:calc(100dvh - 70px);overflow-y:auto;padding:12px;gap:8px;flex-wrap:wrap;background:var(--solid);border:1px solid var(--line);border-radius:12px}header.open #opts{display:flex}#opts button{flex:1 1 auto;font-size:14px;padding:0 12px}#bSpot{order:-1}#bSpot,#bEv{flex-basis:100%!important}
 #list button{min-height:40px}
@@ -161,7 +161,7 @@ h1{flex:0 0 150px}#list{flex:1 1 0;order:0}#bWide,#bMenu{order:1}#card{left:auto
     <span id="sunbtn" class="row"><button data-s="up">Bình minh</button><button data-s="noon">Trưa</button><button data-s="down">Hoàng hôn</button><button data-s="night">Đêm</button></span>
     <button id="now">Bây giờ</button>
   </div>
-  <div class="row" id="dayrow"><label for="sun">Giờ trong ngày</label><input id="sun" type="range" min="0" max="1" step="0.0005"><span id="fov"></span></div>
+  <div class="row" id="dayrow"><label for="sun" id="sunL">Giờ trong ngày</label><input id="sun" type="range" min="0" max="1" step="0.0005"><span id="fov"></span></div>
   <div id="note"></div>
 </footer>
 <button id="wx" hidden>Thoát<span> (Esc)</span></button>
