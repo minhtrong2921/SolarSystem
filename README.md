@@ -92,7 +92,7 @@ Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cầ
 | Titania | Vách hố Gertrude và hẻm Messina theo ảnh Voyager 2 (2,9 km mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mọi chi tiết dưới 3 km, hố nhỏ, đá |
 | Các hành tinh khí | – | Mây và màu trời |
 
-Trên quả cầu nhìn từ xa, núi và miệng hố của Mặt Trăng, Sao Hỏa, Sao Thủy, Sao Kim (trên bản đồ), Sao Diêm Vương và Charon nổi theo số đo độ cao thật, phóng cao thêm 1 đến 3 lần cho dễ thấy. Các vệ tinh khác không có số đo toàn cầu nên độ nổi suy từ ảnh. Độ tương phản sáng tối, viền sáng ở mép hành tinh, vân đất, tảng đá lớn và vệt nắng ở mép ảnh là chỉnh cho đẹp, không phải số đo.
+Trên quả cầu nhìn từ xa, núi và miệng hố của Mặt Trăng, Sao Hỏa, Sao Thủy, Sao Kim (trên bản đồ), Sao Diêm Vương và Charon nổi theo số đo độ cao thật, phóng cao thêm 1 đến 3 lần cho dễ thấy. Các vệ tinh khác không có số đo toàn cầu nên độ nổi suy từ ảnh. Mép sáng của hành tinh có khí quyển được tính từ nắng đi qua lớp bụi khí, nhưng độ dày và màu bụi là tự chọn. Độ tương phản sáng tối, hào quang ngoài mép, vân đất, tảng đá lớn và vệt nắng ở mép ảnh là chỉnh cho đẹp, không phải số đo.
 
 Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, tiểu hành tinh, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước đúng tỉ lệ, riêng kích thước được phóng to 43 lần và vệ tinh được kéo lại gần hành tinh cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
 

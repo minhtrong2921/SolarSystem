@@ -49,7 +49,7 @@ Các file `textures/*-cao.webp` làm núi và miệng hố nổi lên, đổ bó
 - Sao Kim (x3, chỉ dùng trên bản đồ, vì từ mặt đất nơi khác nhìn lên chỉ thấy mây): độ cao radar Magellan 4641 m, bản 2, USGS Astrogeology
 - Sao Diêm Vương (x1,3) và Charon (x1): bản đồ độ cao New Horizons 300 m (7/2017), USGS Astrogeology. Chỉ khoảng 46% bề mặt có số đo, phần còn lại độ nổi suy từ ảnh
 - Các vệ tinh và mây hành tinh khí: không có số đo, độ nổi suy từ sáng tối của ảnh nên chỗ sẫm màu có thể bị hiểu nhầm là chỗ trũng
-- Mô phỏng: độ tương phản giữa phần sáng, trung gian và tối; viền sáng mảnh và quầng ở mép các hành tinh có khí quyển (Sao Hỏa thật cũng có, nhưng mờ và mỏng hơn); rìa tối dần của hành tinh khí
+- Mô phỏng: độ tương phản giữa phần sáng, trung gian và tối; lớp khí quanh các hành tinh (trừ Trái Đất) tính bằng cách lần theo tia nhìn qua lớp bụi khí có nắng, nên mép sáng, dải chuyển sang tối và ranh giới ngày đêm đến từ phép tính, còn màu bụi, độ dày và độ phơi sáng thì chọn cho dễ nhìn, dày và sáng hơn thật; hào quang ngoài mép là lóa ống kính; màu Sao Hỏa được tăng độ chênh giữa các mảng đất; ở trang mở đầu, góc máy so với Mặt Trời là tự chọn
 
 ## Nhiệt độ và trọng lực
 
