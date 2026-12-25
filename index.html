@@ -53,7 +53,7 @@ header>*{pointer-events:auto}
 .bar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-weight:500}.bar .sq{width:var(--ctl);padding:0}
 .bar button:is([aria-pressed=true],[aria-expanded=true]){background-color:var(--on)}
 .bar .v{width:1px;height:20px;margin:0 4px;background:var(--line)}
-#place,#rate{field-sizing:content}#place{font-size:15px;font-weight:600;max-width:230px;text-overflow:ellipsis}#hT{padding:0 14px 0 8px;font-size:15px;font-weight:600;white-space:nowrap}
+#place,#hT,#rate{field-sizing:content}#place,#hT{font-size:15px;font-weight:600;max-width:230px;text-overflow:ellipsis}
 /* Bảng Hiển thị: mỗi lớp là một công tắc */
 #opts{display:none;position:absolute;top:calc(100% + 8px);right:0;width:256px;padding:8px;max-height:calc(100dvh - 90px);overflow-y:auto}header.open #opts{display:block}
 .pop h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}#opts h2{padding:6px 10px 8px}
@@ -75,7 +75,7 @@ body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-ev
 <header>
   <div class="bar">
     <button id="bHome" class="sq" title="Về trang đầu" aria-label="Về trang đầu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
-    <select id="place" aria-label="Nơi đang đứng"></select><b id="hT" hidden>Bản đồ Hệ Mặt Trời</b>
+    <select id="place" aria-label="Nơi đang đứng"></select><select id="hT" aria-label="Chọn thiên thể trên bản đồ" title="Chọn thiên thể (phím T)" hidden></select>
   </div>
   <div class="bar" id="hR">
     <button id="toMap"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><circle cx="10" cy="10" r="2.4"/><circle cx="15.1" cy="4.9" r="1.5" fill="currentColor"/></svg><span>Bản đồ</span></button>
@@ -153,7 +153,7 @@ optgroup{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line
 /* Điện thoại, dọc và ngang: thẻ thiên thể nằm ngay trên thanh thời gian */
 @media(max-width:640px),(max-height:520px){
 body{--t:max(8px,env(safe-area-inset-top));--b:max(8px,env(safe-area-inset-bottom));--l0:max(8px,env(safe-area-inset-left));--r0:max(8px,env(safe-area-inset-right));overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.bar{padding:2px}header .bar:first-child{flex:0 1 auto}#place{font-size:16px;min-width:0;width:auto;max-width:100%;padding-left:6px}#hT{font-size:14.5px;padding-left:2px}
+.bar{padding:2px}header .bar:first-child{flex:0 1 auto}#place,#hT{font-size:16px;min-width:0;width:auto;max-width:100%;padding-left:6px}
 #hR span,#hR .v,#bInfo,#bWide{display:none!important}#hR button{width:44px;padding:0}#opts .mob{display:block}#opts button.mob{display:flex}#opts button{min-height:44px}#opts{width:min(280px,100%)}
 #card{top:auto;bottom:calc(var(--fh,104px) + var(--b) + 8px);left:var(--l0);width:auto;padding:4px;grid-template-columns:1fr auto auto auto;align-items:center}#cM,#cX{width:40px}
 #cN{font-size:16px}#cB{grid-column:auto!important;display:flex}#cB button{min-height:40px;padding:0 12px}#card:not(.open) #cT{display:none}#cM svg{rotate:0deg}#card.open #cM svg{rotate:180deg}
@@ -184,7 +184,7 @@ body.wide #joy{bottom:calc(var(--b) + 22px)}body.wide #jump{bottom:calc(var(--b)
 <section id="info" class="pop" aria-label="Thông tin" hidden><h2 id="iT"></h2><button id="ix" class="x" aria-label="Đóng"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button><p id="note"></p>
   <dl><dt class="l w"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd class="l w">Đi</dd><dt class="l w"><kbd>C</kbd></dt><dd class="l w">Chạy</dd><dt class="l w"><kbd>Space</kbd></dt><dd class="l w">Nhảy</dd>
   <dt>Kéo chuột</dt><dd class="m">Xoay bản đồ</dd><dd class="l">Nhìn quanh</dd><dt>Cuộn</dt><dd class="m">Phóng to, thu nhỏ</dd><dd class="l">Lại gần, ra xa</dd><dt class="l"><kbd>Shift</kbd></dt><dd class="l">Khóa chuột để xoay</dd><dt class="l w"><kbd>V</kbd></dt><dd class="l w">Đổi góc nhìn</dd><dt class="l w"><kbd>R</kbd></dt><dd class="l w">Về chỗ hạ cánh</dd><dt class="m"><kbd>Esc</kbd></dt><dd class="m">Về toàn hệ</dd></dl>
-  <h3>Mở nhanh</h3><dl class="q"><dt><kbd>M</kbd></dt><dd>Bản đồ</dd><dt><kbd>K</kbd></dt><dd>Sự kiện</dd><dt class="l"><kbd>T</kbd></dt><dd class="l">Thiên thể</dd><dt class="l"><kbd>Z</kbd></dt><dd class="l">Zoom</dd><dt><kbd>P</kbd></dt><dd>Dừng, chạy</dd><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Tốc độ</dd><dt><kbd>H</kbd></dt><dd>Hiển thị</dd><dt><kbd>I</kbd></dt><dd>Thông tin</dd><dt><kbd>F</kbd></dt><dd>Ẩn giao diện</dd></dl>
+  <h3>Mở nhanh</h3><dl class="q"><dt><kbd>M</kbd></dt><dd>Bản đồ</dd><dt><kbd>K</kbd></dt><dd>Sự kiện</dd><dt><kbd>T</kbd></dt><dd>Thiên thể</dd><dt class="l"><kbd>Z</kbd></dt><dd class="l">Zoom</dd><dt><kbd>P</kbd></dt><dd>Dừng, chạy</dd><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Tốc độ</dd><dt><kbd>H</kbd></dt><dd>Hiển thị</dd><dt><kbd>I</kbd></dt><dd>Thông tin</dd><dt><kbd>F</kbd></dt><dd>Ẩn giao diện</dd></dl>
 </section>
 <div id="cap" role="status" hidden></div>
 <footer>
