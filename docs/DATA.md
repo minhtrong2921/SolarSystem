@@ -39,6 +39,18 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 - Chỉ Io, Ganymede và Triton có màu đo từ ảnh (đã giảm độ đậm); các vệ tinh còn lại và Sao Diêm Vương là ảnh xám, màu nhuộm theo độ sáng cho gần màu đã biết
 - Mimas: ảnh ghép 1024 x 512 có từ trước. Phobos, Deimos: NASA 3D Resources. Titan, Proteus và các thiên thể nhỏ khác không có ảnh, bề mặt là mô phỏng
 
+## Độ cao toàn cầu
+
+Các file `textures/*-cao.webp` làm núi và miệng hố nổi lên, đổ bóng trên quả cầu khi nhìn gần. Cỡ 4096 x 2048 (Sao Kim 2048 x 1024). Đã bỏ phần cao thấp trải rộng để giữ lại núi và miệng hố, rồi phóng cao thêm theo hệ số trong ngoặc.
+
+- Mặt Trăng (x1,25): LOLA trên tàu LRO, bản `ldem_16` của [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA/Goddard
+- Sao Hỏa (x1,5): MOLA trên tàu Mars Global Surveyor, bản MEGDR 1/16 độ, NASA PDS
+- Sao Thủy (x1,4): bản đồ độ cao MESSENGER 665 m, bản 2, USGS Astrogeology
+- Sao Kim (x3, chỉ dùng trên bản đồ, vì từ mặt đất nơi khác nhìn lên chỉ thấy mây): độ cao radar Magellan 4641 m, bản 2, USGS Astrogeology
+- Sao Diêm Vương (x1,3) và Charon (x1): bản đồ độ cao New Horizons 300 m (7/2017), USGS Astrogeology. Chỉ khoảng 46% bề mặt có số đo, phần còn lại độ nổi suy từ ảnh
+- Các vệ tinh và mây hành tinh khí: không có số đo, độ nổi suy từ sáng tối của ảnh nên chỗ sẫm màu có thể bị hiểu nhầm là chỗ trũng
+- Mô phỏng: độ tương phản giữa phần sáng, trung gian và tối; viền sáng mảnh và quầng ở mép các hành tinh có khí quyển (Sao Hỏa thật cũng có, nhưng mờ và mỏng hơn); rìa tối dần của hành tinh khí
+
 ## Nhiệt độ và trọng lực
 
 - Nhiệt độ Sao Hỏa (`textures/mars-temp.bin`): trạm REMS trên tàu Curiosity, Centro de Astrobiología (CAB)/NASA, 2012 đến 8/2026; ngày chưa có số đo thì dùng trung bình cùng mùa
@@ -159,10 +171,13 @@ Tài liệu này ghi rõ từng phần của SolarSystem lấy từ đâu, và p
 
 Địa hình và đá các nơi khác, mây (trừ hình mây lớn của các hành tinh khí), màu trời, độ sáng và Dải Ngân Hà là mô phỏng.
 
+Vân đất (`textures/soil-*.webp`, `far-*.webp`) tạo bằng chương trình: gợn, hố nhỏ và đá vụn rải ngẫu nhiên, hình đá vụn lấy từ mẫu quét của Poly Haven (CC0). Không phải ảnh chụp đất của nơi đó. Ánh sáng hắt từ mặt đất lên đá và vệt nắng ở mép ảnh cũng là mô phỏng; áo phi hành gia được làm dịu lại để không cháy trắng.
+
 ## Mô hình 3D
 
 - Phi hành gia, tàu Apollo và Voyager (`models/*.glb`): [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources). Màu bộ đồ và lớp bọc vàng đã chỉnh cho hợp ánh sáng; khớp tay chân do dự án thêm vào; tàu Apollo chỉ giữ tầng đáp
 - Đá trên mặt đất (`models/rocks.bin`, `rocks-map.jpg`, `rocks-nor.jpg`): 8 mẫu của [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0 (Moon Rock 02, 03, 04, 07 và Namaqualand Boulder 03, 04, 05, 06), đã giảm số mặt thành 3 mức và bỏ màu gốc để nhuộm theo từng nơi. Đây là đá trên Trái Đất hoặc do tác giả dựng, không phải mẫu đá lấy từ các hành tinh; vị trí, cỡ và hướng từng viên là ngẫu nhiên. Phiến đá lớn ở Sao Kim, sỏi dưới 5 cm và đá cuội Titan vẫn do mã nguồn tạo
+- Tảng đá lớn (`models/boulders.bin`, `boulders-map.webp`, `boulders-nor.webp`): 8 mẫu của [Poly Haven](https://polyhaven.com/models/rocks), giấy phép CC0 (Moon Rock 02, 03, 04, 06 và Namaqualand Boulder 03, 04, 05, 06), nhuộm màu theo từng nơi. Vị trí là mô phỏng, vài tảng quanh chỗ đáp được đặt tay cho đẹp
 - Xe tự hành Apollo 17 (`models/xe-apollo.glb`), Venera 13 (`models/venera.glb`), Huygens (`models/huygens.glb`): tự dựng bằng Blender. Xe phỏng theo ảnh NASA AS17-134-20476, AS17-137-20979, AS17-147-22526. Venera 13 theo ảnh tàu tự chụp (vành răng cưa, cần đo đất, thước màu, nắp ống kính) và hình dáng chung đã biết; Huygens theo hình dáng chung đã biết. Kích thước gần đúng, bu lông, dây và chỗ bám bụi là mô phỏng
 - New Horizons: dựng bằng khối đơn giản trong mã nguồn
 - Xe Curiosity: [NASA Science](https://science.nasa.gov/resource/curiosity-rover-3d-model/). Đặt cách điểm đáp 2012 vài mét, hướng xe là ước chừng

@@ -1241,6 +1241,7 @@ function drawLand() {
     if (moonL > .002) { u.L.value.set(...L.moon.u); u.S.value.copy(halo.material.uniforms.tint.value).multiplyScalar(moonL * .65); }
     city.shade(gl, moonL > .002 ? L.moon.u : s.u); city.reflect(gl, land, cam); gl.setClearColor(0x000000, 1);
   }
+  { let k = 1; if (on) { const M = cam.matrixWorld.elements, f = Math.max(0, (M[8] * s.u[0] + M[10] * s.u[2]) / (Math.hypot(M[8], M[10]) || 1)), a = (amb.color.g + amb.groundColor.g) / 2 * amb.intensity; k = clamp((.78 / Math.max(.01, .255 * (sunL.intensity * f + a) * (c.ev || 1))) ** .95, .12, 1); } man.tone(k); }      // ống kính mở theo mặt đất sẫm nên áo trắng dễ cháy sáng: nắng càng chiếu thẳng vào lưng thì áo càng dịu lại
   gl.clearDepth(); if (on) { gl.toneMapping = THREE.CustomToneMapping; gl.toneMappingExposure = c.ev || 1; } gl.render(land, cam); gl.toneMapping = THREE.NoToneMapping;
 }
 

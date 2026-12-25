@@ -33,5 +33,6 @@ export function makeAstronaut(THREE) {
     }
     hip.position.y = .93 + (Math.abs(Math.cos(ph)) - .5) * (low ? .1 : .045) * k * (1 - air) - .32 * sit; chest.rotation.x = -(.05 * k + .17 * run); chest.rotation.y = Math.sin(ph) * .07 * k; head.rotation.x = .1 * run; chest.scale.y = 1 + .006 * Math.sin(t * 1.7);
   };
-  pose(0, 0, 0, false); return { root, pose, eye: { value: 0 }, fade: { value: 1 }, vis: { Z: { value: new THREE.Color(0) }, H: { value: new THREE.Color(0) }, G: { value: new THREE.Color(0) } }, joints: { hip, chest, head, L, R } };      // eye 1: nhìn từ mắt, bỏ mũ để không che tầm nhìn; fade: 1 là rõ, 0 là tan hết khi máy quay lại sát
+  const cloth = [suit, grey, red].map(m => [m, m.color.clone()]), dim = { value: 1 }; let was = 1;      // dim: áo tối lại bao nhiêu khi nắng gắt, dùng chung với bộ đồ chi tiết
+  pose(0, 0, 0, false); return { root, pose, dim, tone(k) { if (Math.abs(k - was) > .004) { was = dim.value = k; for (const [m, c] of cloth) m.color.copy(c).multiplyScalar(k); } }, eye: { value: 0 }, fade: { value: 1 }, vis: { Z: { value: new THREE.Color(0) }, H: { value: new THREE.Color(0) }, G: { value: new THREE.Color(0) } }, joints: { hip, chest, head, L, R } };      // eye 1: nhìn từ mắt, bỏ mũ để không che tầm nhìn; fade: 1 là rõ, 0 là tan hết khi máy quay lại sát
 }

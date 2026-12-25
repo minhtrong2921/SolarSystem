@@ -92,6 +92,8 @@ Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cầ
 | Titania | Vách hố Gertrude và hẻm Messina theo ảnh Voyager 2 (2,9 km mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mọi chi tiết dưới 3 km, hố nhỏ, đá |
 | Các hành tinh khí | – | Mây và màu trời |
 
+Trên quả cầu nhìn từ xa, núi và miệng hố của Mặt Trăng, Sao Hỏa, Sao Thủy, Sao Kim (trên bản đồ), Sao Diêm Vương và Charon nổi theo số đo độ cao thật, phóng cao thêm 1 đến 3 lần cho dễ thấy. Các vệ tinh khác không có số đo toàn cầu nên độ nổi suy từ ảnh. Độ tương phản sáng tối, viền sáng ở mép hành tinh, vân đất, tảng đá lớn và vệt nắng ở mép ảnh là chỉnh cho đẹp, không phải số đo.
+
 Vị trí hành tinh và vệ tinh lớn tính bằng astronomy-engine; các vệ tinh khác, hành tinh lùn, tiểu hành tinh, sao chổi và tàu vũ trụ dùng dữ liệu NASA/JPL Horizons, khớp cho giai đoạn 2000–2100. Trên bản đồ, khoảng cách và kích thước đúng tỉ lệ, riêng kích thước được phóng to 43 lần và vệ tinh được kéo lại gần hành tinh cho dễ nhìn. Nguồn chi tiết của từng phần nằm trong [docs/DATA.md](docs/DATA.md).
 
 ## Cấu trúc
@@ -117,7 +119,9 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `bien.js`, `models/baelo.glb`, `models/bien.glb` | Phế tích La Mã Baelo Claudia; tàu cá, ghe, thúng ở biển Mũi Né, dựng bằng Blender |
 | `models.js`, `models/` | Mẫu 3D của NASA: phi hành gia, tầng đáp Apollo, Voyager, xe Curiosity, bốn tiểu hành tinh; mẫu đá của Poly Haven |
 | `veg.js`, `textures/veg*` | Cây và cỏ ở TP. Hồ Chí Minh, Bolonia và Mũi Né, dựng bằng Blender |
-| `glow.js` | Quầng sáng quanh Mặt Trời và đèn |
+| `glow.js` | Quầng sáng quanh Mặt Trời và đèn, vệt nắng hắt vào từ mép ảnh |
+| `relief.js`, `textures/soil-*.webp`, `far-*.webp` | Bóng núi đồi đổ dài khi nắng thấp, vân đất nhiều cỡ |
+| `boulder.js`, `models/boulders*` | Tảng đá lớn 1 đến 5 m trên mặt đất |
 | `river.js`, `textures/river.*` | Tàu thuyền, đèn đường, ghế đá và lan can ven sông Sài Gòn, dựng bằng Blender |
 | `textures/saigon-towers.bin`, `textures/night-rooms.jpg` | 10 tòa nhà có mẫu riêng và cửa sổ sáng đèn ban đêm, dựng bằng Blender |
 | `textures/saigon-houses.*` | 137 tòa nhà quanh sông Sài Gòn, dựng bằng Blender |
@@ -132,6 +136,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `astronaut.js`, `lander.js` | Dáng đi của phi hành gia; mẫu khối dự phòng (phi hành gia, Venera 13, Huygens, Apollo 17) khi không tải được `models/` |
 | `temp.js` | Nhiệt độ theo thời gian |
 | `data.js` | Danh mục sao và ảnh thiên thể |
+| `textures/*-cao.webp` | Độ cao toàn cầu của Mặt Trăng, Sao Hỏa, Sao Thủy, Sao Kim, Sao Diêm Vương, Charon; chỉ tải khi nhìn gần |
 | `textures/` | Ảnh, bản đồ độ cao, dữ liệu vành đai |
 
 ### Muốn chỉnh sửa
