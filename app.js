@@ -153,7 +153,7 @@ const upload = () => { if (fineQ.length && !flying()) fineQ.shift()(); for (cons
 const TONE = { mars: [.97, .98, .86, .68], jupiter: [.93, .87, .78, 1.15], saturn: [.93, .87, .74, 1.1], neptune: [1.5, 1.55, 1.45, .5], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
 // GAS: lớp khí được mô phỏng thật bằng cách lần theo tia nhìn: [màu bụi khí khi có nắng, độ dày quang học nhìn thẳng xuống, bề dày khí (phần bán kính, cỡ số đo thật), độ phơi sáng].
 // Viền sáng, dải chuyển sáng - trung gian - tối, hoàng hôn và quầng mờ ngoài mép đều từ một phép tính này mà ra. Màu và độ dày bụi chọn cho dễ nhìn. Trái Đất giữ cách tô riêng (RIM, HALO)
-const GAS = { venus: [.98, .84, .6, .15, .001, 1.45], mars: [.96, .85, .72, .085, .0002, .97], titan: [.98, .78, .46, .24, .0013, 1.04], jupiter: [.95, .87, .75, .13, .001, 1.25], saturn: [.97, .88, .68, .14, .0014, 1.12], uranus: [.74, .91, .93, .18, .0012, .84], neptune: [.53, .75, .97, .18, .001, 1.08] };
+const GAS = { venus: [.98, .84, .6, .15, .001, 1.45], mars: [.96, .85, .72, .085, .0002, .92], titan: [.98, .78, .46, .24, .0013, 1.04], jupiter: [.95, .87, .75, .13, .001, 1.25], saturn: [.97, .88, .68, .14, .0014, 1.12], uranus: [.74, .91, .93, .18, .0012, .84], neptune: [.53, .75, .97, .18, .001, 1.08] };
 const gasU = id => { const g = GAS[id]; return { gas: { value: new THREE.Vector3(...g.slice(0, 3).map(x => x ** .4545 / g[5] * 1.3)) }, ga: { value: new THREE.Vector4(...g.slice(3), SOFT[id] || .05) } }; };
 // sf: bụi khí tán xạ nắng qua khỏi ranh giới ngày đêm (độ mềm SOFT), nên sáng chuyển sang tối từ từ. Nắng tới bụi chỉ mất .5 phần tính theo độ dày, vì bụi chủ yếu tán xạ nắng đi tiếp về phía trước. ch: lượng khí trên đường nắng tới một điểm (công thức Chapman cho lớp khí cong, xuống dưới chân trời thì thành bóng của chính hành tinh). gasL: đi dọc tia nhìn ra phía mắt, mỗi đoạn che bớt phần phía sau và hắt thêm nắng. film: ra màu trên màn hình
 const GASF = `uniform vec3 gas;uniform vec4 ga;float sf(float m){return max((m+ga.w)/(1.+ga.w),0.);}float ch(float r,float m){float H=ga.y,c=sqrt(1.5708*r/H),e=exp((1.-r)/H),k=e*c/((c-1.)*abs(m)+1.);if(m>=0.)return k;float x=r*sqrt(max(1.-m*m,0.));return max(2.*sqrt(1.5708*x/H)*exp(min((1.-x)/H,12.))-k,0.);}
@@ -191,7 +191,7 @@ function ball(id, depth) {
     float hh(vec2 q,float b){float v=textureLod(hm,q,b).r*2.-1.;return sign(v)*pow(abs(v)+1e-6,1.613)*hk.x;}
     void main(){vec3 c=col;if(has>.5){c=texture2D(map,u).rgb;float wh=limb<.01&&air.w>0.?smoothstep(.5,.8,min(c.r,min(c.g,c.b))):0.;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,tone.w)*mix(tone.rgb,vec3(.97,.95,.92),wh);}else if(kind==0){float f=fb(o*4.),g=fb(o*17.);c*=.62+.45*f+.35*(g-.4);}else if(kind==1){c*=.93+.12*fb(vec3(o.x*.7,o.y*7.,o.z*.7));c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.1,.2*smoothstep(.5,.92,abs(o.y)));}
     #ifdef CRISP
-    if(has>.5){vec3 W=vec3(.3,.59,.11);float a=dot(texture2D(map,u).rgb,W)+.02,b=dot(texture2D(map,u,3.5).rgb,W)+.02,e=dot(texture2D(map,u,6.5).rgb,W)+.02;float s=1.-max(dot(normalize(n),normalize(cameraPosition-w)),0.);c*=pow(clamp(a/b,.4,2.),.55+.7*s)*pow(clamp(b/e,.5,1.6),1.+.4*s);c*=mix(vec3(1.),vec3(1.05,.86,.72),smoothstep(.4,.2,dot(c,W)));}      // Sao Hỏa: tăng chênh lệch sáng tối giữa các mảng đất gần nhau; đá bazan sẫm ngả nâu
+    if(has>.5){vec3 W=vec3(.3,.59,.11);float a=dot(texture2D(map,u).rgb,W)+.02,b=dot(texture2D(map,u,3.5).rgb,W)+.02,e=dot(texture2D(map,u,6.5).rgb,W)+.02;float s=1.-max(dot(normalize(n),normalize(cameraPosition-w)),0.);c*=pow(clamp(a/b,.4,2.),.55+1.3*s)*pow(clamp(b/e,.5,1.6),1.+.6*s);c*=mix(vec3(1.),vec3(1.05,.86,.72),smoothstep(.4,.2,dot(c,W)));}      // Sao Hỏa: tăng chênh lệch sáng tối giữa các mảng đất gần nhau; đá bazan sẫm ngả nâu
     #endif
     if(kind==2){c=(vec3(1.,.98,.93)-.05*fb(o*14.))*tone.rgb;gl_FragColor=vec4(c,1.);return;}
     vec3 N=normalize(n),E=normalize(cameraPosition-w);float mu=max(dot(N,E),0.),d=dot(N,L);
@@ -222,7 +222,11 @@ function ball(id, depth) {
       #ifdef CRISP
       dy=pow(dy+1e-5,.58);dy*=pow(2.*dy/(dy+m+.02),.45);      // đất phủ bụi hắt nắng ngược lại (Lommel–Seeliger, như Mặt Trăng): nhìn xiên thì tự sáng lên mà vẫn còn nguyên vân đất và núi, không phải nhờ lớp khí che
       #endif
-      c=film(gasL(A*(dy*vis*exp(-ga.x*vec3(.88,1.,1.16)*ch(1.,sf(d)))+.12*ga.x*sf(d)+amb*.1),p,v,0.,sqrt(m*m+t*t-1.)-m,1.-m,l));}      // 1-m: ảnh chụp nhìn thẳng xuống đã có sẵn lớp bụi trong màu đất, nên chỉ tính phần bụi dày thêm do nhìn xiên.
+      c=film(gasL(A*(dy*vis*exp(-ga.x*vec3(.88,1.,1.16)*ch(1.,sf(d)))+.12*ga.x*sf(d)+amb*.1),p,v,0.,sqrt(m*m+t*t-1.)-m,1.-m,l));
+      #ifdef CRISP
+      {float h=1.-sqrt(max(1.-m*m,0.));vec3 b=film(gas*pow(vec3(sf(dot(normalize(p-v*m+1e-5),l))+1e-5),vec3(.75,.8,.85)));b/=max(1.,max(b.r,max(b.g,b.b)));float k=exp(-h/.09);c*=1.+k*dot(b,vec3(.4))*vec3(.33,.36,.36);c+=b*vec3(1.,.97,.77)*max(1.-c,0.)*(.24*k+.14*exp(-h/.018));}      // mép sáng loang vào trong: cùng một quầng với hào quang bên ngoài. Phần lớn là làm chính mặt đất sáng lên (nhân), chỉ cộng thêm một ít, nên vân đất vẫn còn
+      #endif
+      }      // 1-m: ảnh chụp nhìn thẳng xuống đã có sẵn lớp bụi trong màu đất, nên chỉ tính phần bụi dày thêm do nhìn xiên.
     #else
     c*=amb+gain*I*vis;
     #endif
