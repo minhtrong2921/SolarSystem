@@ -25,6 +25,7 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 34 hà
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất, còn ở Phobos, Deimos thì bay lên hơn 100 m.
 - **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
 - **Bản đồ Hệ Mặt Trời:** hành tinh, vệ tinh, hành tinh lùn, tiểu hành tinh có hình dạng thật, sao chổi, tàu vũ trụ, vành đai tiểu hành tinh và vành đai Kuiper. Bấm hoặc lăn chuột vào vành đai để bay vào giữa các tảng đá. Khoảng cách và kích thước đúng tỉ lệ, riêng kích thước được phóng to 43 lần cho dễ thấy. Bấm vào thiên thể để bay tới.
+- **Mặt Trời:** màu trắng như nhìn từ vũ trụ, bề mặt sôi, vết đen ghép từ ảnh NASA, lưỡi lửa ở rìa và những vụ bùng nổ. Chọn Mặt Trời trên bản đồ rồi bấm "Xem gần".
 - **Nhiệt độ tại chỗ:** số đo thật ở Sao Hỏa và TP. Hồ Chí Minh, ước tính ở những nơi khác.
 
 ## Bắt đầu
@@ -150,6 +151,8 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `callisto.js`, `textures/thapbang*`, `valhalla*` | Hai chỗ đáp trên Callisto, rừng tháp băng và vách Valhalla: đặt tháp và gò băng, bóng dài của chúng, băng vỡ quanh chân |
 | `veg.js`, `textures/veg*` | Cây và cỏ ở TP. Hồ Chí Minh, Bolonia và Mũi Né, dựng bằng Blender |
 | `rockfar.js` | Đá ở xa và bóng của đá: đi tới đâu rải thêm tới đó, viên càng to thấy càng xa |
+| `sun.js` | Mặt Trời: mặt sôi, vết đen, lưỡi lửa và nhật hoa |
+| `contro.js` | Hiệu ứng sao và chòm sao quanh con trỏ chuột |
 | `glow.js` | Quầng sáng quanh Mặt Trời và đèn, vệt nắng hắt vào từ mép ảnh |
 | `relief.js`, `textures/soil-*.webp`, `far-*.webp` | Bóng núi đồi đổ dài khi nắng thấp, vân đất nhiều cỡ |
 | `boulder.js`, `models/boulders*` | Tảng đá lớn 1 đến 5 m trên mặt đất |
@@ -192,7 +195,8 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 - Bản đồ TP. Hồ Chí Minh, nhà và phế tích ở Bolonia, nhà ở Mũi Né: © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), giấy phép ODbL
 - Thân người ở bãi biển Mũi Né: Human Base Meshes, Blender Studio, CC0
 - Nhiệt độ Sao Hỏa: trạm REMS, Centro de Astrobiología (CAB)/NASA. Nhiệt độ TP. Hồ Chí Minh: [Open-Meteo](https://open-meteo.com)
-- Ảnh Mặt Trời, các hành tinh và Mặt Trăng: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ và chỉnh màu
+- Vết đen và từ trường Mặt Trời: NASA/SDO và nhóm HMI
+- Ảnh các hành tinh và Mặt Trăng: [Solar System Scope](https://www.solarsystemscope.com/textures/), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ và chỉnh màu
 - Tầng mây Sao Mộc: ảnh JunoCam [PIA24041](https://photojournal.jpl.nasa.gov/catalog/PIA24041), NASA/JPL-Caltech/SwRI/MSSS, xử lý ảnh Kevin M. Gill, giấy phép CC BY (đã cắt ghép và đổi màu theo ảnh Hubble của NASA/ESA)
 - Tầng mây Sao Thổ: ảnh tàu Cassini [PIA17145](https://photojournal.jpl.nasa.gov/catalog/PIA17145) và [PIA09910](https://photojournal.jpl.nasa.gov/catalog/PIA09910), NASA/JPL-Caltech/Space Science Institute (đã cắt ghép và đổi màu)
 - Tầng mây Sao Thiên Vương và Sao Hải Vương: ảnh tàu Voyager 2 [PIA18182](https://photojournal.jpl.nasa.gov/catalog/PIA18182), [PIA00058](https://photojournal.jpl.nasa.gov/catalog/PIA00058), [PIA00063](https://photojournal.jpl.nasa.gov/catalog/PIA00063), NASA/JPL-Caltech (đã cắt ghép và đổi màu)

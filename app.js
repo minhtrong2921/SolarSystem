@@ -23,6 +23,8 @@ import { makeMeteors } from './meteors.js';
 import { makeSky, SKYF } from './sky.js';
 import { makeAir, AIRF, HAZE } from './air.js';
 import { makeHome } from './home.js';
+import { sunMat, sunCorona, sunTick } from './sun.js';
+import { makeCursor } from './contro.js';
 import { makeRelief, loadSoil, sunSoil, RELIEF, LIGHTS, MATTE, DULL, SOIL } from './relief.js';
 import { boulderField } from './boulder.js';
 import { quote } from './quotes.js';
@@ -113,7 +115,7 @@ const FACT = {
   ceres: 'Hành tinh lùn, vật thể lớn nhất trong vành đai tiểu hành tinh. Đáp xuống được cạnh vòm muối trắng trong hố Occator.', vesta: 'Tiểu hành tinh lớn thứ hai trong vành đai. Tàu Dawn bay quanh năm 2011–2012.', eros: 'Tiểu hành tinh dài 34 km, đi gần Trái Đất. Tàu NEAR Shoemaker đáp xuống năm 2001.', itokawa: 'Đống đá vụn dài hơn 500 m. Tàu Hayabusa của Nhật mang mẫu về năm 2010.', bennu: 'Tàu OSIRIS-REx lấy mẫu năm 2020, đưa về Trái Đất năm 2023. Đáp xuống được đúng chỗ lấy mẫu.', apophis: 'Rộng khoảng 340 m. Ngày 13/4/2029 bay sát Trái Đất, gần hơn cả vệ tinh địa tĩnh, nhưng không va chạm. Hình cầu ở đây chỉ là tượng trưng.', haumea: 'Hành tinh lùn hình quả trứng, tự quay một vòng chỉ mất khoảng 4 giờ.', makemake: 'Hành tinh lùn trong vành đai Kuiper.', eris: 'Hành tinh lùn nặng hơn Sao Diêm Vương, quỹ đạo rất nghiêng.',
   halley: 'Sao chổi nổi tiếng nhất, khoảng 76 năm quay lại một lần.', encke: 'Sao chổi có chu kỳ rất ngắn, chỉ khoảng 3,3 năm.', cg67p: 'Tàu Rosetta từng bay quanh và thả tàu Philae xuống năm 2014. Đáp xuống được ở bãi Hapi, chỗ thắt giữa hai khối.', swift: 'Nguồn của mưa sao băng Perseid vào tháng 8.', tempel: 'Nguồn của mưa sao băng Leonid vào tháng 11.',
   voyager1: 'Phóng năm 1977, vật thể nhân tạo bay xa nhất. Đã ra khỏi vùng gió Mặt Trời.', voyager2: 'Phóng năm 1977, tàu duy nhất từng ghé Sao Thiên Vương và Sao Hải Vương.', newhorizons: 'Phóng năm 2006, bay ngang Sao Diêm Vương năm 2015.',
-  sun: 'Ngôi sao trung tâm, không thể hạ cánh.'
+  sun: 'Không phải lửa cháy: lõi 15 triệu °C ép hydro thành heli, còn bề mặt là khí sôi 5.500 °C. Nhìn từ vũ trụ nó màu trắng.'
 };
 const LAND = { mercury: ['mercury'], venus: ['venus'], earth: ['earth', 'moon'], mars: ['mars', 'phobos', 'deimos'], jupiter: ['jupiter', 'io', 'europa', 'ganymede', 'callisto'], saturn: ['saturn', 'mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'iapetus'], uranus: ['uranus', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon'], neptune: ['neptune', 'proteus', 'triton'], pluto: ['pluto', 'charon'], sun: [] };
 for (const id in BODY) if (BODY[id].minor && !BODY[id].par) LAND[id] = SITE[id] ? [id] : [];
@@ -127,7 +129,7 @@ const MFACT = {
 };
 const MOONS = {}; for (const id in BODY) if (BODY[id].par) (MOONS[BODY[id].par] ??= []).push(id);
 const landOf = id => LAND[id] || (SITE[id] ? [id] : []);
-for (const id of ['mimas', 'tethys', 'dione', 'iapetus', 'mercury', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'neptune', 'sun', 'earth-may', 'earth-dem', 'io', 'europa', 'ganymede', 'callisto', 'enceladus', 'rhea', 'triton', 'charon', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon', 'ceres']) TEX[id] ||= `textures/${id}.jpg`;
+for (const id of ['mimas', 'tethys', 'dione', 'iapetus', 'mercury', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'neptune', 'earth-may', 'earth-dem', 'io', 'europa', 'ganymede', 'callisto', 'enceladus', 'rhea', 'triton', 'charon', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon', 'ceres']) TEX[id] ||= `textures/${id}.jpg`;
 TEX.venus = 'textures/venus-may.jpg';
 TEX.pluto = 'textures/pluto-globe.jpg';      // textures/pluto.jpg là ảnh mặt đất ở chỗ đáp
 
@@ -240,10 +242,11 @@ const HR = .24, GF = GASF + `uniform vec3 L;varying vec3 o,Lo,Eo;void main(){vec
     #endif
     gl_FragColor=vec4(c+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.,1.);}`;
 function ball(id, depth) {
+  if (id === 'sun') return new THREE.Mesh(sph, sunMat(NOISE, LITE, depth ? 1 : 0));
   const a = RIM[id] || [0, 0, 0, 0], g = TONE[id] || [1, 1, 1, 1], fx = id === 'earth' ? 1 : id === 'saturn' ? 3 : id === 'mars' ? 4 : 0;
   const t = texture(depth && id === 'venus' ? 'radar' : id), c = new THREE.Color(BODY[id].col); c.convertLinearToSRGB();
   const m = new THREE.ShaderMaterial({
-    defines: { ...HGT[id] && (depth || id !== 'venus') && { HGT: 1 }, ...id === 'mars' && { CRISP: 1 }, ...GAS[id] && { GAS: 1, STEP: LITE ? 6 : 10, ...CLOUD[id] } }, uniforms: { ...GAS[id] && gasU(id), map: { value: t }, has: { value: t ? 1 : 0 }, col: { value: c }, L: { value: new THREE.Vector3(1, 0, 0) }, fx: { value: fx }, air: { value: new THREE.Vector4(...a) }, tone: { value: new THREE.Vector4(...(depth && id === 'venus' ? [.95, .92, .9, .75] : g)) }, limb: { value: { jupiter: .4, saturn: .4, uranus: .35, neptune: .35, venus: depth ? 0 : .3, titan: .3 }[id] || 0 }, may: { value: fx === 1 ? texture('earth-may') : null }, dem: { value: fx === 1 ? texture('earth-dem') : null }, rt: { value: fx === 3 ? ringT : null }, kind: { value: id === 'sun' ? depth ? 3 : 2 : /uranus|titan$/.test(id) ? 1 : 0 }, es: { value: new THREE.Vector3() }, er: { value: new THREE.Vector2() }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }, sa: { value: 0 }, amb: { value: .012 }, ...(id !== 'venus' || depth ? bumpOf(id) : { hm: { value: null }, hk: { value: new THREE.Vector4(0, 0, .04, SOFT.venus) } }), gain: { value: { mercury: 2.2, earth: 1.6, moon: 1.45, mars: 1.32, callisto: 1.8, phobos: 1.6, jupiter: 1.22, saturn: 1.12, uranus: .95, neptune: 1.1, titan: 1.02, ceres: 1.45 }[id] || 1.3 } },
+    defines: { ...HGT[id] && (depth || id !== 'venus') && { HGT: 1 }, ...id === 'mars' && { CRISP: 1 }, ...GAS[id] && { GAS: 1, STEP: LITE ? 6 : 10, ...CLOUD[id] } }, uniforms: { ...GAS[id] && gasU(id), map: { value: t }, has: { value: t ? 1 : 0 }, col: { value: c }, L: { value: new THREE.Vector3(1, 0, 0) }, fx: { value: fx }, air: { value: new THREE.Vector4(...a) }, tone: { value: new THREE.Vector4(...(depth && id === 'venus' ? [.95, .92, .9, .75] : g)) }, limb: { value: { jupiter: .4, saturn: .4, uranus: .35, neptune: .35, venus: depth ? 0 : .3, titan: .3 }[id] || 0 }, may: { value: fx === 1 ? texture('earth-may') : null }, dem: { value: fx === 1 ? texture('earth-dem') : null }, rt: { value: fx === 3 ? ringT : null }, kind: { value: /uranus|titan$/.test(id) ? 1 : 0 }, es: { value: new THREE.Vector3() }, er: { value: new THREE.Vector2() }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }, sa: { value: 0 }, amb: { value: .012 }, ...(id !== 'venus' || depth ? bumpOf(id) : { hm: { value: null }, hk: { value: new THREE.Vector4(0, 0, .04, SOFT.venus) } }), gain: { value: { mercury: 2.2, earth: 1.6, moon: 1.45, mars: 1.32, callisto: 1.8, phobos: 1.6, jupiter: 1.22, saturn: 1.12, uranus: .95, neptune: 1.1, titan: 1.02, ceres: 1.45 }[id] || 1.3 } },
     vertexShader: `uniform vec3 L;varying vec2 u;varying vec3 n,o,w,Lo,Eo;void main(){u=uv;o=position;mat3 M=mat3(modelMatrix);w=(modelMatrix*vec4(position,1.)).xyz;vec3 S=vec3(dot(M[0],M[0]),dot(M[1],M[1]),dot(M[2],M[2]));Lo=(transpose(M)*L)/S;Eo=(transpose(M)*(cameraPosition-w))/S;n=normalize(M*(normal/vec3(1.,1.,1.)));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: NOISE + RINGF + (GAS[id] ? GASF : '') + `varying vec3 Eo;uniform sampler2D map,may,dem;uniform float has,amb,gain,limb;uniform int kind,fx;uniform vec4 air,tone,hk;uniform sampler2D hm;varying vec3 w,Lo;uniform vec3 col,L,es;uniform vec2 er;uniform vec4 sh[3];uniform float sa;varying vec2 u;varying vec3 n,o;
     float hh(vec2 q,float b){float v=textureLod(hm,q,b).r*2.-1.;return sign(v)*pow(abs(v)+1e-6,1.613)*hk.x;}
@@ -257,9 +260,7 @@ function ball(id, depth) {
     #ifdef CRISP
     if(has>.5){vec3 W=vec3(.3,.59,.11);float a=dot(texture2D(map,u).rgb,W)+.02,b=dot(texture2D(map,u,3.5).rgb,W)+.02,e=dot(texture2D(map,u,6.5).rgb,W)+.02;float s=1.-max(dot(normalize(n),normalize(cameraPosition-w)),0.);c*=pow(clamp(a/b,.4,2.),.55+1.3*s)*pow(clamp(b/e,.5,1.6),1.+.6*s);c*=mix(vec3(1.),vec3(1.05,.86,.72),smoothstep(.4,.2,dot(c,W)));}      // Sao Hỏa: tăng chênh lệch sáng tối giữa các mảng đất gần nhau; đá bazan sẫm ngả nâu
     #endif
-    if(kind==2){c=(vec3(1.,.98,.93)-.05*fb(o*14.))*tone.rgb;gl_FragColor=vec4(c,1.);return;}
     vec3 N=normalize(n),E=normalize(cameraPosition-w);float mu=max(dot(N,E),0.),d=dot(N,L);
-    if(kind==3){c=mix(c*vec3(1.1,.95,.75)+vec3(.12,.07,.02),vec3(1.,.9,.68),.22+.3*mu*mu);c*=mix(vec3(.95,.5,.2),vec3(1.12),pow(max(mu,1e-5),.55));gl_FragColor=vec4(c,1.);return;}      // Mặt Trời trên bản đồ: rìa sẫm và đỏ hơn như ảnh chụp qua kính lọc
     float cl=0.,sea=0.;vec3 city=vec3(0.);
     if(fx==1){sea=smoothstep(.06,.2,c.b-max(c.r,c.g*.95));c=mix(c,vec3(.028,.088,.2)+c*.24,sea*.77);cl=smoothstep(.1,.85,texture2D(may,u).r);
       vec3 T=normalize(vec3(o.z,0.,-o.x)+1e-5),Bn=cross(o,T);vec2 sd=vec2(dot(Lo,T),dot(Lo,Bn))/max(length(Lo),1e-6);float sc=smoothstep(.1,.85,texture2D(may,u+sd*vec2(.0014,.0028)).r);
@@ -377,7 +378,8 @@ const mw = new THREE.Mesh(new THREE.SphereGeometry(950, 48, 32), over(new THREE.
   c=pow(max(c-.1-ct,0.)*1.15,vec3(1.25))*.62;gl_FragColor=vec4(c*dim,1.);}`
 }))); mw.renderOrder = 0; mw.matrixAutoUpdate = false; sky.add(mw);
 
-// Quầng chói quanh Mặt Trời
+// Quầng chói quanh Mặt Trời. lens0: còn chói bao nhiêu khi đang zoom vào đĩa
+let lens0 = 1;
 const glare = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), over(new THREE.ShaderMaterial({
   blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 }, tint: { value: new THREE.Vector3(1, .95, .85) }, m: { value: new THREE.Vector4() } },      // m: tâm, bán kính vật che và mức khoét quầng ở đó
   vertexShader: `varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -1609,6 +1611,8 @@ function drawLand() {
   { const m = glare.material.uniforms.m.value; m.set(0, 0, 0, 0); dome.material.uniforms.sg.value = 1; if (bite && sunK > 0) {
     const q = bite * sm(320, 140, spx) * sm(45, 110, spx), w = v3(V.sub(L[hide].u, s.u)).multiplyScalar(mS).sub(v3(edge)), f = .97 * SK / gs, X = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), Y = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
     m.set(w.dot(X) * f, w.dot(Y) * f, L[hide].ang / 2 * D * mS * f, q * sm(.85, .5, sunK)); glare.material.uniforms.k.value *= 1 - .88 * q; dome.material.uniforms.sg.value = 1 - .85 * q; } }
+  // Zoom vào Mặt Trời ở ngoài Trái Đất: như lắp kính lọc, bớt chói để thấy mặt sôi và vết đen
+  { const F = S.at === 'earth' || thick > .9 ? 0 : sm(70, 220, spx); ball3.sun.material.uniforms.det.value = F; lens0 = 1 - .93 * F; glare.material.uniforms.k.value *= lens0; if (F) sunTick(!LITE); }
   // khí quyển
   const seen = sm(20, 160, zx) * sm(Math.cos(Math.min(1.4, S.fov * D * 1.3)), Math.cos(Math.min(1.2, S.fov * D * .8)), dir.x * s.u[0] + dir.y * s.u[1] + dir.z * s.u[2]) * (thick > .9 ? 0 : 1);      // zoom vào Mặt Trời thì hạ độ sáng như chỉnh máy ảnh, để thấy đĩa
   dome.material.uniforms.ex.value = 1 - .72 * seen; glare.material.uniforms.k.value *= (1 - .55 * seen) * (thick > .1 ? 1 : 1 + .3 * sm(.3, .04, s.ang / .533));      // ở rất xa, Mặt Trời là một điểm nhưng vẫn chói
@@ -1969,7 +1973,7 @@ function moveCam(dt) {
     S.mAz = mv.az + mv.daz * k; S.mEl = mv.el + mv.del * k; if (mv.t >= 1) { mv = null; if (!S.mAt) back = null; } } else { target.copy(to); if (S.home && !homeDive && !trip) S.mD = S.mZ ? homeFit(S.mZ) : homeWide(); }
 }
 // Tự quay trên Bản đồ hệ: đúng trục và đúng kinh tuyến theo giờ đang xem, nên phía ngày và phía đêm khớp với thực tế
-const DAYH = { mercury: 1407.5, venus: -5832.5, earth: 23.934, mars: 24.623, jupiter: 9.925, saturn: 10.656, uranus: -17.24, neptune: 15.966, pluto: 153.29 }, SPIN = 3;      // giờ mỗi vòng (âm: quay ngược); SPIN: tốc độ quay nhanh nhất được vẽ của Sao Mộc, radian mỗi giây
+const DAYH = { sun: 609.12, mercury: 1407.5, venus: -5832.5, earth: 23.934, mars: 24.623, jupiter: 9.925, saturn: 10.656, uranus: -17.24, neptune: 15.966, pluto: 153.29 }, SPIN = 3;      // giờ mỗi vòng (âm: quay ngược); SPIN: tốc độ quay nhanh nhất được vẽ của Sao Mộc, radian mỗi giây
 const spinH = id => DAYH[id] || BODY[id].spin || 69.8;
 const tmpQ = new THREE.Quaternion(), XUP = new THREE.Vector3(1, 0, 0); let spinT = 0;
 function trueTurn(b, id) { const f = Eph.spin(id, E) || Eph.frame(id, E); return b.quaternion.setFromRotationMatrix(tmpM.makeBasis(ecl(f.x), ecl(f.n), ecl(V.mul(f.y, -1)))); }
@@ -2031,7 +2035,7 @@ function buildMap() {
     b.orbit = new THREE.Line(circle, new THREE.LineBasicMaterial({ color: BODY[id].col, transparent: true, depthWrite: false })); map.add(b, b.orbit); if (BODY[id].craft) addIcon(b);
   }
   addBelts(); for (const id in THIN) mb[id].thin = thinRing(id);
-  const gw = mb.glow = new THREE.Mesh(glare.geometry, glare.material.clone()); gw.scale.setScalar(1.5); gw.material.uniforms.m.value.set(0, 0, .2, .93); gw.material.depthTest = true; map.add(gw); mb.ring = ring(true); map.add(mb.ring);      // hành tinh ở phía trước phải che được quầng sáng
+  const gw = mb.glow = sunCorona(NOISE); gw.scale.setScalar(1.5); map.add(gw); mb.ring = ring(true); map.add(mb.ring);      // hành tinh ở phía trước phải che được quầng sáng
   // Nền trời: sao Hipparcos đúng vị trí, luôn ở xa vô tận so với máy quay
   const mat = pmat(); mat.uniforms.t = { value: 0 }; mat.vertexShader = PMAP; mat.depthTest = true; mb.stars = new THREE.Group(); mb.stars.matrixAutoUpdate = false; mb.smat = mat; map.add(mb.stars);
   const back = o => { o.matrixAutoUpdate = true; o.scale.setScalar(.1); o.frustumCulled = false; mb.stars.add(o); return o; };
@@ -2045,7 +2049,7 @@ function drawMap() {
   if (!mapReady) buildMap(); const now = performance.now(), dt = Math.min(.1, (now - mapT) / 1000) || 0; mapT = now; tripStep(dt); { const s = S.home && S.mZ === 'saturn' ? 1 : 0; side = calm ? s : side + (s - side) * Math.min(1, dt * 4); } mb.sun.visible = mb.glow.visible = !trip || !!trip.zoom; { const k = (trip?.zoom ? Math.max(.001, smooth(1.2, 5, mcam.position.length())) : 1) * (.35 + .65 * allK); if (S.home) { mb.sun.scale.setScalar(mapR.sun * k); mb.glow.scale.setScalar(1.5 * k); } }      // lướt sát Mặt Trời thì thu nó nhỏ lại, không thì thành quả cầu méo che hết chữ
   warp = S.home ? 1 : calm || warp < .002 ? 0 : warp * Math.exp(-2.5 * dt); if (!S.home && skyA) { skyA = wrap(skyA / D) * D * Math.exp(-3 * dt); if (Math.abs(skyA) < 1e-4) skyA = 0; }      // rời trang mở đầu thì nền sao xoay về đúng chỗ
   for (const id of PL) {
-    const b = mb[id]; const real = toMap(E.pos[id]); warpV(b.position.copy(real)); homeSize(id, b); if (id === 'sun') { if (!S.home) mb.glow.scale.setScalar(5 * b.scale.x); continue; }
+    const b = mb[id]; const real = toMap(E.pos[id]); warpV(b.position.copy(real)); homeSize(id, b); if (id === 'sun') { if (!S.home) mb.glow.scale.setScalar(5 * b.scale.x); turn(b, id, dt, S.time - spinT); continue; }
     b.material.uniforms.L.value.copy(b.position).negate().normalize(); b.material.uniforms.amb.value = BODY[id].craft ? 3 : BODY[id].comet && V.len(E.pos[id]) / AU < 5 ? .8 : .035; b.visible = shown(id) && homeSee(id); b.path.visible = b.visible && S.orbit; b.path.material.opacity = S.mAt ? (id === S.mAt ? .45 : .12) : id === S.mSel ? .95 : BODY[id].comet ? .16 : BODY[id].craft ? .4 : BODY[id].minor ? .24 : S.trail ? .26 : .5; if (warp) b.path.material.opacity *= 1 - warp; if (b.trail) b.trail(real, S.time, b.visible && S.trail && warp < 1, (S.mAt ? (id === S.mAt ? .6 : .2) : 1) * (1 - warp)); if (b.hpath) { b.hpath.visible = allK > 0; b.hpath.material.opacity = allK * (id === hotId ? .95 : .34); b.htrail(warpV(real.clone(), 1), S.time, allK > 0, allK); } if (b.tail) drawTail(id, b); if (id === 'cg67p' && S.mZ === id && !b.ask) { b.ask = true; dressComet(THREE, b); } if (BODY[id].ast && S.mZ === id && id !== 'apophis' && !b.ask) { b.ask = true; dressAsteroid(THREE, b, id); } if (b.glow) { drawGlow(b); drawCraft(id, b); const jd = E.t.tt + 2451545, i = b.times.findIndex(t => t > jd); b.path.geometry.setDrawRange(0, i < 0 ? Infinity : i); }
     turn(b, id, dt, S.time - spinT); if (id === 'earth') faceVN(b, dt);
   }
@@ -2053,7 +2057,7 @@ function drawMap() {
   for (const id in BELTS) { const u = BELTS[id].mat.uniforms; u.t.value = E.t.tt + 2451545 - 2461396.5; u.px.value = gl.getPixelRatio(); u.warp.value = warp; u.s.value = id === 'asteroids' && BSEE[S.mAt] && !S.home ? 3.4 : 2.2; u.k.value = S.home ? allK * .3 : !S.belt ? 0 : S.mZ === id ? .5 : S.mAt ? (id !== 'asteroids' ? .2 : BSEE[S.mAt] ? 1 : .45) : id === 'kuiper' ? .42 : clamp(4 / S.mD, .035, .6);      // nhìn xa thì các chấm chồng lên nhau, phải giảm sáng
   }
   const port = innerWidth < 700 ? 1.35 : 1, W = innerWidth, H = innerHeight, mix = (a, b) => a + (b - a) * homeOff; homeOff = calm ? +!!S.home : homeOff + ((S.home && !homeDive ? 1 : 0) - homeOff) * Math.min(1, dt * 3.5); if (homeOff < .001) homeOff = 0; tiltX += (tilt.x - tiltX) * Math.min(1, dt * 3); tiltY += (tilt.y - tiltY) * Math.min(1, dt * 3);
-  const e = (S.mEl + tiltY * 5 * homeOff) * D, a = (S.mAz - tiltX * 7 * homeOff) * D; mcam.near = Math.min(S.mD * .004, .3); mcam.far = 12000; mcam.aspect = innerWidth / innerHeight; if (shiftY) shiftCam(e, a, S.mD * port); mcam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(S.mD * port).add(target); mcam.up.set(-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)); mcam.lookAt(target); if (roll) mcam.rotateZ(roll * D); mcam.setViewOffset(innerWidth, innerHeight, mix(S.wide || port > 1 ? 0 : 60, port > 1 ? 0 : -W * (.27 + .04 * side)), mix(S.wide ? 0 : port > 1 ? H * .09 : 20, port > 1 ? H * .15 : H * .03), innerWidth, innerHeight); mcam.updateProjectionMatrix(); mcam.updateMatrixWorld(); mb.glow.quaternion.copy(mcam.quaternion);
+  const e = (S.mEl + tiltY * 5 * homeOff) * D, a = (S.mAz - tiltX * 7 * homeOff) * D; mcam.near = Math.min(S.mD * .004, .3); mcam.far = 12000; mcam.aspect = innerWidth / innerHeight; if (shiftY) shiftCam(e, a, S.mD * port); mcam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(S.mD * port).add(target); mcam.up.set(-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)); mcam.lookAt(target); if (roll) mcam.rotateZ(roll * D); mcam.setViewOffset(innerWidth, innerHeight, mix(S.wide || port > 1 ? 0 : 60, port > 1 ? 0 : -W * (.27 + .04 * side)), mix(S.wide ? 0 : port > 1 ? H * .09 : 20, port > 1 ? H * .15 : H * .03), innerWidth, innerHeight); mcam.updateProjectionMatrix(); mcam.updateMatrixWorld(); sunTick(!LITE && !S.home && mb.sun.scale.x / mcam.position.distanceTo(mb.sun.position) > .12); mb.glow.aim(mb.sun, mcam);
   mb.stars.matrix.makeBasis(ecl([1, 0, 0]), ecl([0, 1, 0]), ecl([0, 0, 1])).scale(beltV.setScalar(50)).premultiply(tmpM.makeRotationY(skyA)).setPosition(mcam.position); mb.stars.matrixWorldNeedsUpdate = true; mb.smat.uniforms.px.value = gl.getPixelRatio(); mb.smat.uniforms.t.value = calm ? 0 : now / 1000 % 3600;
   for (const id in THIN) { const b = mb[id], g = b.thin, u = g.material.uniforms; g.visible = homeSee(id); g.position.copy(b.position); g.scale.copy(b.scale); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame(id, E).n)); if (id === spinId) g.quaternion.premultiply(tipQ); u.C.value.copy(b.position); u.r.value = b.scale.x; u.L.value.copy(b.material.uniforms.L.value); }
   const r = mb.ring, s = mb.saturn; r.visible = homeSee('saturn'); r.position.copy(s.position); r.scale.copy(s.scale); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame('saturn', E).n)); if (spinId === 'saturn') r.quaternion.premultiply(tipQ); Object.assign(r.material.uniforms.r, { value: s.scale.x }); r.material.uniforms.C.value.copy(s.position); r.material.uniforms.eye.value.copy(mcam.position); r.material.uniforms.L.value.copy(s.material.uniforms.L.value);
@@ -2061,13 +2065,13 @@ function drawMap() {
   { const d = mb.sun.position.distanceTo(mcam.position), R = mb.sun.scale.x / d / Math.tan(mcam.fov * D / 2) / 2; glV.copy(mb.sun.position).project(mcam);
     // Hành tinh đang xem che Mặt Trời tới đâu thì ánh lóa giảm tới đó
     let seenSun = 1; for (const id of new Set([S.mZ, S.mAt])) { if (!id || id === 'sun') continue; const p = tmpS.copy(mb[id].position).sub(mcam.position), l = p.length(); if (l > d) continue; const sep = p.angleTo(tmpV.copy(mb.sun.position).sub(mcam.position)), rs = mb.sun.scale.x / d; seenSun = Math.min(seenSun, smooth(-rs, rs, sep - Math.asin(Math.min(1, mb[id].scale.x / l)))); }
-    glow({ x: glV.x / 2 + .5, y: glV.y / 2 + .5, r: Math.max(R, .004) * 1.1, k: glV.z < 1 && mb.sun.visible ? seenSun * .2 * Math.min(1, .03 / R) ** 1.1 : 0, th: .4 }); }
+    glow({ x: glV.x / 2 + .5, y: glV.y / 2 + .5, r: Math.max(R, .004) * 1.1, k: glV.z < 1 && mb.sun.visible ? seenSun * .2 * Math.min(1, .03 / R) ** 1.9 : 0, th: .4 }); }
 }
 const glow = makeGlow(gl), glV = new THREE.Vector3();
 // Quầng sáng trên mặt đất: Mặt Trời nếu đang ở trong khung hình, và đèn thành phố ban đêm
 function glowLand() {
   if (!L.sun) return; const night = moonG > .005, s = night ? L.moon : L.sun; const f = s.u[0] * -cam.matrixWorld.elements[8] + s.u[1] * -cam.matrixWorld.elements[9] + s.u[2] * -cam.matrixWorld.elements[10]; glV.set(...s.u).multiplyScalar(SK).add(cam.position).project(cam); const u = glare.material.uniforms, far = night ? 0 : sm(.3, .04, s.ang / .533);      // far: Mặt Trời ở rất xa thì quầng cũng thu nhỏ, để còn là một chấm chói
-  glow({ x: glV.x / 2 + .5, y: glV.y / 2 + .5, r: Math.max(s.ang * .75 / S.fov, .014 - .0095 * far), k: f <= 0 ? 0 : night ? .16 * moonG : glare.visible ? clamp(u.k.value, 0, 1.2) * (1 - .35 * far) : 0, th: night ? .5 : .85, tint: (night ? halo.material.uniforms : u).tint.value, lamp: city ? 1.5 * city.U.night.value * sm(6, 25, S.fov) : 0 });
+  glow({ x: glV.x / 2 + .5, y: glV.y / 2 + .5, r: Math.max(s.ang * .75 / S.fov, .014 - .0095 * far), k: f <= 0 ? 0 : night ? .16 * moonG : glare.visible ? clamp(u.k.value, 0, 1.2) * (1 - .35 * far) * lens0 : 0, th: night ? .5 : .85, tint: (night ? halo.material.uniforms : u).tint.value, lamp: city ? 1.5 * city.U.night.value * sm(6, 25, S.fov) : 0 });
   const air = S.air ? SITE[S.at].air?.[0] || 0 : 0; if (night || !relOn() || air > .1 || !glare.visible || sunK <= 0) return;
   const m = cam.matrixWorld.elements, x = s.u[0] * m[0] + s.u[1] * m[1] + s.u[2] * m[2], y = s.u[0] * m[4] + s.u[1] * m[5] + s.u[2] * m[6], q = Math.hypot(x, y) || 1, e = Math.min(cam.aspect / 2 / Math.max(Math.abs(x / q), 1e-4), .5 / Math.max(Math.abs(y / q), 1e-4)), out = Math.acos(clamp(f, -1, 1)) / D - Math.atan(2 * e * Math.tan(cam.fov * D / 2)) / D;      // out: Mặt Trời ở ngoài mép khung hình bao nhiêu độ
   glow.veil(.5 + x / q * (e + .55) / cam.aspect, .5 + y / q * (e + .55), .62 * (1 - .75 * far) * sunK * sm(0, 12, out) * sm(110, 30, out) * sm(-.3, 2, s.alt), u.tint.value, .55);
@@ -2205,6 +2209,8 @@ $('lens').onclick = () => { if (!LZ.id) return; S.sel = LZ.id; $('zIn').click();
 const toggle = (k, b) => { S[k] = !S[k]; $(b).setAttribute('aria-pressed', S[k]); };
 $('bTag').onclick = () => toggle('tag', 'bTag'); $('bCard').onclick = () => { noCard = null; toggle('info', 'bCard'); };
 $('cX').onclick = () => { noCard = S.view === 'map' ? S.mSel : S.sel; picker(false); drawCard(); hint('card', 'Đã đóng thẻ.', matchMedia('(pointer:coarse)').matches || S.view === 'map' ? 'Bấm vào một thiên thể để xem lại.' : 'Bấm vào một thiên thể hoặc phím T để xem lại.'); };
+ $('bCur').onclick = () => { toggle('cur', 'bCur'); try { S.cur ? localStorage.removeItem('curOff') : localStorage.setItem('curOff', 1); } catch {} };
+ try { S.cur = !localStorage.getItem('curOff'); } catch { S.cur = true; } $('bCur').setAttribute('aria-pressed', S.cur); $('bCur').hidden = !makeCursor({ on: () => S.cur, sky: () => S.view === 'map' && fade.classList.contains('off'), name: () => S.home });      // bản đồ đã nhiều tên nên không ghi thêm tên chòm
  $('bMan').onclick = () => swap(); $('bCld').onclick = () => toggle('cld', 'bCld'); $('bOrbit').onclick = () => toggle('orbit', 'bOrbit'); $('bTrail').onclick = () => toggle('trail', 'bTrail'); $('bBelt').onclick = () => { toggle('belt', 'bBelt'); if (!S.belt && BELTS[S.mZ]) focus(null); else ui(); }; $('bDwarf').onclick = () => toggle('dwarf', 'bDwarf'); $('bAst').onclick = () => toggle('ast', 'bAst'); $('bCraft').onclick = () => toggle('craft', 'bCraft'); $('bComet').onclick = () => toggle('comet', 'bComet'); $('bAir').onclick = () => toggle('air', 'bAir');
 const ptr = new Map(); let pin = 0, moved = 0;
 // Xoay góc nhìn trên mặt đất. Chuột chỉ cộng vào phần còn phải xoay (lookX, lookY, tính bằng độ), mỗi khung hình xoay dần một ít cho mượt

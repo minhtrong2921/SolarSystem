@@ -2,6 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SolarSystem</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#07090c">
 <meta name="claude:search" content="Mô phỏng 3D Hệ Mặt Trời: chọn một hành tinh hoặc vệ tinh, hạ cánh, đứng trên bề mặt và nhìn lên bầu trời. Người xem kéo để nhìn quanh, zoom vào Mặt Trời, hành tinh, vệ tinh, tua thời gian để ngắm hoàng hôn và so kích thước với Mặt Trời nhìn từ Trái Đất. Giao diện tối, toàn màn hình, giống planetarium hay SpaceEngine thu nhỏ.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,500..600&family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@1,400&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +23,7 @@ option{background:#12161c}
 <style>
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #gl:active{cursor:grabbing}
+#sao{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #tags button{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:2px 8px;border:0;border-radius:6px;background:rgba(10,13,18,.6);font-size:12.5px;white-space:nowrap;will-change:transform;transition:opacity .22s}
 #tags button.on{color:var(--hot)}#tags button.low{opacity:.65}#tags button.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s}
@@ -95,6 +97,7 @@ body.idle #gl{cursor:none}body.idle #wx:not(:focus-visible){opacity:0;pointer-ev
     <button id="bBelt" aria-pressed="true" hidden>Vành đai</button>
     <button id="bOrbit" aria-pressed="true" hidden>Quỹ đạo</button>
     <button id="bTrail" aria-pressed="true" title="Đoạn đường mỗi hành tinh vừa đi trong 80 ngày qua" hidden>Vệt chuyển động</button>
+    <button id="bCur" aria-pressed="true" title="Sao và chòm sao quanh con trỏ chuột">Hiệu ứng con trỏ</button>
     <button id="bAir" aria-pressed="true">Khí quyển</button>
     <button id="bCld" aria-pressed="true" hidden>Mây trời</button>
     <button id="bMan" aria-pressed="true" title="Góc nhìn thứ ba (phím V)">Phi hành gia</button>
@@ -233,7 +236,7 @@ body.home:not(:has(#land.out)) #land{z-index:10}#land{user-select:none;-webkit-u
 /* Ảnh thật của từng nơi; chưa tải xong thì vẫn thấy chấm màu */
 #lP i.pic{box-shadow:none;background:radial-gradient(circle closest-side,var(--c) 80%,transparent 88%)}#lP i.pic::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--s)*2.353);height:calc(var(--s)*2.353);translate:-50% -50%;background:url(textures/globes.webp) calc(var(--g)*100%/33) 0/3400% 100%;pointer-events:none}
 /* Mục Toàn hệ: Mặt Trời và hai quỹ đạo thu nhỏ */
-#lP i.sys{box-shadow:none;background:radial-gradient(circle at 74% 34%,#9cc4f5 0 5%,transparent 8%),radial-gradient(circle at 12% 74%,#f0a77f 0 6%,transparent 9%),radial-gradient(circle closest-side,#fff0cf 0 10%,#ffc46b 24%,rgba(255,170,70,.28) 32%,transparent 46%,transparent 55%,rgba(255,255,255,.42) 57% 60%,transparent 63%,transparent 91%,rgba(255,255,255,.42) 94% 97%,transparent) #090b0f}
+#lP i.sys{box-shadow:none;background:radial-gradient(circle at 74% 34%,#9cc4f5 0 5%,transparent 8%),radial-gradient(circle at 12% 74%,#f0a77f 0 6%,transparent 9%),radial-gradient(circle closest-side,#fff 0 16%,#fff3df 23%,rgba(255,236,208,.3) 31%,transparent 46%,transparent 55%,rgba(255,255,255,.42) 57% 60%,transparent 63%,transparent 91%,rgba(255,255,255,.42) 94% 97%,transparent) #090b0f}
 #land.all #lGo svg{display:none}#lMap[hidden]{display:none}
 #lP label:hover{color:var(--ink)}#lP label:hover i{transform:scale(1.18)}#lP label:has(:checked){color:var(--ink);font-weight:600}
 #lP label:has(:focus-visible){outline:2px solid var(--hot);outline-offset:-2px}
