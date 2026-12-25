@@ -2110,19 +2110,28 @@ function drawTags() {
 let chips = '';
 function drawList() {
   const ids = Object.keys(L).filter(i => L[i].ang > .00001 || BODY[i].eng || BODY[i].minor).sort((a, b) => L[b].ang - L[a].ang).sort((a, b) => (b === 'sun') - (a === 'sun') || (BODY[a].minor || 0) - (BODY[b].minor || 0)).filter(i => BODY[i].eng || BODY[i].minor || i === 'sun' || BODY[i].par === S.at || BODY[i].par === BODY[S.at].par || L[i].ang > .002);
-  const lo = Object.fromEntries(ids.map(i => [i, nho(L[i]) < dip(L[i].u) ? 'ở dưới chân trời' : L[i].by ? 'bị ' + BODY[L[i].by].vi + ' che' : ''])), k = ids.map(i => i + lo[i]).join() + S.sel; if (k === chips) return; chips = k; const box = $('list'), y = box.scrollTop, had = box.contains(document.activeElement), el = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; };
-  const item = i => { const b = el('button', BODY[i].vi); b.style.setProperty('--c', BODY[i].col); b.className = (lo[i] ? 'low ' : '') + (i === S.sel ? 'on' : ''); if (lo[i]) b.title = 'Đang ' + lo[i]; b.onclick = () => { pick(i, true); picker(false); }; return b; };
-  box.replaceChildren(...[['Đang ở trên trời', ''], ['Đang bị che', 'bị'], ['Dưới chân trời', 'ở']].flatMap(([t, q]) => { const a = ids.filter(i => q ? lo[i].startsWith(q) : !lo[i]); return a.length ? [el('h3', t), ...a.map(item)] : []; })); box.scrollTop = y; if (had) box.querySelector('.on')?.focus();
+  const lo = Object.fromEntries(ids.map(i => [i, nho(L[i]) < dip(L[i].u) ? 'ở dưới chân trời' : L[i].by ? 'bị ' + BODY[L[i].by].vi + ' che' : ''])), k = ids.map(i => i + lo[i]).join() + S.sel; if (k === chips) return; chips = k; const box = $('timL'), y = box.scrollTop, had = box.contains(document.activeElement), el = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; };
+  const item = i => { const b = el('button', BODY[i].vi); b.style.setProperty('--c', BODY[i].col); b.className = (lo[i] ? 'low ' : '') + (i === S.sel ? 'on' : ''); if (lo[i]) b.title = 'Đang ' + lo[i]; b.dataset.id = i; b.onclick = () => { pick(i, true); picker(false); }; return b; };
+  box.replaceChildren(...[['Đang ở trên trời', ''], ['Đang bị che', 'bị'], ['Dưới chân trời', 'ở']].flatMap(([t, q]) => { const a = ids.filter(i => q ? lo[i].startsWith(q) : !lo[i]); return a.length ? [el('h3', t), ...a.map(item)] : []; })); sift(); box.scrollTop = y; if (had) box.querySelector('.on')?.focus();
 }
 // Trên bản đồ: mọi thiên thể, xếp theo nhóm. Vật đang bị tắt trong bảng Hiển thị thì bật lại lớp đó
 function mapList() {
   chips = ''; const alone = Object.keys(BODY).filter(i => BODY[i].minor && !BODY[i].par && !BELTS[i]), layer = b => b.craft ? 'craft' : b.comet ? 'comet' : b.ast ? 'ast' : 'dwarf', of = k => alone.filter(i => layer(BODY[i]) === k);
   const go = id => { const b = BODY[id], k = b.minor && !b.par && !BELTS[id] && layer(b); if (k && !S[k]) $('b' + k[0].toUpperCase() + k.slice(1)).click(); noCard = null; picker(false); focus(id); };
-  const item = i => { const e = document.createElement('button'), b = BODY[i] || BELTS[i]; e.textContent = b.vi; e.style.setProperty('--c', b.col); e.classList.toggle('on', i === S.mSel); e.onclick = () => go(i); return e; };
-  $('list').replaceChildren(...[['Mặt Trời và hành tinh', PL.filter(i => !BODY[i].minor && i !== 'pluto')], ['Hành tinh lùn', ['pluto', ...of('dwarf')]], ...Object.keys(MOONS).map(p => ['Vệ tinh của ' + BODY[p].vi, MOONS[p].filter(i => !BODY[i].craft)]), ['Tiểu hành tinh', of('ast')], ['Sao chổi', of('comet')], ['Vành đai', Object.keys(BELTS)], ['Tàu vũ trụ', Object.keys(BODY).filter(i => BODY[i].craft)]].flatMap(([t, a]) => { if (!a.length) return []; const h = document.createElement('h3'); h.textContent = t; return [h, ...a.map(item)]; }));
+  const item = i => { const e = document.createElement('button'), b = BODY[i] || BELTS[i]; e.textContent = b.vi; e.style.setProperty('--c', b.col); e.classList.toggle('on', i === S.mSel); e.dataset.id = i; e.onclick = () => go(i); return e; };
+  $('timL').replaceChildren(...[['Mặt Trời và hành tinh', PL.filter(i => !BODY[i].minor && i !== 'pluto')], ['Hành tinh lùn', ['pluto', ...of('dwarf')]], ...Object.keys(MOONS).map(p => ['Vệ tinh của ' + BODY[p].vi, MOONS[p].filter(i => !BODY[i].craft)]), ['Tiểu hành tinh', of('ast')], ['Sao chổi', of('comet')], ['Vành đai', Object.keys(BELTS)], ['Tàu vũ trụ', Object.keys(BODY).filter(i => BODY[i].craft)]].flatMap(([t, a]) => { if (!a.length) return []; const h = document.createElement('h3'); h.textContent = t; return [h, ...a.map(item)]; }));
+}
+// Ô tìm trong danh sách: không cần gõ dấu, tên tiếng Anh cũng ra (theo mã của thiên thể). Không tên nào khớp thì tìm theo nhóm, ví dụ "vệ tinh sao thổ"
+const words = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const kind = i => { const b = BODY[i]; return !b ? 'vành đai' : b.craft ? 'tàu vũ trụ' : b.par ? 'vệ tinh mặt trăng của ' + BODY[b.par].vi : b.comet ? 'sao chổi' : b.ast ? 'tiểu hành tinh' : b.minor || i === 'pluto' ? 'hành tinh lùn' : i === 'sun' ? '' : 'hành tinh'; };
+function sift() {
+  const q = words($('tim').value), all = [...$('timL').querySelectorAll('button')], name = i => (BODY[i] || BELTS[i]).vi, fit = f => all.filter(b => { const w = f(b.dataset.id).map(words); return q.every(x => w.some(a => a.some(y => y.startsWith(x)) || a.join('').startsWith(x))); });
+  let a = fit(i => [name(i), i]); if (!a.length) a = fit(i => [kind(i)]); if (!a.length) a = fit(i => [name(i), i, kind(i)]); const top = q.length ? a.find(b => words(name(b.dataset.id)).join() === q.join() || b.dataset.id === q.join('')) || a[0] : null;
+  let h = null; for (const e of $('timL').children) if (e.tagName === 'H3') { h = e; h.hidden = true; } else { e.hidden = !a.includes(e); e.classList.toggle('hit', e === top); if (!e.hidden && h) h.hidden = false; }
+  $('timN').hidden = a.length > 0; $('timN').textContent = a.length ? '' : S.view === 'map' ? 'Không có thiên thể nào tên như vậy.' : 'Danh sách ở đây không có tên này. Thử tìm trong bản đồ.'; return top;
 }
 // Bấm vào tên trên thẻ thì xổ danh sách để chọn thiên thể khác
-const picker = v => { if (v && S.view === 'map') mapList(); $('card').classList.toggle('pick', v); $('cN').setAttribute('aria-expanded', v); if (v) $('list').querySelector('.on')?.scrollIntoView({ block: 'center' }); };
+const picker = v => { if (v) { $('tim').value = ''; S.view === 'map' ? mapList() : 0; sift(); } else $('tim').blur(); $('card').classList.toggle('pick', v); $('cN').setAttribute('aria-expanded', v); if (v) { $('list').querySelector('.on')?.scrollIntoView({ block: 'center' }); if (!matchMedia('(pointer:coarse)').matches) $('tim').focus({ preventScroll: true }); } };      // màn hình cảm ứng thì đợi bấm vào ô tìm, để bàn phím không che danh sách
 const rows = a => a.map(([k, v, c]) => `<dt class="${c || ''}">${k}</dt><dd class="${c || ''}">${v}</dd>`).join('');
 function minorRows(id) {
   const o = Eph.minorOrbit(id, E.t.tt + 2451545), day = new Date((o.next - 2440587.5) * 864e5), y = day.getFullYear();
@@ -2384,9 +2393,15 @@ addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT' || !fade.classList.contains('off')) return;
   if (e.code === 'KeyZ') { if (S.view === 'land') (zoomed() ? $('zOut') : $('zIn')).click(); return; }
   if (e.code === 'Comma' || e.code === 'Period') { const r = $('rate'), o = [...r.options].filter(x => !x.disabled), i = o.findIndex(x => x.value === r.value) + (e.code === 'Comma' ? -1 : 1); if (o[i]) r.value = o[i].value; return; }
-  const id = QUICK[e.code]; if (!id || S.wide && id !== 'play' && id !== 'toMap' ) return; e.preventDefault(); if (id !== 'cN') picker(false); else { noCard = null; if (!S.info) $('bCard').click(); drawCard(); } $(id).click(); if (id === 'cN' && $('card').classList.contains('pick')) $('list').querySelector('.on')?.focus();
+  const id = QUICK[e.code]; if (!id || S.wide && id !== 'play' && id !== 'toMap' ) return; e.preventDefault(); if (id !== 'cN') picker(false); else { noCard = null; if (!S.info) $('bCard').click(); drawCard(); } $(id).click(); if (id === 'cN' && $('card').classList.contains('pick')) $('tim').focus({ preventScroll: true });
 });
-$('list').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const a = [...$('list').querySelectorAll('button')]; a[clamp(a.indexOf(document.activeElement) + d, 0, a.length - 1)]?.focus(); });
+$('list').addEventListener('keydown', e => {
+  const q = $('tim'), typing = e.target === q, d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (typing) e.stopPropagation(); if (e.isComposing) return; if (typing && e.key === 'Enter') { e.preventDefault(); sift()?.click(); return; } if (!d) return; e.preventDefault(); e.stopPropagation();
+  const a = [...$('list').querySelectorAll('button:not([hidden])')], i = a.indexOf(document.activeElement); if (typing) { if (d > 0) (!q.value && $('list').querySelector('.on') || a[0])?.focus(); } else if (i + d < 0) q.focus(); else a[Math.min(i + d, a.length - 1)]?.focus();
+});
+$('tim').addEventListener('input', () => { sift(); $('timL').scrollTop = 0; });
+// Bàn phím ảo che phần dưới màn hình: đẩy thẻ và danh sách lên trên nó
+{ const v = window.visualViewport, f = () => document.body.style.setProperty('--kb', (document.activeElement === $('tim') && v.scale < 1.05 ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0) + 'px'); if (v) { v.addEventListener('resize', f); v.addEventListener('scroll', f); $('tim').addEventListener('blur', f); } }
 addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyW' || e.code === 'ArrowUp') me.tap = false; }); addEventListener('blur', () => { keys.clear(); me.tap = false; });
 { const j = $('joy'), dot = j.firstElementChild, set = (x, y) => { stick.x = x; stick.y = y; dot.style.transform = `translate(${x * 34}px,${y * 34}px)`; }, mvj = e => { const b = j.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = (e.clientY - b.top) / b.height * 2 - 1, l = Math.max(1, Math.hypot(x, y)); set(x / l, y / l); };      // cần điều khiển trên màn hình cảm ứng
   j.onpointerdown = e => { j.setPointerCapture(e.pointerId); mvj(e); }; j.onpointermove = e => { if (j.hasPointerCapture(e.pointerId)) mvj(e); }; j.onpointerup = j.onpointercancel = () => set(0, 0); }
@@ -2404,7 +2419,7 @@ addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyW' || e
   for (const t of ['pointermove', 'pointerdown']) addEventListener(t, wake);
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && S.wide) { e.stopImmediatePropagation(); wide(false); }
-    else if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'SELECT') wide(!S.wide);
+    else if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'SELECT' && e.target.type !== 'search') wide(!S.wide);
   }, true); }
 
 /* ---------- Vòng lặp ---------- */

@@ -60,6 +60,7 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | `R` | Về chỗ hạ cánh |
 | `F` | Toàn màn hình, ẩn hết nút và chú thích; `F` hoặc `Esc` để thoát |
 | `M` `K` `T` `H` `I` | Mở nhanh: bản đồ, sự kiện, chọn thiên thể, hiển thị, thông tin |
+| Gõ trong danh sách thiên thể | Tìm theo tên, không cần dấu, tên tiếng Anh cũng được; `Enter` chọn kết quả đang sáng |
 | `Z` | Zoom vào thiên thể đang chọn, bấm lại để về mắt thường |
 | `P`, `,` và `.` | Dừng hoặc chạy thời gian, giảm và tăng tốc độ |
 
@@ -70,7 +71,7 @@ Mở http://localhost:5500. Lệnh `npm start` cần [Node.js](https://nodejs.or
 | Cuộn chuột hoặc `↑` `↓` | Phóng to, thu nhỏ |
 | `Esc` | Về toàn hệ |
 | `F` | Toàn màn hình, ẩn hết nút và chú thích |
-| `M` `K` `H` `I` `P` `,` `.` | Như trên mặt đất; `M` để về mặt đất |
+| `M` `K` `T` `H` `I` `P` `,` `.` | Như trên mặt đất; `M` để về mặt đất |
 
 Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cần tròn bên trái để đi, nút **Nhảy** bên phải. Các lớp hiển thị, thông tin và nút ẩn giao diện nằm trong nút Hiển thị ở góc phải trên. Máy cảm ứng tự dùng ảnh nhẹ hơn và giảm độ nét khi khung hình chậm.
 
