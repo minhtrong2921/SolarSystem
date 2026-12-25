@@ -29,7 +29,7 @@ option{background:#12161c}
 #joy{display:none;position:fixed;left:16px;top:42%;width:112px;height:112px;border-radius:50%;border:1px solid var(--line);background:rgba(10,13,18,.35);touch-action:none;place-items:center}
 #joy i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.5)}
 @media(pointer:coarse){#joy:not([hidden]){display:grid}}
-#sit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--fh,140px) + 28px);padding:0 18px;transition:opacity .4s}body.wide #sit{bottom:28px}@media(pointer:coarse){#sit span{display:none}}
+#sit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--fh,140px) + 28px);padding:0 18px;transition:opacity .4s}body.wide #sit{bottom:28px}@media(pointer:coarse){#sit{white-space:pre-line;line-height:1.25}#sit span{display:none}}
 #fade{position:fixed;inset:0;background:#07090c;display:grid;place-items:center;font-size:clamp(20px,4vw,32px);font-weight:600;text-align:center;padding:24px;transition:opacity .5s;z-index:9}
 #fade.off{opacity:0;pointer-events:none}
 #fade figure{margin:0;max-width:min(26em,100%);font:italic 400 clamp(23px,2.5vw,36px)/1.42 Lora,Georgia,serif;text-align:left}#fade blockquote span{display:block;text-wrap:balance}#fade blockquote span:first-child{text-indent:-.44em}#fade blockquote{margin:0;animation:say 1s .1s both}

@@ -12,8 +12,8 @@
     earth: { vi: 'Trái Đất', eng: 'Earth', R: 6371, p: .43, day: 1, col: '#8fb4e0' },
     moon: { vi: 'Mặt Trăng', par: 'earth', R: 1737.4, p: .12, day: 29.5306, col: '#cfcac2' },
     mars: { vi: 'Sao Hỏa', eng: 'Mars', R: 3389.5, p: .17, day: 1.027491, col: '#e0926a' },
-    phobos: { vi: 'Phobos', par: 'mars', R: 11.1, p: .07, col: '#a08c7a' },
-    deimos: { vi: 'Deimos', par: 'mars', R: 6.2, p: .068, col: '#b3a28f' },
+    phobos: { vi: 'Phobos', par: 'mars', R: 11.1, p: .07, day: .31906, col: '#a08c7a' },
+    deimos: { vi: 'Deimos', par: 'mars', R: 6.2, p: .068, day: 1.26476, col: '#b3a28f' },
     jupiter: { vi: 'Sao Mộc', eng: 'Jupiter', R: 71492, p: .54, day: .41358, flat: .935, col: '#e3c9a4' },
     io: { vi: 'Io', par: 'jupiter', R: 1821.6, p: .63, day: 1.7699, col: '#ecd98a' },
     europa: { vi: 'Europa', par: 'jupiter', R: 1560.8, p: .67, day: 3.5541, col: '#e6dccb' },
@@ -30,23 +30,23 @@
     pluto: { vi: 'Sao Diêm Vương', eng: 'Pluto', R: 1188.3, p: .52, day: 6.3876, col: '#dcc3a6' },
     charon: { vi: 'Charon', par: 'pluto', R: 606, p: .37, day: 6.3876, col: '#a8a29c' },
     // thêm vào cuối, đừng chen lên trên: thứ tự ở đây quyết định hình dạng địa hình trong app.js
-    mimas: { vi: 'Mimas', par: 'saturn', R: 198.8, p: .6, col: '#d3d1cd' },
-    tethys: { vi: 'Tethys', par: 'saturn', R: 536.3, p: .8, col: '#e6e4df' },
-    dione: { vi: 'Dione', par: 'saturn', R: 562.5, p: .6, col: '#dcdad5' },
-    iapetus: { vi: 'Iapetus', par: 'saturn', R: 734.5, p: .6, col: '#b5a58e' },
-    miranda: { vi: 'Miranda', par: 'uranus', R: 235.8, p: .27, col: '#bdbab6' },
-    ariel: { vi: 'Ariel', par: 'uranus', R: 578.9, p: .34, col: '#cbc6bf' },
-    umbriel: { vi: 'Umbriel', par: 'uranus', R: 584.7, p: .18, col: '#8b8885' },
-    oberon: { vi: 'Oberon', par: 'uranus', R: 761.4, p: .24, col: '#ada198' },
-    proteus: { vi: 'Proteus', par: 'neptune', R: 208, p: .06, col: '#817c78' },
+    mimas: { vi: 'Mimas', par: 'saturn', R: 198.8, p: .6, day: .942504, col: '#d3d1cd' },
+    tethys: { vi: 'Tethys', par: 'saturn', R: 536.3, p: .8, day: 1.8881, col: '#e6e4df' },
+    dione: { vi: 'Dione', par: 'saturn', R: 562.5, p: .6, day: 2.7376, col: '#dcdad5' },
+    iapetus: { vi: 'Iapetus', par: 'saturn', R: 734.5, p: .6, day: 79.911, col: '#b5a58e' },
+    miranda: { vi: 'Miranda', par: 'uranus', R: 235.8, p: .27, day: 1.41354, col: '#bdbab6' },
+    ariel: { vi: 'Ariel', par: 'uranus', R: 578.9, p: .34, day: 2.520586, col: '#cbc6bf' },
+    umbriel: { vi: 'Umbriel', par: 'uranus', R: 584.7, p: .18, day: 4.144736, col: '#8b8885' },
+    oberon: { vi: 'Oberon', par: 'uranus', R: 761.4, p: .24, day: 13.46914, col: '#ada198' },
+    proteus: { vi: 'Proteus', par: 'neptune', R: 208, p: .06, day: 1.122336, col: '#817c78' },
     // minor: chỉ có trên Bản đồ hệ, quỹ đạo nằm trong minor.js
-    ceres: { vi: 'Ceres', minor: 1, R: 469.7, p: .09, spin: 9.074, col: '#a8a29a' },
+    ceres: { vi: 'Ceres', minor: 1, R: 469.7, p: .09, day: .3781, spin: 9.074, col: '#a8a29a' },
     haumea: { vi: 'Haumea', minor: 1, R: 780, p: .51, spin: 3.915, col: '#dfe4e8' },
     makemake: { vi: 'Makemake', minor: 1, R: 715, p: .81, spin: 22.83, col: '#d9a27c' },
     eris: { vi: 'Eris', minor: 1, R: 1163, p: .96, spin: 378.9, col: '#e8e6e2' },
     halley: { vi: 'Sao chổi Halley', minor: 1, comet: 1, R: 5.5, p: .04, col: '#bfe6ea' },
     encke: { vi: 'Sao chổi Encke', minor: 1, comet: 1, R: 2.4, p: .05, col: '#bfe6ea' },
-    cg67p: { vi: 'Sao chổi 67P', minor: 1, comet: 1, R: 1.7, p: .06, col: '#bfe6ea' },
+    cg67p: { vi: 'Sao chổi 67P', minor: 1, comet: 1, R: 1.7, p: .06, day: .5023, spin: 12.055, col: '#bfe6ea' },
     swift: { vi: 'Sao chổi Swift-Tuttle', minor: 1, comet: 1, R: 13, p: .04, col: '#bfe6ea' },
     tempel: { vi: 'Sao chổi Tempel-Tuttle', minor: 1, comet: 1, R: 1.8, p: .06, col: '#bfe6ea' },
     // craft: tàu vũ trụ, quỹ đạo nằm trong craft.js
@@ -57,7 +57,7 @@
     vesta: { vi: 'Vesta', minor: 1, ast: 1, R: 261.4, p: .42, col: '#b9b2a6', pole: [309.03, 42.23], spin: 5.342 },
     eros: { vi: 'Eros', minor: 1, ast: 1, R: 8.42, p: .25, col: '#b59a7c', pole: [11.35, 17.22], spin: 5.27 },
     itokawa: { vi: 'Itokawa', minor: 1, ast: 1, R: .165, p: .29, col: '#a89a88', pole: [90.53, -66.3], spin: 12.132 },
-    bennu: { vi: 'Bennu', minor: 1, ast: 1, R: .245, p: .044, col: '#8d8f93', pole: [85.65, -60.17], spin: 4.296 },
+    bennu: { vi: 'Bennu', minor: 1, ast: 1, R: .245, p: .044, col: '#8d8f93', pole: [85.46, -60.36], day: .1790, spin: 4.296 },
     apophis: { vi: 'Apophis', minor: 1, ast: 1, R: .17, p: .35, col: '#c9b9a4', H: 19.09, spin: 30.56 }
   };
   // Góc tính bằng độ, tốc độ bằng độ/ngày, mốc T0. Mặt phẳng tham chiếu có cực (ra, dec), quỹ đạo tiến động quanh cực này.
@@ -83,7 +83,7 @@
     proteus: [299.41666, 43.36366, 0.94519, 0.0004903, 11.3727, 0.001457575, 56.218, 0.077039809, 216.7231, 320.765634471, 0.00141, 117647]
   };
   // Kinh độ trung bình (độ, chiều đông) của điểm nằm ngay dưới hành tinh mẹ, đo từ mô hình quay trong Horizons
-  const FACE = { io: -.350, europa: -1.518, enceladus: -4.136, titan: 2.067, titania: 1.035, triton: 2.793 };
+  const FACE = { deimos: .010, mimas: 2.95, ariel: .57, umbriel: .59, oberon: .64, io: -.350, europa: -1.518, enceladus: -4.136, tethys: -.760, dione: -.740, rhea: -2.785, titan: 2.067, iapetus: -2.699, titania: 1.035, triton: 2.793 };
   // Quay ngược chiều: cực bắc theo quy ước IAU nằm ngược phía với trục quay
   const RETRO = { miranda: 1, ariel: 1, umbriel: 1, titania: 1, oberon: 1, triton: 1 };
   const GMJ = 126686534 * 86400 ** 2;                         // GM Sao Mộc, km³/ngày²
@@ -194,9 +194,19 @@
     return { x, y: cross(n, x), n };
   }
 
+  // Sao chổi, tiểu hành tinh có chỗ đáp: [xích kinh, xích vĩ của cực bắc, góc kinh tuyến gốc lúc J2000, độ mỗi ngày]. Chỉ dùng cho người đứng trên mặt đất
+  // 67P: chu kỳ 12,055 giờ đo sau tháng 8/2015; từ đó tới nay sao chổi đã đổi nhịp quay thêm nên giờ trong ngày chỉ là ước chừng, còn mùa thì đúng
+  // Ceres: theo Hội Thiên văn Quốc tế, đo bằng tàu Dawn
+  // Bennu: số cuối là độ/ngày², vì nắng làm nó quay nhanh dần (bennu_v17.tpc của nhóm OSIRIS-REx)
+  const ROT = { cg67p: [69.54, 64.11, 114.69, 716.71506], bennu: [85.45864, -60.36468, 150.48977, 2011.143058731885, 2e-6], ceres: [291.418, 66.764, 170.65, 952.1532] };
+  function quay(id, s) {
+    const [a, d, w0, w1, w2 = 0] = ROT[id], ra = a * D, de = d * D, W = (w0 + (w1 + w2 * s.t.tt) * s.t.tt) % 360 * D, n = [Math.cos(de) * Math.cos(ra), Math.cos(de) * Math.sin(ra), Math.sin(de)], q = [-Math.sin(ra), Math.cos(ra), 0], x = add(mul(q, Math.cos(W)), mul(cross(n, q), Math.sin(W)));
+    return { x, y: cross(n, x), n };
+  }
+
   // Người quan sát tại vĩ độ, kinh độ đông (độ)
   function observer(id, lat, lon, s) {
-    const f = frame(id, s), c = Math.cos(lat * D);
+    const f = ROT[id] ? quay(id, s) : frame(id, s), c = Math.cos(lat * D);
     const up = add(add(mul(f.x, c * Math.cos(lon * D)), mul(f.y, c * Math.sin(lon * D))), mul(f.n, Math.sin(lat * D)));
     const east = unit(cross(f.n, up)), north = cross(up, east);
     if (id === 'earth') {                                      // Trái Đất hơi dẹt: chỗ đứng tính theo WGS84, cần cho giờ nhật thực
@@ -215,5 +225,5 @@
   }
   // Chu kỳ quay quanh hành tinh mẹ, ngày Trái Đất
   const period = id => EL[id] ? 360 / EL[id][9] : { moon: 27.3217, io: 1.76914, europa: 3.55118, ganymede: 7.15455, callisto: 16.689 }[id];
-  root.Eph = { BODY, period, minorPos, minorOrbit, craftAt, AU, D, state, frame, observer, toLocal, look, V: { add, sub, mul, dot, cross, len, unit } };
+  root.Eph = { BODY, spin: (id, s) => ROT[id] && quay(id, s), period, minorPos, minorOrbit, craftAt, AU, D, state, frame, observer, toLocal, look, V: { add, sub, mul, dot, cross, len, unit } };
 })(typeof window === 'undefined' ? globalThis : window);

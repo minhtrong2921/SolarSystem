@@ -161,8 +161,10 @@ export function makeCity(C, airU) {
   // Loại cây chọn ngẫu nhiên: 0 cây đường phố, 1 cây tán rộng, 2 dừa, 3 bụi
   let veg = null; if (C.veg) {
     for (const o of list) { const r = hsh(o.x * 3 | 0, o.z * 3 | 0, 58); o.k = r < .1 ? 2 : r < .52 ? 0 : r < .92 ? 1 : 3; o.h *= [.95, .95, 1, .3][o.k]; }
+    const RIM = [[.6, 0], [-.6, 0], [0, .6], [0, -.6], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]];
     veg = makeVeg(C.veg, list, C.H, airU, hsh, { head: '#define HL ' + C.HL.toFixed(1) + '\n' + SHADE, uni: C.SH, sun: 'citySun(wp)', lamp: 'cityLamp(wp)', near: 26, R: 48, bark: [[.33, .27, .21], [.27, .19, .13], [.4, .35, .28], [.3, .24, .18]], tint: [[1.75, .02], [1.75, 0], [1.45, .04], [1.4, .02]],
-      grass: { n: 7000, R: 23, step: .42, far: [[.95, 1.15, 20, [13, 20, 50, 64]], [1.9, 1.9, 38, [48, 62, 125, 150]], [3.6, 3.4, 72, [120, 148, 235, 255]]], gain: [1.35, 1.85, 1.1], at: (x, z, i, j) => C.grassy(x, z) && !(C.road(x, z)?.[0] < 2.85) && { s: .75 + .35 * hsh(i >> 3, j >> 3, 74), w: .85, k: hsh(i, j, 75) < .84 ? 0 : 2, l: 1, t: .06 } } });
+      grass: { n: 7000, R: 23, step: .42, far: [[.95, 1.15, 20, [13, 20, 50, 64]], [1.9, 1.9, 38, [48, 62, 125, 150]], [3.6, 3.4, 72, [120, 148, 235, 255]]], gain: [1.35, 1.85, 1.1], near: [.17, 5.2, .34, .5], at: (x, z, i, j) => { if (!C.grassy(x, z) || C.road(x, z)?.[0] < 2.85) return null; let e = 0; for (const [a, b] of RIM) if (C.grassy(x + a, z + b)) e++; e /= RIM.length;      /* sát mép lối đi thì bụi nhỏ và thấp dần */
+        return { s: (.75 + .35 * hsh(i >> 3, j >> 3, 74)) * (.3 + .7 * e), w: .85 * (.38 + .62 * e), k: hsh(i, j, 75) < .84 ? 0 : 2, l: 1, t: .06 }; } } });
     for (const m of veg.all) { if (!m.count || m.N === undefined) m.layers.enable(REF); g.add(m); } g.add(veg.g);
   }
   /* ----- mặt sông, soi bóng nhà bằng cách vẽ lại cảnh từ máy ảnh đối xứng ----- */
