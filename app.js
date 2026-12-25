@@ -1142,12 +1142,12 @@ function drawLand() {
   for (const o of [...skyStars, mw]) { o.matrix.copy(B); o.matrixWorldNeedsUpdate = true; }
   const earth = air && S.at === 'earth', starDim = earth ? Math.max(sm(-4, -13, sunA), .7 * tot) : air && c.air[0] > .9 ? .02 : air ? 1 - clamp(sm(-.2, .22, sl) * (c.air[0] > .1 ? sm(0, .05, sunK) : .35 + .65 * sunK) * Math.min(1, c.air[0] * 2.4), 0, 1) * .98 : 1;
   const sunny = on && !(air && c.air[0] > .1) && !LN ? sm(-1, 4, sunA) * sunK * (1 - .8 * sm(14, 50, S.alt)) * (c.op ? 1 : .6) : 0;      // đứng ngoài nắng thì mắt thấy ít sao, ngước hẳn lên trời thì quen dần
-  skyU.dim.value = starDim * (1 - .34 * sunny); skyU.px.value = px; skyU.t.value = calm ? 0 : performance.now() / 1000 % 3600; skyU.air.value = air ? Math.min(1, c.air[0] * 2.2) : 0; skyU.zoom.value = clamp(Math.log2(60 / S.fov) * .5, 0, 2.5);
+  skyU.dim.value = starDim * (1 - .08 * sunny); skyU.px.value = px; skyU.t.value = calm ? 0 : performance.now() / 1000 % 3600; skyU.air.value = air ? Math.min(1, c.air[0] * 2.2) : 0; skyU.zoom.value = clamp(Math.log2(60 / S.fov) * .5, 0, 2.5);
   const night = earth ? sm(-3, -13, sunA) : 0;      // trời đêm Trái Đất không đen hẳn mà xanh thẫm
   // Mặt Trăng ban đêm: đĩa sáng hơn khi nhìn thường, có quầng, và rọi sáng cảnh vật. Zoom gần thì bớt chói để thấy bề mặt
   { const m = earth && L.moon, q = m ? sm(-2, -10, sunA) : 0, w = m ? 1 - sm(12, 60, m.ang / S.fov * H) : 0, ph = m ? phase('moon') : 0, low = m ? 1 - sm(2, 22, m.alt) : 0, e = .03 + .97 * moonK; moonG = q * w * ph ** .7 * e * (1 - .45 * low); moonL = m && q ? sm(-.3, 1, m.alt - skyline(m.u)) * sm(-5, -11, sunA) * ph ** 1.6 * e * (1 - .5 * low) : 0;
     ball3.moon.material.uniforms.gain.value = 1.45 * (1 + .3 * q * w); halo.visible = moonG > .005 && !LN; if (halo.visible) { halo.material.uniforms.k.value = moonG; halo.material.uniforms.tint.value.set(1, .97 - .2 * low, .9 - .42 * low); halo.position.set(...m.u.map(x => x * SK * .97)); halo.quaternion.copy(cam.quaternion); halo.scale.setScalar(Math.max(150, 90 + m.ang / S.fov * H * 4) / H * 2 * Math.tan(S.fov * D / 2) * SK * .97); } }
-  mw.material.uniforms.dim.value = 1.5 * (1 - .86 * sunny) * starDim * sm(2, 32, S.fov) * (earth ? sm(-8, -15, sunA) : 1);
+  mw.material.uniforms.dim.value = 1.5 * (1 - .4 * sunny) * starDim * sm(2, 32, S.fov) * (earth ? sm(-8, -15, sunA) : 1);
   // thiên thể: xa vẽ trước, gần vẽ sau
   const order = Object.keys(L).sort((a, b) => L[b].d - L[a].d), da = dots.geometry.attributes; let sat = false;
   IDS.forEach((id, i) => { if (!L[id]) { ball3[id].visible = false; ball3[id].tail?.forEach(m => m.visible = false); da.mag.setX(i, 99); da.position.setXYZ(i, 0, 0, 1e6); } });
