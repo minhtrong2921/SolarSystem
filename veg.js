@@ -59,7 +59,7 @@ export function makeVeg(V, list, H, airU, hsh, o) {
     l.forEach((t, i) => { const T = o.tint?.[t.k] || [1, 0]; A.set([t.x, t.y, t.z, t.h], i * 4); B.set([t.a, t.k, t.l * T[0], t.w + T[1]], i * 4); bx.expandByPoint(new THREE.Vector3(t.x, t.y, t.z)); }); q.setAttribute('fa', new THREE.InstancedBufferAttribute(A, 4)); q.setAttribute('fb', new THREE.InstancedBufferAttribute(B, 4)); q.instanceCount = l.length; bx.expandByScalar(20); if (o.curve) bx.min.y -= 80; q.boundingBox = bx; q.boundingSphere = bx.getBoundingSphere(new THREE.Sphere());
     const m = add(new THREE.Mesh(q, fm)); m.frustumCulled = NS > 1; }
   /* ----- cỏ: cụm cỏ chụp từ mẫu thật, chỉ mọc quanh chỗ đứng ----- */
-  let grass = null, meadow = () => {}; const GR = o.grass;
+  let grass = null, lawn = null, lx = NaN, lz = NaN, meadow = () => {}; const GR = o.grass;
   if (GR) {
     const gg = new THREE.BufferGeometry(), p = [], n = [], u = [], ix = []; for (const s of [0, 1]) { const a = s * 1.45 + .2, c = Math.cos(a), d = Math.sin(a), b = p.length / 3; for (const [x, y] of [[-.5, 0], [.5, 0], [.5, .5], [-.5, .5]]) { p.push(x * c, y, x * d); n.push(0, 1, 0); u.push(x + .5, y * 2); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); gg.setIndex(ix);
@@ -68,6 +68,7 @@ export function makeVeg(V, list, H, airU, hsh, o) {
       'float thru=.5+.5*gh;vec4 t=texture2D(map,gu);if(t.a*(1.+.3*max(0.,log2(max(length(dFdx(gu)),length(dFdy(gu)))*2048.)))<.33)discard;diffuseColor.rgb*=t.rgb*(.45+.75*gh)*GT;'.replace('GT', `vec3(${(GR.gain || [1.3, 1.3, 1.3]).map(x => x.toFixed(3)).join()})`), 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;', 'varying vec2 gu;varying float gh;'), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.uniforms.fr = { value: new THREE.Vector4(...fr) }; s.vertexShader = 'uniform vec4 fr;\n' + s.vertexShader; }; return m; };
     const mt = mk([-2, -1, 9e3, 9e4]);
     const N = LITE ? GR.n / 2 | 0 : GR.n; mt.fr = mk; grass = add(new THREE.InstancedMesh(gg, mt, N)); grass.setColorAt(0, new THREE.Color()); grass.receiveShadow = true; grass.count = 0; grass.N = N;
+    if (GR.near) { const [st, R] = GR.near, n = Math.ceil(Math.PI * (R + 1) ** 2 / st / st) * (LITE ? .4 : 1) | 0; lawn = add(new THREE.InstancedMesh(gg, mk([-2, -1, R * .62, R]), n)); lawn.setColorAt(0, new THREE.Color()); lawn.receiveShadow = true; lawn.count = 0; lawn.N = n; }      // near: [cách nhau, bán kính, bề ngang, độ cao] của lớp cỏ ngắn dày sát chân
   }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Z = new THREE.Vector3(), C = new THREE.Color(), cell = {}, W = 40; let tx = NaN, tz = NaN, gx = NaN, gz = NaN;
   for (const t of list) (cell[Math.floor(t.x / W) + ',' + Math.floor(t.z / W)] ||= []).push(t);
@@ -102,6 +103,12 @@ export function makeVeg(V, list, H, airU, hsh, o) {
       for (let i = a - n; i <= a + n && k < grass.N; i++) for (let j = b - n; j <= b + n && k < grass.N; j++) { const u = (i + hsh(i, j, 67)) * c, v = (j + hsh(i, j, 68)) * c, d = Math.hypot(u - x, v - z); if (d > R) continue; const w = GR.at(u, v, i, j); if (!w) continue; const s = w.s * (.7 + .6 * hsh(i, j, 69)) * (1 - THREE.MathUtils.smoothstep(d, R * .6, R)); if (s < .12) continue;
         grass.setMatrixAt(k, M.compose(X.set(u, H(u, v) - .02, v), Q.setFromAxisAngle(Y, hsh(i, j, 70) * 6.2832), Z.set(w.w * (.8 + .4 * hsh(i, j, 73)) * (w.k === 1 ? .36 : 1), s * w.w, w.w * (w.k === 1 ? .36 : 1)))); const l = (.8 + .4 * hsh(i, j, 71)) * (w.l || 1), q = .12 * (hsh(i, j, 72) - .5) + (w.t || 0); grass.setColorAt(k++, C.setRGB(l * (1 + q), l, (w.k + Math.min(.49, l * (1 - q) * .5) ) / 4)); }
       grass.count = k; grass.instanceMatrix.needsUpdate = grass.instanceColor.needsUpdate = true;
+    }
+    if (lawn && !(Math.hypot(x - lx, z - lz) < .8)) {
+      lx = x; lz = z; const [st, R, w0, h0] = GR.near, c = LITE ? st * 1.5 : st, a = Math.floor(x / c), b = Math.floor(z / c), n = Math.ceil((R + .8) / c); let k = 0;
+      for (let i = a - n; i <= a + n && k < lawn.N; i++) for (let j = b - n; j <= b + n && k < lawn.N; j++) { const u = (i + hsh(i, j, 87)) * c, v = (j + hsh(i, j, 88)) * c; if (Math.hypot(u - x, v - z) > R + .8) continue; const w = GR.at(u, v, Math.floor(u / GR.step), Math.floor(v / GR.step)); if (!w) continue; const q = hsh(i, j, 89), p = w0 * (.75 + .5 * q), l = (.62 + .4 * hsh(i, j, 91)) * (w.l || 1);
+        lawn.setMatrixAt(k, M.compose(X.set(u, H(u, v) - .02, v), Q.setFromAxisAngle(Y, hsh(i, j, 90) * 6.2832), Z.set(p, h0 * w.s * (.6 + .6 * q), p))); lawn.setColorAt(k++, C.setRGB(l * 1.03, l, Math.min(.49, l * .47) / 4)); }
+      lawn.count = k; lawn.instanceMatrix.needsUpdate = lawn.instanceColor.needsUpdate = true;
     }
   }
   return { g, all, U, follow, meadow, dispose() { meadow.end?.(); for (const m of all) { if (!m.shared) m.geometry.dispose(); m.material.dispose(); m.dispose?.(); } depth.dispose(); quad.dispose(); } };

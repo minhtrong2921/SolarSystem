@@ -7,7 +7,9 @@ const FLAT = { sun: [5500, 'bề mặt'], venus: [464, 'mặt đất'], titan: [
 const BARE = {
   mercury: [624, .387, 100, 0], moon: [392, 1, 95, 0], phobos: [269, 1.52, 161, .5], deimos: [269, 1.52, 161, .5], io: [128, 5.2, 90, 1], europa: [130, 5.2, 84, 1], ganymede: [152, 5.2, 88, .7], callisto: [160, 5.2, 80, .7],
   mimas: [90, 9.5, 60, 1.5], enceladus: [80, 9.5, 52, 1], tethys: [88, 9.5, 58, 1.5], dione: [90, 9.5, 58, 1], rhea: [99, 9.5, 53, 1], iapetus: [125, 9.5, 50, .3], miranda: [86, 19.2, 50, 1], ariel: [84, 19.2, 50, 1], umbriel: [86, 19.2, 50, 1], titania: [89, 19.2, 52, 1], oberon: [89, 19.2, 52, 1],
-  proteus: [60, 30, 40, 1], pluto: [55, 33, 38, 1], charon: [60, 33, 40, 1], ceres: [235, 2.77, 135, .7]
+  proteus: [60, 30, 40, 1], pluto: [55, 33, 38, 1], charon: [60, 33, 40, 1], ceres: [235, 2.77, 135, .7],
+  bennu: [355, .95, 200, 1],      // OTES trên OSIRIS-REx đo 230–330 K, gần cận nhật nóng hơn nữa
+  cg67p: [230, 3.4, 90, .2]      // Rosetta đo: nóng nhất khoảng 230 K khi cách Mặt Trời 3,4 AU (VIRTIS), chỗ khuất nắng 90–130 K (Philae)
 };
 const HCM = [[22, 22.5, 24.5, 26, 26, 25, 25, 25, 25, 24.5, 23.5, 22.5], [31.5, 32.5, 34, 34.5, 34, 33, 32, 32, 32, 32, 31.5, 31]];      // trung bình tháng, dùng khi không tra được
 const curve = h => { const x = ((h - 5.5) % 24 + 24) % 24; return x < 9 ? .5 - .5 * Math.cos(Math.PI * x / 9) : (.5 + .5 * Math.cos(Math.PI * (x - 9) / 15)) ** 1.5; };      // lạnh nhất lúc 5h30, nóng nhất lúc 14h30
@@ -32,7 +34,7 @@ export function makeTemp({ Eph, BODY, V, AU }) {
   }
   const au = (id, E) => V.len(V.sub(E.pos.sun, E.pos[id])) / AU, bare = (id, E, cos) => { const [hot, r0, cold] = BARE[id], r = au(id, E); return (cold ** 4 + (hot ** 4 - cold ** 4) * (r0 / r) ** 2 * Math.max(0, cos)) ** .25 - K; };
   function sun(id, lat, lon, E) {                 // giờ mặt trời địa phương và vĩ độ Mặt Trời đang chiếu thẳng
-    const f = Eph.frame(id, E), u = V.unit(V.sub(E.pos.sun, E.pos[id])), dec = Math.asin(Math.max(-1, Math.min(1, V.dot(u, f.n)))), at = Math.atan2(V.dot(u, f.y), V.dot(u, f.x)) / D, ha = wrap(lon - at) * (/venus|uranus/.test(id) ? -1 : 1);
+    const f = Eph.spin(id, E) || Eph.frame(id, E), u = V.unit(V.sub(E.pos.sun, E.pos[id])), dec = Math.asin(Math.max(-1, Math.min(1, V.dot(u, f.n)))), at = Math.atan2(V.dot(u, f.y), V.dot(u, f.x)) / D, ha = wrap(lon - at) * (/venus|uranus/.test(id) ? -1 : 1);
     return { h: 12 + ha / 15, cos: x => Math.sin(lat * D) * Math.sin(dec) + Math.cos(lat * D) * Math.cos(dec) * Math.cos((ha - x * 15) * D) };
   }
   // Tại một điểm: { c: °C, what: đo ở đâu, src: nguồn }

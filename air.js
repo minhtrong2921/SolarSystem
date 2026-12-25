@@ -92,6 +92,9 @@ vec3 airT(vec3 v,vec3 L,float gl){float y=max(v.y,0.),m=dot(v,L);vec2 a=v.xz/max
   return (texture2D(aiA,q).rgb+texture2D(aiB,q).rgb*vec3(airP(m,aiG.x),airP(m,aiG.y),airP(m,aiG.z))*gl)*aiE;}
 vec3 filmA(vec3 c){c=max(c,0.);float m=max(max(c.r,c.g),max(c.b,1e-5));vec3 s=1.-exp(-c);s=pow(mix(c/m*(1.-exp(-m)),s,.2),vec3(.4545));return clamp(mix(vec3(dot(s,vec3(.3,.59,.11))),s,1.12),0.,1.);}`;      // filmA: nén chỗ chói theo kênh sáng nhất nên quầng quanh Mặt Trời giữ được màu
 
+// Sương xa trên mặt đất và đá: cùng màu với chân trời ở hướng đang nhìn, cộng theo ánh sáng nên chỗ tối ở xa nhạt trước. fg: màu phía Mặt Trời và độ mạnh, a âm là chỉ dùng một màu fc; fL: hướng Mặt Trời, w là quầng ở nơi khí rất dày; fn: quầng gọn hay loang
+export const HAZE = 'uniform vec4 fg,fL;uniform float fn;vec3 hazy(vec3 o,vec3 v,vec3 fc,float fk){float d=length(v),k=1.-exp(-d*fk);if(fg.a<0.)return mix(o,fc,k);if(k<=0.)return o;float c=dot(v/d,fL.xyz);vec3 f=mix(fc,fg.rgb,fg.a*pow(max(c*.5+.5,0.),fn))+fg.rgb*fL.w*pow(max(c,0.),5.);return pow(mix(pow(max(o,0.),vec3(2.2)),pow(f,vec3(2.2)),k),vec3(1./2.2));}\n';
+
 const lumi = v => .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
 export function makeAir(lite) {      // lite: máy yếu, tính lại thưa hơn
   const sk = { aiA: { value: texA }, aiB: { value: texB }, aiE: { value: 1 }, aiG: { value: new THREE.Vector3(.76, .76, .76) } }, fine = lite ? 2.5 : 1, low = [0, 0, 0]; let at = '', t0 = 0, sun = 9;

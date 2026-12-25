@@ -17,7 +17,7 @@ const tint = hex => {
 const shade = (id, col) => id === 'earth' ? 'radial-gradient(60% 75% at 58% 100%,rgba(104,205,128,.95),rgba(104,205,128,0)),linear-gradient(90deg,#f1f3f6 12%,#5d9df0 92%)' : `linear-gradient(90deg,#f1f3f6 14%,${tint(col)} 94%)`;
 const ALL = { vi: 'Hệ Mặt Trời', short: 'Toàn hệ', col: '#ffc46b', spot: 'tám hành tinh trên quỹ đạo, mỗi giây là 10 ngày' };
 // Thứ tự các quả cầu trong textures/globes.webp: mỗi ô 160 px, quả cầu rộng 68 px, chụp từ chính cảnh 3D
-const GLOBES = 'mercury venus earth moon mars jupiter io europa saturn enceladus titan uranus titania neptune triton pluto'.split(' ');
+const GLOBES = 'mercury venus earth moon mars jupiter io europa saturn enceladus titan uranus titania neptune triton pluto deimos phobos ganymede callisto mimas tethys dione rhea iapetus miranda ariel umbriel oberon proteus charon ceres bennu cg67p'.split(' ');
 const big = s => s[0].toUpperCase() + s.slice(1);
 const dayMonth = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 
@@ -57,7 +57,7 @@ export function makeHome({ SITE, BODY, events, first, show, warm, hot, hit, drag
   for (const [i, id] of ids.entries()) {
     const l = document.createElement('label'), r = document.createElement('input'), dot = document.createElement('i'), n = document.createElement('span');
     r.type = 'radio'; r.name = 'lp'; r.value = id; r.checked = id === at; n.textContent = who(id).short || who(id).vi; if (id === 'all') dot.className = 'sys';
-    dot.style.setProperty('--s', (id === 'all' ? 30 : Math.round(11 + 23 * (BODY[id].R / 71492) ** .42)) + 'px'); dot.style.setProperty('--c', who(id).col); dot.style.setProperty('--i', i); if (GLOBES.includes(id)) { dot.classList.add('pic'); dot.style.setProperty('--g', GLOBES.indexOf(id)); }
+    dot.style.setProperty('--s', (id === 'all' ? 30 : Math.round(11 + 23 * (BODY[id].R / 71492) ** .42)) + 'px'); dot.style.setProperty('--c', who(id).col); dot.style.setProperty('--i', i); if (GLOBES.includes(id)) { dot.classList.add('pic'); dot.style.setProperty('--g', GLOBES.indexOf(id)); if (id === 'bennu' || id === 'cg67p') dot.style.background = 'none'; }
     r.onchange = () => { at = id; swap(); mark(); if (ready) { show(id); const n = turn; setTimeout(() => n === turn && isOpen() && near(id), 1800); } l.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); };
     pickers[id] = () => { r.checked = true; r.onchange(); };
     l.onpointerenter = () => { if (ready) { warm(id); hot(id); } }; l.onpointerleave = () => hot(null);
