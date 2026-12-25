@@ -33,15 +33,18 @@ export function noiseTexture() {
 }
 
 const VERT = `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+// Màu sương ở xa: nơi có bảng tán xạ thì lấy đúng màu chân trời ở hướng đó, để mây hòa vào trời
+const FAR = `/*TROI*/uniform vec3 fogC,Ls;uniform float fs;vec3 fog;void far0(vec3 v){fog=fogC;if(fs>.5)fog=filmA(airT(normalize(vec3(v.x,.0015,v.z)),Ls,1.));}
+`;
 const MARCH = `precision highp sampler3D;
-uniform sampler3D noise;uniform vec3 fwd,right,up,L,lo,hi,top,sunC,ambC,fog;uniform vec2 wind;uniform float band;varying vec2 u;
+` + FAR + `uniform sampler3D noise;uniform vec3 fwd,right,up,L,lo,hi,top,sunC,ambC;uniform vec2 wind;uniform float band;varying vec2 u;
 const float TOP=1.3,BOT=-3.6;
 float shape(vec3 p){vec3 q=p+vec3(wind.x,0.,wind.y);q.x*=.62;
   return (textureLod(noise,q*.034,0.).r-.5)*3.3+(textureLod(noise,q*.0093+.37,0.).r-.5)*2.6-(p.y+1.5)*.8-1.3*smoothstep(3.4,.6,length(p));}
 float dens(vec3 p){float d=shape(p);if(d<-.75)return d;vec3 q=p+vec3(wind.x*1.12,0.,wind.y);
   return d+(textureLod(noise,q*.13,0.).g-.42)*1.15+(textureLod(noise,q*.41,0.).g-.42)*.42;}
 void main(){
-  vec2 s=u*2.-1.;vec3 v=normalize(fwd+right*s.x+up*s.y);
+  vec2 s=u*2.-1.;vec3 v=normalize(fwd+right*s.x+up*s.y);far0(v);
   float far=v.y>.0001?min(TOP/v.y,130.):v.y<-.0001?min(BOT/v.y,130.):130.;
   float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float t=.3,st=.13;t+=st*dither;vec3 col=vec3(0.);float T=1.,c=dot(v,L);
@@ -81,10 +84,10 @@ const SUN = DECK + `uniform vec3 L;varying vec2 u;void main(){
   for(int i=0;i<26;i++){float h=surf(u+d*r/P,log2(1.+r*2.)),e=h-z-r*k;o=min(o,.5-e/(.12+r*.11));b=max(b,e);r*=1.22;if(r>34.)break;}
   gl_FragColor=vec4(smoothstep(0.,1.,o),exp(-max(b,0.)*.55),0.,1.);}`;
 const PHOTO = `precision highp sampler3D;
-uniform sampler3D noise;` + DECK + `uniform sampler2D st,lm;uniform vec3 fwd,right,up,L,sunC,ambC,fog,dk,tint;uniform vec2 wind;uniform float pix,haze;varying vec2 u;
+uniform sampler3D noise;` + DECK + FAR + `uniform sampler2D st,lm;uniform vec3 fwd,right,up,L,sunC,ambC,dk,tint;uniform vec2 wind;uniform float pix,haze;varying vec2 u;
 vec2 uvw(vec3 p){return (p.xz+wind)/P+vec2(.31,.12);}
 void main(){
-  vec2 s=u*2.-1.;vec3 v=normalize(fwd+right*s.x+up*s.y),col=vec3(0.);float T=1.;
+  vec2 s=u*2.-1.;vec3 v=normalize(fwd+right*s.x+up*s.y),col=vec3(0.);far0(v);float T=1.;
   float t=v.y<-.0004?TOP/v.y:1e5,far=min(v.y<-.0004?BOT/v.y:0.,520.),c=dot(v,L);
   float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),pt=t,d=0.,fz=0.;bool hit=false;
   for(int i=0;i<90;i++){if(t>far)break;vec3 p=v*t;d=p.y-surf(uvw(p),log2(max(1.,t*pix*2048./P)));if(d<0.){hit=true;break;}pt=t;float dt1=max(d*.62,.03+t*.0035);fz+=max(0.,1.-d/(.3+t*.004))*dt1;t+=dt1;}
@@ -117,15 +120,15 @@ const COPY = `uniform sampler2D map;uniform vec2 px;varying vec2 u;void main(){
   vec4 c=texture2D(map,u)*.25;for(int i=-1;i<2;i+=2){c+=(texture2D(map,u+vec2(i,0)*px)+texture2D(map,u+vec2(0,i)*px))*.125;for(int j=-1;j<2;j+=2)c+=texture2D(map,u+vec2(i,j)*px)*.0625;}
   c.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/255.*c.a;gl_FragColor=c;}`;
 
-export function cloudDeck() {
+export function cloudDeck(skyf, sk) {
   const V3 = () => ({ value: new THREE.Vector3() }), Col = () => ({ value: new THREE.Color() });
   const rt = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false }), eye = new THREE.Camera();
   const march = new THREE.ShaderMaterial({
-    depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERT, fragmentShader: MARCH,
-    uniforms: { noise: { value: noiseTexture() }, fwd: V3(), right: V3(), up: V3(), L: V3(), lo: Col(), hi: Col(), top: Col(), sunC: Col(), ambC: Col(), fog: Col(), wind: { value: new THREE.Vector2() }, band: { value: 1 }, pix: { value: .001 }, amp: { value: 7 }, haze: { value: .006 }, dk: V3(), tint: V3(), cm: { value: null }, hm: { value: null }, fm: { value: null }, dt: { value: null }, st: { value: null }, lm: { value: null }, t: { value: 0 } }
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERT, fragmentShader: MARCH.replace('/*TROI*/', skyf),
+    uniforms: { noise: { value: noiseTexture() }, fwd: V3(), right: V3(), up: V3(), L: V3(), lo: Col(), hi: Col(), top: Col(), sunC: Col(), ambC: Col(), fogC: Col(), Ls: V3(), fs: { value: 0 }, ...sk, wind: { value: new THREE.Vector2() }, band: { value: 1 }, pix: { value: .001 }, amp: { value: 7 }, haze: { value: .006 }, dk: V3(), tint: V3(), cm: { value: null }, hm: { value: null }, fm: { value: null }, dt: { value: null }, st: { value: null }, lm: { value: null }, t: { value: 0 } }
   });
   const defines = { DR: DETAIL.toFixed(3) }, sun = new THREE.ShaderMaterial({ defines, depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERT, fragmentShader: SUN, uniforms: march.uniforms }); let lrt = null, strip = 0;
-  const photo = new THREE.ShaderMaterial({ defines, depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERT, fragmentShader: PHOTO, uniforms: march.uniforms });      // chung thông số với mây thường
+  const photo = new THREE.ShaderMaterial({ defines, depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERT, fragmentShader: PHOTO.replace('/*TROI*/', skyf), uniforms: march.uniforms });      // chung thông số với mây thường
   const flow = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, vertexShader: VERT, fragmentShader: FLOW, uniforms: march.uniforms }); let frt = null;
   const copy = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,

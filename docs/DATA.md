@@ -171,6 +171,14 @@ Các file `textures/*-cao.webp` làm núi và miệng hố nổi lên, đổ bó
 
 Địa hình và đá các nơi khác, mây (trừ hình mây lớn của các hành tinh khí), màu trời, độ sáng và Dải Ngân Hà là mô phỏng.
 
+Màu trời, màu nắng, ánh trời hắt xuống đất và sương xa ở Sao Hỏa, Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương tính chung một phép tán xạ theo độ cao Mặt Trời (`AIRS` trong `air.js`), phần dội nhiều lần theo cách của [Hillaire 2020](https://doi.org/10.1111/cgf.14050):
+
+- Bụi Sao Hỏa: cỡ hạt và chiết suất (khoáng sáng lẫn 3% hematit) lấy từ [CosmoScout VR](https://github.com/cosmoscout/cosmoscout-vr/tree/main/plugins/csp-atmospheres) của DLR, theo [Schneegans và cộng sự 2024](https://doi.org/10.1111/cgf.15010); tính tán xạ Mie bằng thư viện [miepython](https://github.com/scottprahl/miepython) rồi rút gọn thành hai thùy. Độ đục 0,55 là mức chọn cho ngày ít bụi, tầm nhìn khoảng 18 km ở hố Gale
+- Hành tinh khí: phần khí tính từ chiết suất hydro, trọng lực và áp suất chọn ở chỗ đứng (0,5–1 bar); lớp sương trên mây và độ hút đỏ của mêtan là ước lượng
+- Độ phơi sáng tự chỉnh như mắt quen dần với bóng tối, nên cảnh lúc chạng vạng và ban đêm sáng hơn thật
+- Sao Kim và Titan: màu chọn theo ảnh tàu đáp, càng về chiều càng tối và ngả đỏ là ước lượng. Ở nơi không có không khí, sao và Dải Ngân Hà được làm mờ khi có nắng, nhưng thật ra mắt sẽ gần như không thấy chúng
+- Vân đất vẽ thêm được làm dịu dần theo khoảng cách để xa không gắt như gần
+
 Vân đất (`textures/soil-*.webp`, `far-*.webp`) tạo bằng chương trình: gợn, hố nhỏ và đá vụn rải ngẫu nhiên, hình đá vụn lấy từ mẫu quét của Poly Haven (CC0). Không phải ảnh chụp đất của nơi đó. Ánh sáng hắt từ mặt đất lên đá và vệt nắng ở mép ảnh cũng là mô phỏng; áo phi hành gia được làm dịu lại để không cháy trắng.
 
 ## Mô hình 3D

@@ -20,7 +20,7 @@ SolarSystem là mô hình 3D của Hệ Mặt Trời. Bạn đáp xuống 16 hà
 ## Tính năng
 
 - **Trang mở đầu:** chọn một trong 16 nơi đáp ngay trên cảnh 3D đang chạy, kéo chuột trái để xoay hành tinh theo hướng kéo, kéo chuột phải (hoặc hai ngón) để bay vòng quanh, xem vài số liệu của nơi đó lúc này rồi hạ cánh. Mục Toàn hệ cho thấy các hành tinh chạy trên quỹ đạo, bấm vào hành tinh nào là bay tới đó. Nút `‹` ở góc trái hoặc nút Quay lại của trình duyệt đưa về trang này.
-- **Bầu trời theo thời gian:** tua nhanh, kéo thanh giờ, hoặc chọn "Nhảy tới" bình minh, trưa, hoàng hôn, đêm. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
+- **Bầu trời theo thời gian:** tua nhanh, kéo thanh giờ, hoặc chọn "Nhảy tới" bình minh, trưa, hoàng hôn, đêm. Trời, nắng và mặt đất đổi màu cùng nhau theo giờ. Mặt Trời to nhỏ đúng theo khoảng cách ở từng nơi.
 - **Sự kiện thiên văn:** bấm một nút để tới đúng nơi, đúng lúc có nhật thực toàn phần, nhật thực hình khuyên, trăng máu, bóng Mặt Trăng quét trên Trái Đất, tiểu hành tinh Apophis bay sát Trái Đất, mưa sao băng Geminids, sao chổi Halley trở lại và nhiều cảnh khác. Khi nhìn bằng mắt thường, một ô phóng to tự hiện để thấy Mặt Trời hoặc Mặt Trăng bị che tới đâu.
 - **Đi bộ và nhảy:** góc nhìn thứ nhất hoặc thứ ba, lực hút theo từng thiên thể nên nhảy trên Mặt Trăng cao hơn hẳn Trái Đất.
 - **Hành tinh khí:** lơ lửng trên biển mây 3D của Sao Mộc, Sao Thổ, Sao Thiên Vương và Sao Hải Vương.
@@ -90,7 +90,7 @@ Trên điện thoại: kéo để nhìn quanh, chụm hai ngón để zoom, cầ
 | Enceladus | Khe nứt Damascus theo ảnh Cassini (26 m mỗi điểm ảnh), dáng địa hình lớn theo bản đồ độ cao 200 m | Độ sâu tính từ bóng nắng, chỉnh theo số đo NASA; vị trí từng tia phun, tảng băng |
 | Triton | Mảng sáng tối và địa hình vỏ dưa theo ảnh Voyager 2 (600 m mỗi điểm ảnh), vị trí và chiều cao cột phun Mahilani năm 1989 | Độ cao vùng vỏ dưa tính từ bóng nắng nên chỉ gần đúng; độ cao quanh cột phun, dáng cột khói, đá |
 | Titania | Vách hố Gertrude và hẻm Messina theo ảnh Voyager 2 (2,9 km mỗi điểm ảnh) | Độ cao tính từ bóng nắng nên chỉ gần đúng; mọi chi tiết dưới 3 km, hố nhỏ, đá |
-| Các hành tinh khí | – | Mây và màu trời |
+| Các hành tinh khí | – | Mây; màu trời tính từ sự tán xạ của khí, độ dày sương là ước lượng |
 
 Trên quả cầu nhìn từ xa, núi và miệng hố của Mặt Trăng, Sao Hỏa, Sao Thủy, Sao Kim (trên bản đồ), Sao Diêm Vương và Charon nổi theo số đo độ cao thật, phóng cao thêm 1 đến 3 lần cho dễ thấy (Sao Hỏa còn nhiều hơn ở gần mép và ở các khối đất lớn). Các vệ tinh khác không có số đo toàn cầu nên độ nổi suy từ ảnh. Mép sáng của hành tinh có khí quyển được tính từ nắng đi qua lớp bụi khí, nhưng độ dày và màu bụi là tự chọn. Độ tương phản sáng tối, hào quang ngoài mép, vân đất, tảng đá lớn và vệt nắng ở mép ảnh là chỉnh cho đẹp, không phải số đo.
 
@@ -114,6 +114,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | `events.js` | Danh sách sự kiện thiên văn: nơi, giờ, hướng nhìn |
 | `clouds.js` | Biển mây của các hành tinh khí |
 | `sky.js` | Bầu trời Trái Đất: màu trời, hoàng hôn và mây |
+| `air.js` | Bầu trời Sao Hỏa và các hành tinh khí: màu trời, hoàng hôn, màu nắng và ánh trời hắt xuống đất |
 | `city.js`, `coast.js` | Bờ sông Sài Gòn; rừng thông và làng ở Bolonia, Tây Ban Nha |
 | `lang.js`, `models/lang.glb`, `lang2.glb`, `dua.glb`, `nguoi.glb` | Làng chài, nhà sau dốc, hàng dừa và người ở bãi biển Mũi Né, dựng bằng Blender |
 | `bien.js`, `models/baelo.glb`, `models/bien.glb` | Phế tích La Mã Baelo Claudia; tàu cá, ghe, thúng ở biển Mũi Né, dựng bằng Blender |
@@ -151,6 +152,7 @@ Dự án viết bằng JavaScript thuần, [Three.js](https://threejs.org) 0.170
 | Bán kính, quỹ đạo vệ tinh | `BODY`, `EL` trong `ephem.js` |
 | Mây hành tinh khí | `LOOK`, `DECK`, `PHOTO` trong `clouds.js`; `shape`, `dens` là mây dự phòng khi ảnh không tải được |
 | Màu trời, mây Trái Đất | `solve`, `MARCH` trong `sky.js`; độ dày mây: `cover`, `cirrus` trong `app.js` |
+| Màu trời Sao Hỏa, hành tinh khí | `AIRS` trong `air.js`; tầm nhìn trên mặt đất: `haze` trong `SITE` |
 
 ## Ghi công
 
