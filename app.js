@@ -125,7 +125,7 @@ function sharpen(id, onMap) {
   }
 }
 // Độ nổi của bề mặt khi nắng chiếu xiên. HGT: nơi có bản đồ độ cao thật (textures/<tên>-cao.webp): [độ cao ứng với mức trắng nhất (m), nhấn thêm mấy lần]. PIC: nơi chưa có thì suy từ chỗ sáng chỗ tối trong ảnh. SOFT: không khí làm ranh giới ngày đêm nhòe tới đâu
-const HGT = { moon: [5000, 1.25], mars: [6000, 2], mercury: [4000, 1.4], pluto: [3000, 1.3], charon: [5000, 1], venus: [3500, 3] };
+const HGT = { moon: [5000, 1.25], mars: [6000, 1.4], mercury: [4000, 1.4], pluto: [3000, 1.3], charon: [5000, 1], venus: [3500, 3] };
 const PIC = { io: .3, europa: .32, ganymede: .4, callisto: .45, mimas: .4, enceladus: .45, tethys: .45, dione: .45, rhea: .45, iapetus: .4, miranda: .4, ariel: .4, umbriel: .4, titania: .4, oberon: .4, triton: .35, pluto: .25, charon: .25, phobos: .4, deimos: .4, venus: .2, jupiter: .2, saturn: .08, neptune: .08 };
 const SOFT = { venus: .14, earth: .07, mars: .04, titan: .18, jupiter: .05, saturn: .07, uranus: .1, neptune: .09, triton: .01, pluto: .012 };
 const bump = {}, rise = [], bumpOf = id => bump[id] ||= { hm: { value: null }, hk: { value: new THREE.Vector4(HGT[id] ? HGT[id][0] * HGT[id][1] / 1000 / BODY[id].R : 0, 0, PIC[id] || 0, SOFT[id] || 0) } };      // dùng chung cho quả cầu trên trời và trên bản đồ
@@ -150,17 +150,17 @@ async function loadFine(k) {
 cv.addEventListener('webglcontextrestored', () => { for (const k of fined) loadFine(k); });
 const upload = () => { if (fineQ.length && !flying()) fineQ.shift()(); for (const v of rise) v.y = Math.min(1, v.y + (calm ? 1 : .03)); while (rise[0]?.y >= 1) rise.shift(); };      // địa hình vừa tải xong thì nổi dần lên
 // Chỉnh màu ảnh: [nhân đỏ, lục, lam, độ đậm]. RIM: [màu viền khí quyển, độ mạnh]; HALO: độ dày quầng khí quyển vẽ trên bản đồ (phần bán kính, dày hơn thật cho dễ thấy)
-const TONE = { mars: [.95, 1, .9, .62], jupiter: [.93, .87, .78, 1.15], saturn: [.93, .87, .74, 1.1], neptune: [1.5, 1.55, 1.45, .5], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
+const TONE = { mars: [.97, .98, .86, .68], jupiter: [.93, .87, .78, 1.15], saturn: [.93, .87, .74, 1.1], neptune: [1.5, 1.55, 1.45, .5], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
 // GAS: lớp khí được mô phỏng thật bằng cách lần theo tia nhìn: [màu bụi khí khi có nắng, độ dày quang học nhìn thẳng xuống, bề dày khí (phần bán kính, cỡ số đo thật), độ phơi sáng].
 // Viền sáng, dải chuyển sáng - trung gian - tối, hoàng hôn và quầng mờ ngoài mép đều từ một phép tính này mà ra. Màu và độ dày bụi chọn cho dễ nhìn. Trái Đất giữ cách tô riêng (RIM, HALO)
-const GAS = { venus: [.98, .84, .6, .15, .001, 1.45], mars: [.98, .93, .86, .085, .0002, 1.04], titan: [.98, .78, .46, .24, .0013, 1.04], jupiter: [.95, .87, .75, .13, .001, 1.25], saturn: [.97, .88, .68, .14, .0014, 1.12], uranus: [.74, .91, .93, .18, .0012, .84], neptune: [.53, .75, .97, .18, .001, 1.08] };
+const GAS = { venus: [.98, .84, .6, .15, .001, 1.45], mars: [.96, .85, .72, .085, .0002, .97], titan: [.98, .78, .46, .24, .0013, 1.04], jupiter: [.95, .87, .75, .13, .001, 1.25], saturn: [.97, .88, .68, .14, .0014, 1.12], uranus: [.74, .91, .93, .18, .0012, .84], neptune: [.53, .75, .97, .18, .001, 1.08] };
 const gasU = id => { const g = GAS[id]; return { gas: { value: new THREE.Vector3(...g.slice(0, 3).map(x => x ** .4545 / g[5] * 1.3)) }, ga: { value: new THREE.Vector4(...g.slice(3), SOFT[id] || .05) } }; };
 // sf: bụi khí tán xạ nắng qua khỏi ranh giới ngày đêm (độ mềm SOFT), nên sáng chuyển sang tối từ từ. Nắng tới bụi chỉ mất .5 phần tính theo độ dày, vì bụi chủ yếu tán xạ nắng đi tiếp về phía trước. ch: lượng khí trên đường nắng tới một điểm (công thức Chapman cho lớp khí cong, xuống dưới chân trời thì thành bóng của chính hành tinh). gasL: đi dọc tia nhìn ra phía mắt, mỗi đoạn che bớt phần phía sau và hắt thêm nắng. film: ra màu trên màn hình
 const GASF = `uniform vec3 gas;uniform vec4 ga;float sf(float m){return max((m+ga.w)/(1.+ga.w),0.);}float ch(float r,float m){float H=ga.y,c=sqrt(1.5708*r/H),e=exp((1.-r)/H),k=e*c/((c-1.)*abs(m)+1.);if(m>=0.)return k;float x=r*sqrt(max(1.-m*m,0.));return max(2.*sqrt(1.5708*x/H)*exp(min((1.-x)/H,12.))-k,0.);}
     vec3 gasL(vec3 I,vec3 p,vec3 v,float a,float b,float n,vec3 l){vec3 x=ga.x*vec3(.88,1.,1.16);float g=1.2+.7*dot(l,v),P=.04/(g*sqrt(g));
       for(int i=0;i<STEP;i++){float s=mix(a,1.,float(i)/float(STEP)),q=mix(a,1.,float(i+1)/float(STEP));s*=b*abs(s);q*=b*abs(q);vec3 y=p+v*(s+q)*.5;float r=max(length(y),1.),m=dot(y,l)/r;
       #ifdef CRISP
-      vec3 S=gas*smoothstep(-.16,.62,m);      // bụi khí lơ lửng bắt nắng từ bên hông, không tối theo độ nghiêng của mặt đất, và còn sáng một đoạn quá ranh giới ngày đêm; đường tắt dần này tự chọn, không phải tính ra
+      vec3 S=gas*1.2*pow(vec3(sf(m)+1e-5),vec3(.56,.65,.71));      // lớp bụi nhận đúng lượng nắng như mặt đất ngay dưới nó, nên đất sáng thì mép sáng, đất tối thì mép tắt theo
       #else
       vec3 S=gas*(P*step(0.,m)+.9*sf(m))*exp(-.5*x*ch(r,sf(m)));
       #endif
@@ -175,7 +175,7 @@ const HR = .24, GF = GASF + `uniform vec3 L;varying vec3 o,Lo,Eo;void main(){vec
     if(r<t){float k=max(r,1.);c=max(film(gasL(vec3(0.),n*k,v,-1.,sqrt(max(t*t-k*k,0.)),1.,l))-film(vec3(0.)),0.);c=(min(c,.8)+.2*(1.-exp(-max(c-.8,0.)/.2)))*smoothstep(.0003,.001,ga.y);}
     float m=dot(n,l);
     #ifdef CRISP
-    vec3 b=film(gas*smoothstep(-.1,.66,m)*vec3(1.,.975,1.));
+    vec3 b=film(gas*pow(sf(m)+1e-5,1.05)*vec3(1.,1.,1.06));
     #else
     vec3 b=film(gas*.9*sf(m)*exp(-.5*ga.x*ch(1.+ga.y,sf(m))));
     #endif
@@ -191,7 +191,7 @@ function ball(id, depth) {
     float hh(vec2 q,float b){float v=textureLod(hm,q,b).r*2.-1.;return sign(v)*pow(abs(v)+1e-6,1.613)*hk.x;}
     void main(){vec3 c=col;if(has>.5){c=texture2D(map,u).rgb;float wh=limb<.01&&air.w>0.?smoothstep(.5,.8,min(c.r,min(c.g,c.b))):0.;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,tone.w)*mix(tone.rgb,vec3(.97,.95,.92),wh);}else if(kind==0){float f=fb(o*4.),g=fb(o*17.);c*=.62+.45*f+.35*(g-.4);}else if(kind==1){c*=.93+.12*fb(vec3(o.x*.7,o.y*7.,o.z*.7));c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.1,.2*smoothstep(.5,.92,abs(o.y)));}
     #ifdef CRISP
-    if(has>.5){vec3 W=vec3(.3,.59,.11);float a=dot(texture2D(map,u).rgb,W)+.02,b=dot(texture2D(map,u,3.5).rgb,W)+.02,e=dot(texture2D(map,u,6.5).rgb,W)+.02;float s=1.-max(dot(normalize(n),normalize(cameraPosition-w)),0.);c*=pow(clamp(a/b,.4,2.),.9+.7*s)*pow(clamp(b/e,.5,1.6),.8+.4*s);c*=mix(vec3(1.),vec3(1.05,.86,.72),smoothstep(.4,.2,dot(c,W)));}      // Sao Hỏa: tăng chênh lệch sáng tối giữa các mảng đất gần nhau; đá bazan sẫm ngả nâu
+    if(has>.5){vec3 W=vec3(.3,.59,.11);float a=dot(texture2D(map,u).rgb,W)+.02,b=dot(texture2D(map,u,3.5).rgb,W)+.02,e=dot(texture2D(map,u,6.5).rgb,W)+.02;float s=1.-max(dot(normalize(n),normalize(cameraPosition-w)),0.);c*=pow(clamp(a/b,.4,2.),.55+.7*s)*pow(clamp(b/e,.5,1.6),1.+.4*s);c*=mix(vec3(1.),vec3(1.05,.86,.72),smoothstep(.4,.2,dot(c,W)));}      // Sao Hỏa: tăng chênh lệch sáng tối giữa các mảng đất gần nhau; đá bazan sẫm ngả nâu
     #endif
     if(kind==2){c=(vec3(1.,.98,.93)-.05*fb(o*14.))*tone.rgb;gl_FragColor=vec4(c,1.);return;}
     vec3 N=normalize(n),E=normalize(cameraPosition-w);float mu=max(dot(N,E),0.),d=dot(N,L);
@@ -220,7 +220,7 @@ function ball(id, depth) {
     vis=mix(1.,vis,smoothstep(-.05,.35,d));      // gần ranh giới ngày đêm nắng chủ yếu do bụi khí tán xạ tới, nên bóng núi nhòa đi
     {vec3 A=pow(max(c,0.),vec3(.4545)),p=normalize(o),v=normalize(Eo);float m=dot(p,v),t=1.+7.*ga.y;m=max(m,0.);
       #ifdef CRISP
-      dy*=pow(2.*dy/(dy+m+.02),.62);      // đất phủ bụi hắt nắng ngược lại (Lommel–Seeliger, như Mặt Trăng): nhìn xiên thì tự sáng lên mà vẫn còn nguyên vân đất và núi, không phải nhờ lớp khí che
+      dy=pow(dy+1e-5,.58);dy*=pow(2.*dy/(dy+m+.02),.45);      // đất phủ bụi hắt nắng ngược lại (Lommel–Seeliger, như Mặt Trăng): nhìn xiên thì tự sáng lên mà vẫn còn nguyên vân đất và núi, không phải nhờ lớp khí che
       #endif
       c=film(gasL(A*(dy*vis*exp(-ga.x*vec3(.88,1.,1.16)*ch(1.,sf(d)))+.12*ga.x*sf(d)+amb*.1),p,v,0.,sqrt(m*m+t*t-1.)-m,1.-m,l));}      // 1-m: ảnh chụp nhìn thẳng xuống đã có sẵn lớp bụi trong màu đất, nên chỉ tính phần bụi dày thêm do nhìn xiên.
     #else
@@ -1445,12 +1445,12 @@ const homeSee = id => !S.home || id === S.mZ || id === S.mAt || allK > 0 && !BOD
 const ROLL = 21; let roll = 0, side = 0;      // side: 1 là đang dời Sao Thổ thêm sang phải
 // Trái Đất: nghiêng máy quay cho hướng bắc thẳng lên trên, như trên bản đồ, thay vì để trục nghiêng 23 độ
 const homeRoll = id => {
-  if (id !== 'earth') return id === 'saturn' ? ROLL : GAS[id] ? 13 : 0;      // nơi có khí: nghiêng máy cho nắng tới từ trên bên trái, thấy được điểm sáng nhất và vùng sáng loang quanh nó
+  if (id !== 'earth') return id === 'saturn' ? ROLL : id === 'mars' ? 17 : GAS[id] ? 13 : 0;      // nơi có khí: nghiêng máy cho nắng tới từ trên bên trái, thấy được điểm sáng nhất và vùng sáng loang quanh nó
   const [az, el] = homeAim(id).map(x => x * D), n = ecl(Eph.frame('earth', E).n); return -Math.atan2(n.x * Math.cos(az) - n.z * Math.sin(az), n.y * Math.cos(el) - (n.x * Math.sin(az) + n.z * Math.cos(az)) * Math.sin(el)) / D;
 };
 const VN = [107, 16];      // kinh độ, vĩ độ nằm giữa quả cầu khi xem Trái Đất: miền Trung Việt Nam
 const homeAim = id => {
-  const p = mb[BODY[id].par || id].position, az = Math.atan2(-p.x, -p.z) / D + (id === 'earth' ? 62 : GAS[id] ? 35 : 67); if (id !== 'earth') return [az, id === 'saturn' ? 17 : GAS[id] ? -25 : 9];      // nơi có khí: nắng gần như từ sau lưng, trên cao, nên phần tối là vành lưỡi liềm ôm theo mép dưới bên phải
+  const p = mb[BODY[id].par || id].position, az = Math.atan2(-p.x, -p.z) / D + (id === 'earth' ? 62 : id === 'mars' ? 34 : GAS[id] ? 35 : 67); if (id !== 'earth') return [az, id === 'saturn' ? 17 : id === 'mars' ? -36 : GAS[id] ? -25 : 9];      // nơi có khí: nắng gần như từ sau lưng, trên cao, nên phần tối là vành lưỡi liềm ôm theo mép dưới bên phải
  
   const n = ecl(Eph.frame('earth', E).n), a = n.x * Math.sin(az * D) + n.z * Math.cos(az * D); return [az, (Math.atan2(n.y, a) - Math.acos(Math.sin(VN[1] * D) / Math.hypot(a, n.y))) / D];      // độ cao máy quay sao cho nhìn thẳng xuống vĩ độ đó, dù trục Trái Đất đang nghiêng phía nào
 };      // góc nhìn đẹp: nắng chiếu chếch
@@ -1641,7 +1641,7 @@ function buildMap() {
   // Nền trời: sao Hipparcos đúng vị trí, luôn ở xa vô tận so với máy quay
   const mat = pmat(); mat.uniforms.t = { value: 0 }; mat.vertexShader = PMAP; mat.depthTest = true; mb.stars = new THREE.Group(); mb.stars.matrixAutoUpdate = false; mb.smat = mat; map.add(mb.stars);
   const back = o => { o.matrixAutoUpdate = true; o.scale.setScalar(.1); o.frustumCulled = false; mb.stars.add(o); return o; };
-  const band = back(new THREE.Mesh(mw.geometry, mw.material.clone())); band.material.uniforms.map = mw.material.uniforms.map; band.material.uniforms.dim.value = .5; band.material.depthTest = true;      // để hành tinh che được nền trời
+  const band = back(new THREE.Mesh(mw.geometry, mw.material.clone())); band.material.uniforms.map = mw.material.uniforms.map; band.material.uniforms.dim.value = .2; band.material.depthTest = true;      // để hành tinh che được nền trời
   band.renderOrder = -2;
   const addStars = o => { o.material = mat; back(o).renderOrder = -1; };
   addStars(new THREE.Points(stars.geometry)); faint.then(g => g && addStars(new THREE.Points(g)));
