@@ -151,12 +151,12 @@ cv.addEventListener('webglcontextrestored', () => { for (const k of fined) loadF
 const upload = () => { if (fineQ.length && !flying()) fineQ.shift()(); for (const v of rise) v.y = Math.min(1, v.y + (calm ? 1 : .03)); while (rise[0]?.y >= 1) rise.shift(); };      // địa hình vừa tải xong thì nổi dần lên
 // Chỉnh màu ảnh: [nhân đỏ, lục, lam, độ đậm]. RIM: [màu viền khí quyển, độ mạnh]; HALO: độ dày quầng khí quyển vẽ trên bản đồ (phần bán kính, dày hơn thật cho dễ thấy)
 const TONE = { mars: [.98, 1.02, .78, .6], jupiter: [.93, .87, .78, 1.15], saturn: [.93, .87, .74, 1.1], neptune: [1.5, 1.55, 1.45, .5], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
-// EDGE: đường viền sáng mảnh ở mép có nắng, do nhìn xiên qua lớp khí dày: [màu, độ mạnh]. Sáng nhất ở phía Mặt Trời, lệch dần sang hai bên thì mờ đi
-const EDGE = { venus: [1, .95, .82, .5], earth: [.68, .84, 1, .62], mars: [1, .95, .89, .8], titan: [1, .89, .66, .7], jupiter: [1, .95, .86, .52], saturn: [1, .95, .84, .52], uranus: [.86, 1, 1, .5], neptune: [.75, .88, 1, .55] };
-const RIM = { venus: [1, .85, .55, .45], earth: [.35, .6, 1, .95], mars: [.85, .62, .45, .35], titan: [.95, .65, .3, .5], jupiter: [.8, .72, .62, .12], saturn: [.9, .8, .6, .12], uranus: [.65, .95, 1, .3], neptune: [.45, .65, 1, .4] }, HALO = { venus: .055, earth: .036, mars: .06, titan: .06, jupiter: .03, uranus: .03, neptune: .035 };
+// EDGE: đường viền sáng mảnh ở mép có nắng, do nhìn xiên qua lớp khí dày: [màu, độ mạnh]. Sáng nhất ở phía Mặt Trời, lệch dần sang hai bên thì mờ đi. Trái Đất không cần vì RIM và HALO đã cho sẵn viền xanh
+const EDGE = { venus: [1, .95, .82, .5], mars: [1, .95, .89, .8], titan: [1, .89, .66, .7], jupiter: [1, .95, .86, .52], saturn: [1, .95, .84, .52], uranus: [.86, 1, 1, .5], neptune: [.75, .88, 1, .55] };
+const RIM = { venus: [1, .85, .55, .45], earth: [.35, .6, 1, .95], mars: [.85, .62, .45, .35], titan: [.95, .65, .3, .5], jupiter: [.8, .72, .62, .12], saturn: [.9, .8, .6, .12], uranus: [.65, .95, 1, .3], neptune: [.45, .65, 1, .4] }, HALO = { venus: .055, earth: .035, mars: .06, titan: .06, jupiter: .03, uranus: .03, neptune: .035 };
 const ringT = Object.assign(new THREE.TextureLoader().load('textures/saturn-ring.png'), { minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 });
 const RINGF = `uniform sampler2D rt;vec4 rg(float q){return texture2D(rt,vec2((q-1.166)/1.181,.5));}`;      // q: cách tâm bao nhiêu bán kính Sao Thổ, canh theo khe Cassini và khe Encke
-const HF = `uniform vec3 L,tint;uniform float th,k;varying vec3 w,C;varying float R;void main(){vec3 d=normalize(w-cameraPosition),c=C-cameraPosition;float b=dot(d,c);vec3 q=cameraPosition+d*b-C;float x=(length(q)/R-1.)/th;if(x>1.)discard;x=max(x,0.);float l=smoothstep(-.2,.92,dot(normalize(q),L));gl_FragColor=vec4(tint*k*l*exp(-x*2.2)*(1.-x),1.);}`;
+const HF = `uniform vec3 L,tint;uniform float th,k,e;varying vec3 w,C;varying float R;void main(){vec3 d=normalize(w-cameraPosition),c=C-cameraPosition;float b=dot(d,c);vec3 q=cameraPosition+d*b-C;float x=(length(q)/R-1.)/th;if(x>1.)discard;x=max(x,0.);float z=dot(normalize(q),L),l=mix(smoothstep(-.2,.92,z),smoothstep(-.35,.45,z),e);gl_FragColor=vec4(tint*k*l*exp(-x*(2.2+e))*(1.-x),1.);}`;
 function ball(id, depth) {
   const a = RIM[id] || [0, 0, 0, 0], g = TONE[id] || [1, 1, 1, 1], fx = id === 'earth' ? 1 : id === 'saturn' ? 3 : 0;
   const t = texture(depth && id === 'venus' ? 'radar' : id), c = new THREE.Color(BODY[id].col); c.convertLinearToSRGB();
@@ -185,21 +185,21 @@ function ball(id, depth) {
     float al=acos(clamp(dot(E,L),-1.,1.)),K=clamp(1.-1.0886*al+.7945*al*al-.2746*al*al*al,0.,1.),dy=max((g+hk.w)/(1.+hk.w),0.);
     float I=air.w>0.||limb>0.?pow(dy*dy/(dy+.04)+1e-5,fx==1?.8:limb>0.?1.18:.92)*mix(1.,pow(max(mu,1e-5),.45),limb):pow(mix(dy,2.*dy/(dy+mu+.02),K*K)+1e-5,mix(1.05,.6,K*K));      // số mũ lớn để thấy rõ ba mảng sáng, trung gian, tối
     c*=amb+gain*I*vis;
-    if(fx==1){float h=max(dot(N,normalize(L+E)),0.),f=1.-exp(-.034/(mu+.05)),z=smoothstep(-.06,.3,d);c+=vec3(1.,.88,.68)*(pow(h,300.)*.2+pow(h,55.)*.4)*sea*(1.-cl)*smoothstep(0.,.15,d);
-      c*=mix(vec3(1.),vec3(1.1,.86,.7),exp(-max(d,0.)*11.)*smoothstep(-.1,.05,d));c=c*(1.-.45*f)+vec3(.2,.4,.86)*f*z;}      // không khí: phủ xanh dày dần về rìa, nắng ngả cam ở ranh giới ngày đêm
+    if(fx==1){float h=max(dot(N,normalize(L+E)),0.);c+=vec3(1.,.88,.68)*(pow(h,300.)*.2+pow(h,55.)*.4)*sea*(1.-cl)*smoothstep(0.,.15,d);
+      c*=mix(vec3(1.),vec3(1.1,.86,.7),exp(-max(d,0.)*11.)*smoothstep(-.1,.05,d));}      // nắng ngả cam ở ranh giới ngày đêm
     if(limb>0.)c*=mix(vec3(1.),vec3(1.,.93,.83),.7*(1.-mu)*(1.-mu)*step(kind==1?2.:0.,1.)*step(air.b,air.r));
     if(fx==3&&Lo.y!=0.){float k=-o.y/Lo.y;if(k>0.){float q=length(o.xz+Lo.xz*k);if(q>1.23&&q<2.28)c*=1.-.8*rg(q).a;}}      // bóng vành đai in lên Sao Thổ
-    c+=air.rgb*air.w*pow(max(1.-mu,1e-5),3.2)*smoothstep(-.18,.35,d)*(fx==1?.55:.3);
-    if(edge.w>0.){float q=smoothstep(-.05,.85,d);c*=1.+.42*edge.w*exp(-mu*mu/.15)*q;c+=edge.rgb*edge.w*(fx==1?.85:1.7)*exp(-mu*mu/.016)*q;}
+    c+=air.rgb*air.w*pow(max(1.-mu,1e-5),3.2)*smoothstep(-.18,.35,d)*(fx==1?.8:.3);
+    if(edge.w>0.){float q=smoothstep(-.05,.85,d);c*=1.+.42*edge.w*exp(-mu*mu/.15)*q;c+=edge.rgb*edge.w*1.7*exp(-mu*mu/.016)*q;}
     if(er.y>0.){vec3 q=normalize(n)-es;q-=L*dot(q,L);float r=length(q),p=clamp((r-er.x*.985)/(er.y-er.x*.985),0.,1.);vec3 um=mix(vec3(.42,.085,.03),vec3(.62,.24,.12),pow(min(r/er.x,1.),4.));c*=min(vec3(1.),um*(1.-smoothstep(0.,.25,p))+pow(p,.42));}      // nguyệt thực: ánh sáng đỏ lọt qua khí quyển Trái Đất
     for(int i=0;i<3;i++)if(sh[i].w>0.){vec3 v=sh[i].xyz-normalize(n);float k=dot(v,L);if(k>0.){float a=sh[i].w/k,q=length(v-L*k)/k;c*=1.-min(1.,a*a/(sa*sa))*(1.-pow(smoothstep(abs(a-sa),a+sa,q),.6))*.97;}}
-    {vec4 v=vec4(c,max(c.r,max(c.g,c.b))+1e-4),x=max(v-.68,0.),y=min(v,.68)+.32*(1.-exp(-x/.32));c=mix(y.rgb,c*y.a/v.a,.7);}      // chỗ quá sáng thì dịu dần, không cháy trắng
+    {float kn=fx==1?.8:.68;vec4 v=vec4(c,max(c.r,max(c.g,c.b))+1e-4),x=max(v-kn,0.),y=min(v,kn)+(1.-kn)*(1.-exp(-x/(1.-kn)));c=mix(y.rgb,c*y.a/v.a,.7);}      // chỗ quá sáng thì dịu dần, không cháy trắng
     c+=city;      // bóng vệ tinh in lên hành tinh: phần Mặt Trời bị vệ tinh che khi nhìn từ điểm đó
     gl_FragColor=vec4(c,1.);}`
   });
   if (!depth) over(m);
   const b = new THREE.Mesh(sph, m);
-  if (HALO[id]) { const h = b.halo = new THREE.Mesh(sph, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthTest: !!depth, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { L: m.uniforms.L, tint: { value: new THREE.Vector3(...a).lerp(new THREE.Vector3(...EDGE[id]), id === 'earth' ? .35 : .8) }, th: { value: HALO[id] * (depth ? 1 : .6) }, k: { value: EDGE[id][3] * (id === 'earth' ? 1.1 : .55) } },
+  if (HALO[id]) { const h = b.halo = new THREE.Mesh(sph, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthTest: !!depth, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { L: m.uniforms.L, tint: { value: EDGE[id] ? new THREE.Vector3(...a).lerp(new THREE.Vector3(...EDGE[id]), .8) : new THREE.Vector3(...a) }, e: { value: EDGE[id] ? 0 : 1 }, th: { value: HALO[id] * (depth ? 1 : .6) }, k: { value: EDGE[id] ? EDGE[id][3] * .55 : a[3] * .9 } },
     vertexShader: `varying vec3 w,C;varying float R;uniform float th;void main(){vec4 p=modelMatrix*vec4(position*(1.+th*1.3),1.);w=p.xyz;C=modelMatrix[3].xyz;R=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position*(1.+th*1.3),1.);}`, fragmentShader: HF })); h.renderOrder = 2; b.add(h); }
   return b;
 }
