@@ -127,7 +127,7 @@ function sharpen(id, onMap) {
 // Độ nổi của bề mặt khi nắng chiếu xiên. HGT: nơi có bản đồ độ cao thật (textures/<tên>-cao.webp): [độ cao ứng với mức trắng nhất (m), nhấn thêm mấy lần]. PIC: nơi chưa có thì suy từ chỗ sáng chỗ tối trong ảnh. SOFT: không khí làm ranh giới ngày đêm nhòe tới đâu
 const HGT = { moon: [5000, 1.25], mars: [6000, 1.4], mercury: [4000, 1.4], pluto: [3000, 1.3], charon: [5000, 1], venus: [3500, 3] };
 const PIC = { io: .3, europa: .32, ganymede: .4, callisto: .45, mimas: .4, enceladus: .45, tethys: .45, dione: .45, rhea: .45, iapetus: .4, miranda: .4, ariel: .4, umbriel: .4, titania: .4, oberon: .4, triton: .35, pluto: .25, charon: .25, phobos: .4, deimos: .4, venus: .2, jupiter: .2, saturn: .08, neptune: .08 };
-const SOFT = { venus: .14, earth: .07, mars: .04, titan: .18, jupiter: .05, saturn: .07, uranus: .1, neptune: .09, triton: .01, pluto: .012 };
+const SOFT = { venus: .14, earth: .07, mars: .04, titan: .2, jupiter: .1, saturn: .12, uranus: .17, neptune: .15, triton: .01, pluto: .012 };
 const bump = {}, rise = [], bumpOf = id => bump[id] ||= { hm: { value: null }, hk: { value: new THREE.Vector4(HGT[id] ? HGT[id][0] * HGT[id][1] / 1000 / BODY[id].R : 0, 0, PIC[id] || 0, SOFT[id] || 0) } };      // dùng chung cho quả cầu trên trời và trên bản đồ
 // Nạp cả ảnh 4K lên card đồ họa một lúc mất 50 đến 200 mili giây, làm giữa lúc máy quay bay là khựng. Nên giải mã ở luồng khác, đợi máy quay tới nơi rồi mới nạp, mỗi khung hình một dải. Đủ các dải mới thay ảnh cũ
 // three.js hỏi lại card đồ họa vài thông số trước mỗi lần chép, lần nào cũng phải đứng đợi. Các thông số đó luôn là 0 nên trả lời thay luôn
@@ -150,10 +150,12 @@ async function loadFine(k) {
 cv.addEventListener('webglcontextrestored', () => { for (const k of fined) loadFine(k); });
 const upload = () => { if (fineQ.length && !flying()) fineQ.shift()(); for (const v of rise) v.y = Math.min(1, v.y + (calm ? 1 : .03)); while (rise[0]?.y >= 1) rise.shift(); };      // địa hình vừa tải xong thì nổi dần lên
 // Chỉnh màu ảnh: [nhân đỏ, lục, lam, độ đậm]. RIM: [màu viền khí quyển, độ mạnh]; HALO: độ dày quầng khí quyển vẽ trên bản đồ (phần bán kính, dày hơn thật cho dễ thấy)
-const TONE = { mars: [.97, .98, .86, .68], jupiter: [.94, .87, .77, 1.35], saturn: [.93, .87, .74, 1.1], neptune: [1.5, 1.55, 1.45, .5], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
+const TONE = { mars: [.97, .98, .86, .68], jupiter: [1, .89, .74, 1.12], saturn: [.93, .87, .74, 1.1], neptune: [1.32, 1.6, 1.46, .44], mercury: [.6, .57, .53, 1], venus: [1, .98, .9, .8] };
 // GAS: lớp khí được mô phỏng thật bằng cách lần theo tia nhìn: [màu bụi khí khi có nắng, độ dày quang học nhìn thẳng xuống, bề dày khí (phần bán kính, cỡ số đo thật), độ phơi sáng].
 // Viền sáng, dải chuyển sáng - trung gian - tối, hoàng hôn và quầng mờ ngoài mép đều từ một phép tính này mà ra. Màu và độ dày bụi chọn cho dễ nhìn. Trái Đất giữ cách tô riêng (RIM, HALO)
-const GAS = { venus: [.98, .86, .62, .1, .0002, 1.2], mars: [.96, .85, .72, .085, .0002, .92], titan: [.98, .8, .5, .14, .0002, 1.05], jupiter: [.95, .88, .78, .085, .0002, .96], saturn: [.97, .89, .7, .085, .0002, 1.], uranus: [.74, .91, .93, .1, .0002, .95], neptune: [.55, .76, .97, .1, .0002, 1.05] };
+const GAS = { venus: [.98, .86, .62, .1, .0002, 1.2], mars: [.96, .85, .72, .085, .0002, .92], titan: [.98, .8, .5, .06, .0002, 1.16], jupiter: [.95, .88, .78, .05, .0002, 1.17], saturn: [.97, .89, .7, .05, .0002, 1.12], uranus: [.74, .91, .93, .06, .0002, 1.04], neptune: [.55, .76, .97, .06, .0002, 1.16] };
+// Nơi chỉ thấy tầng mây, không thấy mặt đất: nắng chui vào mây rồi tán ra nên đĩa tối và mờ dần về mép, chỗ sáng nhất nằm bên trong; viền chỉ còn một lớp sương mảnh. LD: tối về mép nhanh hay chậm, VEIL: sương che dải mây ở gần mép tới đâu, PUFF: mây nổi bao nhiêu (suy từ ảnh: chỗ sáng coi như cao hơn)
+const CLOUD = Object.fromEntries(Object.entries({ jupiter: [.24, .55, .6], saturn: [.22, .8, .5], uranus: [.17, 1, 0], neptune: [.18, .8, .5], titan: [.2, 1, 0] }).map(([id, [a, b, c]]) => [id, { CLOUD: 1, LD: a.toFixed(3), VEIL: b.toFixed(3), PUFF: c.toFixed(3), ...id === 'titan' && { SHELL: 1 } }]));
 const gasU = id => { const g = GAS[id]; return { gas: { value: new THREE.Vector3(...g.slice(0, 3).map(x => x ** .4545 / g[5] * 1.3)) }, ga: { value: new THREE.Vector4(...g.slice(3), SOFT[id] || .05) } }; };
 // sf: bụi khí tán xạ nắng qua khỏi ranh giới ngày đêm (độ mềm SOFT), nên sáng chuyển sang tối từ từ. Nắng tới bụi chỉ mất .5 phần tính theo độ dày, vì bụi chủ yếu tán xạ nắng đi tiếp về phía trước. ch: lượng khí trên đường nắng tới một điểm (công thức Chapman cho lớp khí cong, xuống dưới chân trời thì thành bóng của chính hành tinh). gasL: đi dọc tia nhìn ra phía mắt, mỗi đoạn che bớt phần phía sau và hắt thêm nắng. film: ra màu trên màn hình
 const GASF = `
@@ -164,10 +166,15 @@ const GASF = `
     #define EX vec3(.6)
     #define WARM vec3(1.)
     #endif
+    #ifdef CLOUD
+    #define HZ .5
+    #else
+    #define HZ 1.
+    #endif
     uniform vec3 gas;uniform vec4 ga;float sf(float m){return max((m+ga.w)/(1.+ga.w),0.);}float ch(float r,float m){float H=ga.y,c=sqrt(1.5708*r/H),e=exp((1.-r)/H),k=e*c/((c-1.)*abs(m)+1.);if(m>=0.)return k;float x=r*sqrt(max(1.-m*m,0.));return max(2.*sqrt(1.5708*x/H)*exp(min((1.-x)/H,12.))-k,0.);}
     vec3 gasL(vec3 I,vec3 p,vec3 v,float a,float b,float n,vec3 l){vec3 x=ga.x*vec3(.88,1.,1.16);
       for(int i=0;i<STEP;i++){float s=mix(a,1.,float(i)/float(STEP)),q=mix(a,1.,float(i+1)/float(STEP));s*=b*abs(s);q*=b*abs(q);vec3 y=p+v*(s+q)*.5;float r=max(length(y),1.),m=dot(y,l)/r;
-      vec3 S=gas*1.2*pow(vec3(sf(m)+1e-5),EX);      // lớp bụi nhận đúng lượng nắng như mặt đất ngay dưới nó, nên đất sáng thì mép sáng, đất tối thì mép tắt theo
+      vec3 S=gas*1.2*HZ*pow(vec3(sf(m)+1e-5),EX);      // lớp bụi nhận đúng lượng nắng như mặt đất ngay dưới nó, nên đất sáng thì mép sáng, đất tối thì mép tắt theo
       I=mix(I,S,1.-exp(-x*n*exp((1.-r)/ga.y)*(q-s)/ga.y));}return I;}
     vec3 film(vec3 I){return pow(max(I*ga.z,0.)+1e-6,vec3(2.2));}`;
 const RIM = { venus: [1, .85, .55, .45], earth: [.35, .6, 1, .95], mars: [.85, .62, .45, .35], titan: [.95, .65, .3, .5], jupiter: [.8, .72, .62, .12], saturn: [.9, .8, .6, .12], uranus: [.65, .95, 1, .3], neptune: [.45, .65, 1, .4] }, HALO = { venus: .055, earth: .035, mars: .06, titan: .06, jupiter: .03, uranus: .03, neptune: .035 };
@@ -179,17 +186,27 @@ const HR = .24, GF = GASF + `uniform vec3 L;varying vec3 o,Lo,Eo;void main(){vec
     if(r<t){float k=max(r,1.);c=max(film(gasL(vec3(0.),n*k,v,-1.,sqrt(max(t*t-k*k,0.)),1.,l))-film(vec3(0.)),0.);c=(min(c,.8)+.2*(1.-exp(-max(c-.8,0.)/.2)))*smoothstep(.0003,.001,ga.y);}
     float m=dot(n,l);
     vec3 b=film(gas*pow(sf(m)+1e-5,1.05)*vec3(1.,1.,1.06));
-    b/=max(1.,max(b.r,max(b.g,b.b)));c=max(c,0.)+b*(1.-c)*(.3*exp(-h/.005)+.22*exp(-h/.013)+.2*exp(-h/.045))*e*e;
+    b/=max(1.,max(b.r,max(b.g,b.b)));
+    #ifdef CLOUD
+    b*=.42;
+    #endif
+    c=max(c,0.)+b*(1.-c)*(.3*exp(-h/.005)+.22*exp(-h/.013)+.2*exp(-h/.045))*e*e;
+    #ifdef SHELL
+    {float z=(h-.045)/.011;c+=vec3(.3,.34,.6)*.36*pow(sf(m)+1e-5,.7)*(exp(-z*z)+.35*exp(-h/.02));}      // Titan: lớp sương mỏng tách rời, ngả xanh tím, nằm cao hơn lớp sương chính
+    #endif
     gl_FragColor=vec4(c+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.,1.);}`;
 function ball(id, depth) {
   const a = RIM[id] || [0, 0, 0, 0], g = TONE[id] || [1, 1, 1, 1], fx = id === 'earth' ? 1 : id === 'saturn' ? 3 : 0;
   const t = texture(depth && id === 'venus' ? 'radar' : id), c = new THREE.Color(BODY[id].col); c.convertLinearToSRGB();
   const m = new THREE.ShaderMaterial({
-    defines: { ...HGT[id] && (depth || id !== 'venus') && { HGT: 1 }, ...id === 'mars' && { CRISP: 1 }, ...GAS[id] && { GAS: 1, STEP: LITE ? 6 : 10 } }, uniforms: { ...GAS[id] && gasU(id), map: { value: t }, has: { value: t ? 1 : 0 }, col: { value: c }, L: { value: new THREE.Vector3(1, 0, 0) }, fx: { value: fx }, air: { value: new THREE.Vector4(...a) }, tone: { value: new THREE.Vector4(...(depth && id === 'venus' ? [.95, .92, .9, .75] : g)) }, limb: { value: { jupiter: .4, saturn: .4, uranus: .35, neptune: .35, venus: depth ? 0 : .3, titan: .3 }[id] || 0 }, may: { value: fx === 1 ? texture('earth-may') : null }, dem: { value: fx === 1 ? texture('earth-dem') : null }, rt: { value: fx === 3 ? ringT : null }, kind: { value: id === 'sun' ? depth ? 3 : 2 : /uranus|titan$/.test(id) ? 1 : 0 }, es: { value: new THREE.Vector3() }, er: { value: new THREE.Vector2() }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }, sa: { value: 0 }, amb: { value: .012 }, ...(id !== 'venus' || depth ? bumpOf(id) : { hm: { value: null }, hk: { value: new THREE.Vector4(0, 0, .04, SOFT.venus) } }), gain: { value: { mercury: 2.2, earth: 1.6, moon: 1.45, mars: 1.32, callisto: 1.8, phobos: 1.6, jupiter: 1.22, saturn: 1.12, uranus: .95, neptune: 1.1, titan: 1.02 }[id] || 1.3 } },
+    defines: { ...HGT[id] && (depth || id !== 'venus') && { HGT: 1 }, ...id === 'mars' && { CRISP: 1 }, ...GAS[id] && { GAS: 1, STEP: LITE ? 6 : 10, ...CLOUD[id] } }, uniforms: { ...GAS[id] && gasU(id), map: { value: t }, has: { value: t ? 1 : 0 }, col: { value: c }, L: { value: new THREE.Vector3(1, 0, 0) }, fx: { value: fx }, air: { value: new THREE.Vector4(...a) }, tone: { value: new THREE.Vector4(...(depth && id === 'venus' ? [.95, .92, .9, .75] : g)) }, limb: { value: { jupiter: .4, saturn: .4, uranus: .35, neptune: .35, venus: depth ? 0 : .3, titan: .3 }[id] || 0 }, may: { value: fx === 1 ? texture('earth-may') : null }, dem: { value: fx === 1 ? texture('earth-dem') : null }, rt: { value: fx === 3 ? ringT : null }, kind: { value: id === 'sun' ? depth ? 3 : 2 : /uranus|titan$/.test(id) ? 1 : 0 }, es: { value: new THREE.Vector3() }, er: { value: new THREE.Vector2() }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }, sa: { value: 0 }, amb: { value: .012 }, ...(id !== 'venus' || depth ? bumpOf(id) : { hm: { value: null }, hk: { value: new THREE.Vector4(0, 0, .04, SOFT.venus) } }), gain: { value: { mercury: 2.2, earth: 1.6, moon: 1.45, mars: 1.32, callisto: 1.8, phobos: 1.6, jupiter: 1.22, saturn: 1.12, uranus: .95, neptune: 1.1, titan: 1.02 }[id] || 1.3 } },
     vertexShader: `uniform vec3 L;varying vec2 u;varying vec3 n,o,w,Lo,Eo;void main(){u=uv;o=position;mat3 M=mat3(modelMatrix);w=(modelMatrix*vec4(position,1.)).xyz;vec3 S=vec3(dot(M[0],M[0]),dot(M[1],M[1]),dot(M[2],M[2]));Lo=(transpose(M)*L)/S;Eo=(transpose(M)*(cameraPosition-w))/S;n=normalize(M*(normal/vec3(1.,1.,1.)));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: NOISE + RINGF + (GAS[id] ? GASF : '') + `varying vec3 Eo;uniform sampler2D map,may,dem;uniform float has,amb,gain,limb;uniform int kind,fx;uniform vec4 air,tone,hk;uniform sampler2D hm;varying vec3 w,Lo;uniform vec3 col,L,es;uniform vec2 er;uniform vec4 sh[3];uniform float sa;varying vec2 u;varying vec3 n,o;
     float hh(vec2 q,float b){float v=textureLod(hm,q,b).r*2.-1.;return sign(v)*pow(abs(v)+1e-6,1.613)*hk.x;}
     void main(){vec3 c=col;if(has>.5){c=texture2D(map,u).rgb;float wh=limb<.01&&air.w>0.?smoothstep(.5,.8,min(c.r,min(c.g,c.b))):0.;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,tone.w)*mix(tone.rgb,vec3(.97,.95,.92),wh);}else if(kind==0){float f=fb(o*4.),g=fb(o*17.);c*=.62+.45*f+.35*(g-.4);}else if(kind==1){c*=.93+.12*fb(vec3(o.x*.7,o.y*7.,o.z*.7));c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.1,.2*smoothstep(.5,.92,abs(o.y)));}
+    #ifdef CLOUD
+    if(has>.5){float s=1.-max(dot(normalize(n),normalize(cameraPosition-w)),0.);c*=mix(vec3(1.),(texture2D(map,u,4.5).rgb+.02)/(texture2D(map,u).rgb+.02),VEIL*s*s*s);}      // càng gần mép càng nhìn xuyên nhiều sương, nên dải mây nhạt và nhòe đi
+    #endif
     #ifdef GAS
     if(kind==1)c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,c.b>c.r?1.5:1.1),0.);      // Sao Thiên Vương: tăng độ đậm màu cho phần giữa khỏi xám
     #endif
@@ -222,9 +239,17 @@ function ball(id, depth) {
     #ifdef GAS
     vis=mix(1.,vis,smoothstep(-.05,.35,d));      // gần ranh giới ngày đêm nắng chủ yếu do bụi khí tán xạ tới, nên bóng núi nhòa đi
     {vec3 A=pow(max(c,0.),vec3(.4545)),p=normalize(o),v=normalize(Eo);float m=dot(p,v),t=1.+7.*ga.y;m=max(m,0.);
+      #ifdef CLOUD
+      if(has>.5&&PUFF>0.){vec2 sd=vec2(dot(l,Tx)/max(sqrt(max(1.-o.y*o.y,0.)),.1),2.*dot(l,Ty))*.0011;vec3 Y=vec3(.3,.59,.11);float z=dot(texture2D(map,u-sd,1.).rgb-texture2D(map,u+sd,1.).rgb,Y);dy=max(dy+PUFF*clamp(z,-.2,.2)*smoothstep(-.02,.2,d)*smoothstep(1.,.25,d),0.);}      // khối mây cao: sườn quay về phía nắng sáng lên, sườn kia tối đi, rõ nhất khi nắng xiên
+      dy=pow(dy+1e-5,.62)*pow(m+.012,LD);
+      if(fx==3)dy+=.24*smoothstep(0.,.3,o.y*sign(l.y))*(1.-abs(o.y))*smoothstep(.25,-.2,d);      // vành đai Sao Thổ hắt nắng xuống phần đêm của nửa cầu phía được chiếu
+      #else
       dy=pow(dy+1e-5,.58);dy*=pow(2.*dy/(dy+m+.02),.45);      // đất phủ bụi hắt nắng ngược lại (Lommel–Seeliger, như Mặt Trăng): nhìn xiên thì tự sáng lên mà vẫn còn nguyên vân đất và núi, không phải nhờ lớp khí che
+      #endif
       c=film(gasL(A*(dy*vis*exp(-ga.x*vec3(.88,1.,1.16)*ch(1.,sf(d)))+.12*ga.x*sf(d)+amb*.1),p,v,0.,sqrt(m*m+t*t-1.)-m,1.-m,l));
+      #ifndef CLOUD
       {float h=1.-sqrt(max(1.-m*m,0.));vec3 b=film(gas*pow(vec3(sf(dot(normalize(p-v*m+1e-5),l))+1e-5),vec3(.75,.8,.85)));b/=max(1.,max(b.r,max(b.g,b.b)));float k=exp(-h/.09);c*=1.+k*dot(b,vec3(.4))*vec3(.33,.36,.36);c+=b*WARM*max(1.-c,0.)*(.24*k+.14*exp(-h/.018));}      // mép sáng loang vào trong: cùng một quầng với hào quang bên ngoài. Phần lớn là làm chính mặt đất sáng lên (nhân), chỉ cộng thêm một ít, nên vân đất vẫn còn
+      #endif
       }      // 1-m: ảnh chụp nhìn thẳng xuống đã có sẵn lớp bụi trong màu đất, nên chỉ tính phần bụi dày thêm do nhìn xiên.
     #else
     c*=amb+gain*I*vis;
@@ -241,7 +266,7 @@ function ball(id, depth) {
   });
   if (!depth) over(m);
   const b = new THREE.Mesh(sph, m);
-  if (GAS[id]) { const h = b.halo = new THREE.Mesh(sph, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthTest: !!depth, depthWrite: false, blending: THREE.AdditiveBlending, defines: { ...id === 'mars' && { CRISP: 1 }, STEP: LITE ? 8 : 16 }, uniforms: { L: m.uniforms.L, ...gasU(id) },
+  if (GAS[id]) { const h = b.halo = new THREE.Mesh(sph, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthTest: !!depth, depthWrite: false, blending: THREE.AdditiveBlending, defines: { ...id === 'mars' && { CRISP: 1 }, ...CLOUD[id], STEP: LITE ? 8 : 16 }, uniforms: { L: m.uniforms.L, ...gasU(id) },
     vertexShader: `uniform vec3 L;uniform vec4 ga;varying vec3 o,Lo,Eo;void main(){o=position*${1.01 + HR};mat3 M=mat3(modelMatrix);vec4 w=modelMatrix*vec4(o,1.);vec3 S=vec3(dot(M[0],M[0]),dot(M[1],M[1]),dot(M[2],M[2]));Lo=(transpose(M)*L)/S;Eo=(transpose(M)*(cameraPosition-w.xyz))/S;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: GF })); h.renderOrder = -1; b.add(h); }
   else if (HALO[id]) { const h = b.halo = new THREE.Mesh(sph, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthTest: !!depth, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { L: m.uniforms.L, tint: { value: new THREE.Vector3(...a) }, th: { value: HALO[id] * (depth ? 1 : .6) }, k: { value: a[3] * .9 } },
     vertexShader: `varying vec3 w,C;varying float R;uniform float th;void main(){vec4 p=modelMatrix*vec4(position*(1.+th*1.3),1.);w=p.xyz;C=modelMatrix[3].xyz;R=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position*(1.+th*1.3),1.);}`, fragmentShader: HF })); h.renderOrder = 2; b.add(h); }
@@ -1440,7 +1465,7 @@ function focus(id, at) {                    // at: điểm hoặc số thứ t�
   mv = { t: calm ? 1 : 0, from: target.clone(), a: Math.log(S.mD), b: Math.log(far), az: S.mAz, daz: wrap(az - S.mAz), el: S.mEl, del: el - S.mEl }; $('rate').value = id ? '3600' : '864000'; ui();
 }
 // Trang mở đầu: hành tinh to, lệch sang phải (màn dọc thì lên trên) để chừa chỗ cho chữ
-const homeFit = id => { const W = innerWidth, H = innerHeight, small = W < 700, r = (small ? Math.min(W * .37, H * .172, (H - 400) * .39) : Math.min(H * .47, W * .262)) * (id === 'saturn' ? .84 : 1); return mb[id].s0.x * 1.207 * H / r / (W < 700 ? 1.35 : 1); };
+const homeFit = id => { const W = innerWidth, H = innerHeight, small = W < 700, r = (small ? Math.min(W * .37, H * .172, (H - 400) * .39) : Math.min(H * .38, W * .215)) * (id === 'saturn' ? .84 : 1); return mb[id].s0.x * 1.207 * H / r / (W < 700 ? 1.35 : 1); };
 // Toàn hệ ở trang mở đầu: quỹ đạo Sao Hải Vương rộng cỡ này so với màn hình, phần ngoài cùng tràn ra mép
 const homeWide = () => { const W = innerWidth, H = innerHeight; return 5.47 * H / 2 / .414 / (W * (W < 700 ? .62 * 1.35 : .36)); }, WIDE_EL = 27;
 const homeSee = id => !S.home || id === S.mZ || id === S.mAt || allK > 0 && !BODY[id].minor && !BODY[id].par;      // chỉ vẽ nơi đang chọn, để vật khác không lọt vào sau chữ
@@ -1662,7 +1687,7 @@ function drawMap() {
   for (const id in BELTS) { const u = BELTS[id].mat.uniforms; u.t.value = E.t.tt + 2451545 - 2461396.5; u.px.value = gl.getPixelRatio(); u.warp.value = warp; u.s.value = id === 'asteroids' && BSEE[S.mAt] && !S.home ? 3.4 : 2.2; u.k.value = S.home ? allK * .3 : !S.belt ? 0 : S.mZ === id ? .5 : S.mAt ? (id !== 'asteroids' ? .2 : BSEE[S.mAt] ? 1 : .45) : id === 'kuiper' ? .42 : clamp(4 / S.mD, .035, .6);      // nhìn xa thì các chấm chồng lên nhau, phải giảm sáng
   }
   const port = innerWidth < 700 ? 1.35 : 1, W = innerWidth, H = innerHeight, mix = (a, b) => a + (b - a) * homeOff; homeOff = calm ? +!!S.home : homeOff + ((S.home && !homeDive ? 1 : 0) - homeOff) * Math.min(1, dt * 3.5); if (homeOff < .001) homeOff = 0; tiltX += (tilt.x - tiltX) * Math.min(1, dt * 3); tiltY += (tilt.y - tiltY) * Math.min(1, dt * 3);
-  const e = (S.mEl + tiltY * 5 * homeOff) * D, a = (S.mAz - tiltX * 7 * homeOff) * D; mcam.near = Math.min(S.mD * .004, .3); mcam.far = 12000; mcam.aspect = innerWidth / innerHeight; if (shiftY) shiftCam(e, a, S.mD * port); mcam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(S.mD * port).add(target); mcam.up.set(-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)); mcam.lookAt(target); if (roll) mcam.rotateZ(roll * D); mcam.setViewOffset(innerWidth, innerHeight, mix(S.wide || port > 1 ? 0 : 60, port > 1 ? 0 : -W * (.25 + .055 * side)), mix(S.wide ? 0 : port > 1 ? H * .09 : 20, port > 1 ? H * .15 : H * .03), innerWidth, innerHeight); mcam.updateProjectionMatrix(); mcam.updateMatrixWorld(); mb.glow.quaternion.copy(mcam.quaternion);
+  const e = (S.mEl + tiltY * 5 * homeOff) * D, a = (S.mAz - tiltX * 7 * homeOff) * D; mcam.near = Math.min(S.mD * .004, .3); mcam.far = 12000; mcam.aspect = innerWidth / innerHeight; if (shiftY) shiftCam(e, a, S.mD * port); mcam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(S.mD * port).add(target); mcam.up.set(-Math.sin(e) * Math.sin(a), Math.cos(e), -Math.sin(e) * Math.cos(a)); mcam.lookAt(target); if (roll) mcam.rotateZ(roll * D); mcam.setViewOffset(innerWidth, innerHeight, mix(S.wide || port > 1 ? 0 : 60, port > 1 ? 0 : -W * (.27 + .04 * side)), mix(S.wide ? 0 : port > 1 ? H * .09 : 20, port > 1 ? H * .15 : H * .03), innerWidth, innerHeight); mcam.updateProjectionMatrix(); mcam.updateMatrixWorld(); mb.glow.quaternion.copy(mcam.quaternion);
   mb.stars.matrix.makeBasis(ecl([1, 0, 0]), ecl([0, 1, 0]), ecl([0, 0, 1])).scale(beltV.setScalar(50)).premultiply(tmpM.makeRotationY(skyA)).setPosition(mcam.position); mb.stars.matrixWorldNeedsUpdate = true; mb.smat.uniforms.px.value = gl.getPixelRatio(); mb.smat.uniforms.t.value = calm ? 0 : now / 1000 % 3600;
   for (const id in THIN) { const b = mb[id], g = b.thin, u = g.material.uniforms; g.visible = homeSee(id); g.position.copy(b.position); g.scale.copy(b.scale); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame(id, E).n)); if (id === spinId) g.quaternion.premultiply(tipQ); u.C.value.copy(b.position); u.r.value = b.scale.x; u.L.value.copy(b.material.uniforms.L.value); }
   const r = mb.ring, s = mb.saturn; r.visible = homeSee('saturn'); r.position.copy(s.position); r.scale.copy(s.scale); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ecl(Eph.frame('saturn', E).n)); if (spinId === 'saturn') r.quaternion.premultiply(tipQ); Object.assign(r.material.uniforms.r, { value: s.scale.x }); r.material.uniforms.C.value.copy(s.position); r.material.uniforms.eye.value.copy(mcam.position); r.material.uniforms.L.value.copy(s.material.uniforms.L.value);
